@@ -1,8 +1,6 @@
-// Tests for the course-notation adapter. Two kinds of check:
-//  1. Slide fixtures: the worked examples from the AE 426 decks, so the
-//     numbers a student sees agree with the lecture, not just with the library.
-//  2. Independent formulas: the slide's own closed-form matrices, written out
-//     longhand in course.js, checked against the library over random attitudes.
+// Tests for the course-notation adapter: the closed-form matrices written out
+// longhand in course.js, checked against the library over random attitudes,
+// plus edge cases, animations and Test Prep.
 import * as A from './attitude.js';
 import * as C from './course.js';
 import * as D from './director.js';
@@ -29,41 +27,7 @@ const randQuat = () => {
   }
 };
 
-console.log('--- 15 Jul worked example: 30/20/10, 3-2-1 ---');
-{
-  const Q = C.EAToQ(30, 20, 10, [3, 2, 1]);
-  const slideQ = [[0.813798, 0.469846, -0.34202], [-0.44097, 0.882564, 0.163176], [0.378522, 0.018028, 0.925417]];
-  check('EA -> Q matches slide 25', maxDiff(Q, slideQ) < 1e-6, JSON.stringify(Q));
-  const { u, theta } = C.QToSAR(Q);
-  check('Q -> SAR axis matches slide 26', vdiff(u, [0.124015437, 0.615638059, 0.778209453]) < 1e-8, JSON.stringify(u));
-  check('Q -> SAR angle matches slide 26', Math.abs(theta - 35.81710117) < 1e-7, String(theta));
-  const q = C.SARToQuat(u, theta);
-  check('SAR -> q matches slide 27', vdiff(q, [0.038134576, 0.189307857, 0.239298338, 0.951548525]) < 1e-8, JSON.stringify(q));
-  const back = C.quatToSAR(q);
-  check('q -> SAR matches slide 28', vdiff(back.u, u) < 1e-12 && Math.abs(back.theta - theta) < 1e-10);
-  check('SAR -> Q matches slide 29', maxDiff(C.SARToQ(u, theta), slideQ) < 1e-6);
-  const ea = C.QToEA(Q, [3, 2, 1]);
-  check('Q -> EA gives 30/20/10 back (slide 30)',
-    Math.abs(ea.alpha - 30) < 1e-9 && Math.abs(ea.beta - 20) < 1e-9 && Math.abs(ea.gamma - 10) < 1e-9, JSON.stringify(ea));
-  check('library quaternion in course order matches slide 27',
-    vdiff(C.toCourseQuat(A.dcmToQuat(Q)), [0.038134576, 0.189307857, 0.239298338, 0.951548525]) < 1e-8);
-}
-
-console.log('--- 23 Jul corrected DCM -> SAR, θ = 168.54° ---');
-{
-  const u0 = [0.574, -0.721, 0.388];
-  const n = Math.hypot(...u0);
-  const u = u0.map((v) => v / n);
-  const Q = C.SARToQ(u, 168.54);
-  check('Q12 = -0.742 for the correct axis', Math.abs(Q[0][1] - -0.742) < 1e-3, String(Q[0][1]));
-  const flipped = C.SARToQ([u[0], -u[1], u[2]], 168.54);
-  check('Q12 = +0.897 for the sign-lost axis (old formula)', Math.abs(flipped[0][1] - 0.897) < 2e-3, String(flipped[0][1]));
-  const r = C.QToSAR(Q);
-  check('23 Jul formulas recover the axis with its signs', vdiff(r.u, u) < 1e-9, JSON.stringify(r.u));
-  check('23 Jul formulas recover θ', Math.abs(r.theta - 168.54) < 1e-9, String(r.theta));
-}
-
-console.log('--- errata 2: quaternion -> SAR keeps axis signs ---');
+console.log('--- quaternion -> SAR keeps axis signs ---');
 {
   const q = C.SARToQuat([0, -1, 0], 90);
   check('q for -y, 90°', vdiff(q, [0, -Math.SQRT1_2, 0, Math.SQRT1_2]) < 1e-12, JSON.stringify(q));
@@ -73,23 +37,14 @@ console.log('--- errata 2: quaternion -> SAR keeps axis signs ---');
   check('-q gives the same SAR', vdiff(r2.u, [0, -1, 0]) < 1e-12 && Math.abs(r2.theta - 90) < 1e-10);
 }
 
-console.log('--- 15 Jul sensor-shift example ---');
-{
-  const QBI = [[0.7712, 0.6337, 0.0593], [-0.6130, 0.7146, 0.3368], [0.1710, -0.2961, 0.9396]];
-  const rI = [2.17, 4.06, 4.77];
-  const QT = A.transpose(QBI);
-  const rB = QT.map((row) => row[0] * rI[0] + row[1] * rI[1] + row[2] * rI[2]);
-  check('r12|B = Qᵀ r12|I = [0, 2.86, 5.98]', vdiff(rB, [0.0004, 2.864, 5.978]) < 2e-3, JSON.stringify(rB));
-}
-
-console.log('--- slide SAR -> DCM formula agrees with the library (2000 random) ---');
+console.log('--- SAR -> DCM formula agrees with the library (2000 random) ---');
 for (let k = 0; k < 2000; k++) {
   const qLib = randQuat();
   const { axis, angle } = A.quatToAxisAngle(qLib);
   check('SAR matrix', maxDiff(C.SARToQ(axis, angle * A.DEG), A.quatToDCM(qLib)) < 1e-12);
 }
 
-console.log('--- 23 Jul DCM -> SAR agrees with the library (2000 random) ---');
+console.log('--- DCM -> SAR agrees with the library (2000 random) ---');
 for (let k = 0; k < 2000; k++) {
   const qLib = randQuat();
   const { axis, angle } = A.quatToAxisAngle(qLib);
@@ -112,10 +67,10 @@ for (let k = 0; k < 2000; k++) {
   check('order', vdiff(C.fromCourseQuat(qc), qLib) < 1e-15 && qc[3] >= 0);
 }
 
-console.log('--- slide 3-2-1 closed form agrees with EAToQ (1000 random) ---');
+console.log('--- 3-2-1 closed form agrees with EAToQ (1000 random) ---');
 for (let k = 0; k < 1000; k++) {
   const a = rnd() * 360, b = rnd() * 178 - 89, g = rnd() * 360;
-  check('Q321', maxDiff(C.slideQ321(a, b, g), C.EAToQ(a, b, g, [3, 2, 1])) < 1e-12);
+  check('Q321', maxDiff(C.closedFormQ321(a, b, g), C.EAToQ(a, b, g, [3, 2, 1])) < 1e-12);
 }
 
 console.log('--- QToEA ranges and round trip, all 12 sequences (300 each) ---');

@@ -149,7 +149,7 @@ function ECI() {
   );
 }
 
-/* why it matters: the slide's list, one picture each */
+/* why it matters: one picture each */
 const WHY = [
   ["Solar panels", "Face the Sun or run out of power.", "sar", (c) => <g><rect x="6" y="18" width="36" height="16" rx="2" fill={c} /><path d="M18 18v16M30 18v16M6 26h36" stroke="var(--card)" strokeWidth="1.5" /><circle cx="40" cy="8" r="5" fill="var(--sar)" /></g>],
   ["Antennas", "A narrow beam has to land on the ground station.", "ax2", (c) => <g><path d="M10 30a16 16 0 0 1 22-22" stroke={c} strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M20 20l14-14" stroke={c} strokeWidth="2.5" strokeLinecap="round" /><path d="M36 10a8 8 0 0 1 4 6M38 4a14 14 0 0 1 6 10" stroke={c} strokeWidth="2" fill="none" strokeLinecap="round" /></g>],

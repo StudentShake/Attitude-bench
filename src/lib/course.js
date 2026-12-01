@@ -1,5 +1,5 @@
 /**
- * course.js — the AE 426 (Prof. Lovell / Curtis) notation on top of attitude.js.
+ * course.js — the AE 426 course notation on top of attitude.js.
  *
  * The UI only talks to the engine through this file, so everything a student
  * sees is in the course's own conventions:
@@ -8,9 +8,9 @@
  *        row i of Q is body axis i written in inertial coordinates.
  *        This is the same matrix as the library's C, so no transpose is needed.
  *   α β γ  1st, 2nd, 3rd rotation of a sequence. 3-2-1 is Q = R1(γ) R2(β) R3(α).
- *        Slide ranges: 0 ≤ α, γ < 360°.
- *   SAR  Euler axis û and principal angle θ in [0°, 180°], from the corrected
- *        23 Jul formulas (γ = +2 sin θ keeps every axis sign).
+ *        Ranges: 0 ≤ α, γ < 360°.
+ *   SAR  Euler axis û and principal angle θ in [0°, 180°], with
+ *        γ = +2 sin θ so every axis sign is kept.
  *   q    scalar LAST: q = [û sin(θ/2); cos(θ/2)], q4 ≥ 0.
  *        The library is scalar first, so this file reorders and nothing else.
  *
@@ -60,7 +60,7 @@ export const qFromQ = (Q) => dcmToQuat(Q);
 
 /* ---------- Euler angles ---------- */
 
-/** α, β, γ (degrees) for a sequence like [3, 2, 1], with the slide ranges. */
+/** α, β, γ (degrees) for a sequence like [3, 2, 1], with the course ranges. */
 export function QToEA(Q, seq) {
   const { angles } = dcmToEuler(Q, seq);
   return {
@@ -74,8 +74,8 @@ export function QToEA(Q, seq) {
 export const EAToQ = (alpha, beta, gamma, seq) =>
   eulerToDCM([alpha * RAD, beta * RAD, gamma * RAD], seq);
 
-/** The slide's closed-form 3-2-1 matrix (14 Jul slide 10), written out longhand. */
-export function slideQ321(alphaDeg, betaDeg, gammaDeg) {
+/** The closed-form 3-2-1 matrix, written out longhand. */
+export function closedFormQ321(alphaDeg, betaDeg, gammaDeg) {
   const [a, b, g] = [alphaDeg * RAD, betaDeg * RAD, gammaDeg * RAD];
   const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
   const cg = Math.cos(g), sg = Math.sin(g);
@@ -89,7 +89,7 @@ export function slideQ321(alphaDeg, betaDeg, gammaDeg) {
 /* ---------- single-axis rotation (SAR) ---------- */
 
 /**
- * DCM -> SAR with the corrected 23 Jul formulas.
+ * DCM -> SAR, keeping the axis signs.
  *   θ = acos((Q11 + Q22 + Q33 − 1) / 2),  0 ≤ θ ≤ 180°
  *   û = (Q23 − Q32, Q31 − Q13, Q12 − Q21) / γ,  γ = +2 sin θ
  * θ = 0: no rotation, so no axis (u = null).
@@ -101,7 +101,7 @@ export function slideQ321(alphaDeg, betaDeg, gammaDeg) {
 export function QToSAR(Q) {
   const c = clamp1((Q[0][0] + Q[1][1] + Q[2][2] - 1) / 2);
   const w = [Q[1][2] - Q[2][1], Q[2][0] - Q[0][2], Q[0][1] - Q[1][0]];
-  // Same angle as the slide's acos(c), since |w| = 2 sin θ. atan2 keeps full
+  // Same angle as acos(c), since |w| = 2 sin θ. atan2 keeps full
   // precision near 0° and 180°, where acos runs out of digits.
   const theta = Math.atan2(norm3(w) / 2, c);
   if (theta < 1e-7) return { u: null, theta: 0 };
@@ -133,7 +133,7 @@ export function QToSAR(Q) {
   return { u, theta: theta * DEG };
 }
 
-/** The slide's SAR -> DCM matrix (14 Jul slide 12), written out longhand. */
+/** The SAR -> DCM matrix, written out longhand. */
 export function SARToQ(u, thetaDeg) {
   const n = norm3(u);
   const [x, y, z] = n < 1e-12 ? [1, 0, 0] : u.map((v) => v / n);
@@ -154,8 +154,8 @@ export function SARToQuat(u, thetaDeg) {
 }
 
 /**
- * Course quaternion -> SAR, sign-safe (see errata 2: the slide's square-root
- * form loses axis signs). Uses the q4 ≥ 0 representative, so θ is in [0, 180°].
+ * Course quaternion -> SAR, sign-safe (a square-root form would lose the
+ * axis signs). Uses the q4 ≥ 0 representative, so θ is in [0, 180°].
  */
 export function quatToSAR(qc) {
   let q = qc.slice();
@@ -172,7 +172,7 @@ export function quatToSAR(qc) {
 export const seqName = (seq) => seq.join("-");
 export const seqKind = (seq) => (isProper(seq) ? "symmetric" : "asymmetric");
 
-/** Slide nicknames (14 Jul slide 9). */
+/** Common nicknames. */
 export const SEQ_NICKNAME = { "3-2-1": "yaw, pitch, roll", "3-1-3": "classical Euler" };
 
 /* ---------- drawing ---------- */

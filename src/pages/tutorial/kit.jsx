@@ -14,7 +14,7 @@ export function Fig({ children, caption, wide }) {
   );
 }
 
-/** Inline math in the slides' italic serif. */
+/** Inline math in italic serif. */
 export const M = ({ children }) => <span className="m">{children}</span>;
 
 /** A bracketed matrix. `color(r, c)` can tint cells. */
