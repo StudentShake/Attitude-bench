@@ -2,15 +2,15 @@
 
 ## Who it's for, in order
 
-1. **An AE 426 student the night before a quiz.** Has the slides open, has a number that doesn't match, wants to see the thing move and check their work. Probably on a laptop, sometimes on a phone in bed.
-2. **Prof. Lovell at a projector.** Needs big, legible, one-click demos: play a 3-2-1 sequence, show the single-axis turn.
+1. **An AE 426 student the night before a quiz.** Has their notes open, has a number that doesn't match, wants to see the thing move and check their work. Probably on a laptop, sometimes on a phone in bed.
+2. **An instructor at a projector.** Needs big, legible, one-click demos: play a 3-2-1 sequence, show the single-axis turn.
 3. **Someone checking a sign convention.** Wants the four representations side by side in the course's notation.
 
 The feeling to aim for: "oh, so *that's* what β does." It gets shared when a student sends the Playground to a classmate with "look, it does the 3-2-1 thing for you."
 
 ## Fixed
 
-- The math. `attitude.js` and its 13,316 assertions are untouched. A new `course.js` adapter carries the course notation and has its own tests, including the worked examples from the 15 Jul and 23 Jul slides.
+- The math. `attitude.js` and its 13,316 assertions are untouched. A new `course.js` adapter carries the course notation and has its own tests.
 - Course notation: [Q] maps frame 1 to frame 2 (inertial to body), α β γ for Euler angles with 3-2-1 as default, SAR as û and θ, quaternions scalar last (q₄ is the scalar).
 - Only what was taught: DCM, Euler angles, SAR, quaternions. CRP and MRP are gone from the site. Their library functions and tests stay, unused by the UI, so the verified engine isn't weakened.
 

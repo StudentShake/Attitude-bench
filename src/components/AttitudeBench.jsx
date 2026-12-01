@@ -25,8 +25,7 @@ const fmt = (v, p = 4) => {
 };
 
 const SEQ_321 = 5; // index of [3, 2, 1] in SEQUENCES
-// The 15 Jul slide example (α 30°, β 20°, γ 10°, 3-2-1), so the first numbers
-// anyone sees are the ones on the slide.
+// Default attitude on load: α 30°, β 20°, γ 10°, 3-2-1.
 const START = canonicalQuat(dcmToQuat(EAToQ(30, 20, 10, [3, 2, 1])));
 const IDENTITY = [1, 0, 0, 0];
 
@@ -37,7 +36,7 @@ const coarse = () => {
   try { return window.matchMedia("(pointer: coarse)").matches; } catch { return false; }
 };
 
-/** Which axis a step turns about, in the slides' frame names: Z, then y₁, then x₂. */
+/** Which axis a step turns about, in the course's frame names: Z, then y₁, then x₂. */
 function stepAxisName(seq, k) {
   const a = seq[k] - 1;
   if (k === 0) return { letter: "XYZ"[a], sub: "" };

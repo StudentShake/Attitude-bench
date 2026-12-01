@@ -14,7 +14,7 @@ Follows the AE 426 course notation.
 |---|---|
 | DCM | [Q] maps inertial to body, v\|B = [Q] v\|I. Row i is body axis i in inertial coordinates. |
 | Euler angles | α, β, γ are the 1st, 2nd, 3rd rotations. 3-2-1 is [Q] = R1(γ) R2(β) R3(α). α, γ in [0°, 360°). |
-| SAR | û and θ in [0°, 180°], DCM → SAR from the corrected 23 Jul formulas. |
+| SAR | û and θ in [0°, 180°], DCM → SAR keeps the axis signs (γ = +2 sin θ). |
 | Quaternion | Scalar last: q = [û sin(θ/2); cos(θ/2)], shown with q4 ≥ 0. |
 
 ## Code
@@ -29,10 +29,14 @@ Follows the AE 426 course notation.
 ```
 npm install
 npm run dev      # local site
-npm test         # attitude.test.mjs (13,316 checks) + course.test.mjs (slide examples and more)
+npm test         # attitude.test.mjs (13,316 checks) + course.test.mjs (course notation, animations, Test Prep)
 npm run build
 ```
 
 No accounts, no ads, no trackers. Fonts are bundled, so the site makes no third-party requests.
 
 See `docs/REDESIGN.md` for the design notes and `docs/persona-run.md` for the last scripted walkthrough.
+
+## License
+
+Copyright © 2026 Shaik Rayhan Anwar. All rights reserved. See [LICENSE](LICENSE).
