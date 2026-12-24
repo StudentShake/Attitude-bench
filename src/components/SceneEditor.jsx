@@ -10,7 +10,7 @@ import { quatToQ, QToEA, EAToQ, QToSAR, SARToQuat, toCourseQuat, fromCourseQuat 
 import { applyDrag, turnBody } from "../lib/quatOps.js";
 import { sayAttitude, VIEW_DEFAULT } from "../lib/describe.js";
 import { fmt, deg, clock, GREEK } from "../lib/format.js";
-import { useHistory, useMedia, usePref, useSettled, useShortcuts, useTicker, useTitle } from "../lib/hooks.js";
+import { reduceMotion, useHistory, useMedia, usePref, useSettled, useShortcuts, useTicker, useTitle } from "../lib/hooks.js";
 import { useTheme } from "../lib/theme.js";
 import { EXAMPLES, examplePlan } from "../lib/examples.js";
 import {
@@ -44,7 +44,10 @@ export default function SceneEditor() {
   const phone = useMedia("(max-width: 900px)");
   const { now: plan, set, preview, commit, undo, redo, canUndo, canRedo } = useHistory(firstPlan);
   const ready = useMemo(() => prepare(plan), [plan]);
-  const [t, setT] = useState(0);
+  const [t, setShownT] = useState(0);
+  // the clock itself lives in a ref: a slow device can run two frames before React redraws once
+  const clockNow = useRef(0);
+  const setT = useCallback((v) => { clockNow.current = v; setShownT(v); }, []);
   const [on, setOn] = useState(false);
   const [loop, setLoop] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -66,14 +69,14 @@ export default function SceneEditor() {
   /* ---------- playback ---------- */
 
   useTicker(on, (dt) => {
-    let n = t + dt * speed;
+    let n = clockNow.current + dt * speed;
     if (n >= ready.total) { if (loop && ready.total) n %= ready.total; else { n = ready.total; setOn(false); } }
     setT(n);
   });
   const playing = on ? ready.scenes[now.index] : null;
   const rest = !on && (now.settled || now.x === 0); // paused exactly where one scene ends and the next begins
   const toggle = () => { if (!ready.total) return; if (!on && t >= ready.total - 1e-6) setT(0); setOn((v) => !v); };
-  const seek = useCallback((v) => { setOn(false); setT(Math.max(0, Math.min(ready.total, v))); }, [ready.total]);
+  const seek = useCallback((v) => { setOn(false); setT(Math.max(0, Math.min(ready.total, v))); }, [ready.total, setT]);
 
   /* ---------- editing ---------- */
 
@@ -97,20 +100,38 @@ export default function SceneEditor() {
     setOn(false);
     setPicked(sel);
     setT(scene ? scene.t1 : 0);
-  }, [sel, scene]);
+  }, [sel, scene, setT]);
   const target = scene ? scene.to : ready.start;
   const onDrag = useCallback((dq) => { const n = applyDrag(on ? shownRef.current : target, dq); place(n, preview); }, [place, preview, target, on]);
   const onTurn = useCallback((i, deg) => { setAxis(i); place(turnBody(on ? shownRef.current : target, i, deg), preview); }, [place, preview, target, on]);
 
   const patch = (p) => set((x) => patchScene(x, sel, p));
+  // a block eases to a new length, so you can see the rate curve drop with it. It undoes in one step.
+  const morph = useRef(null); // { id, t0, from, to, x }
+  const [easing, setEasing] = useState(false);
+  const setMorph = (m) => { morph.current = m; setEasing(!!m); };
+  useTicker(easing, (dt) => {
+    const m = morph.current;
+    if (!m) return;
+    m.x = Math.min(1, m.x + dt / 0.36);
+    const seconds = m.x < 1 ? m.from + (m.to - m.from) * (1 - (1 - m.x) ** 3) : m.to;
+    preview((p) => patchScene(p, m.id, { seconds }));
+    setT(m.t0 + seconds);
+    if (m.x >= 1) { commit(); setMorph(null); }
+  });
+  const resize = (seconds) => {
+    if (reduceMotion()) { patch({ seconds }); setT(scene.t0 + seconds); } else setMorph({ id: sel, t0: scene.t0, from: scene.seconds, to: seconds, x: 0 });
+  };
   const add = () => {
     if (plan.scenes.length >= MAX_SCENES) { say(`A plan holds up to ${MAX_SCENES} scenes.`); return; }
     const i = scene ? scene.index : -1;
-    const s = makeScene(turnBody(target, 2, 45), { name: "", seconds: 10 });
-    set((x) => ({ ...x, scenes: [...x.scenes.slice(0, i + 1), s, ...x.scenes.slice(i + 1)] }));
+    const t0 = scene ? scene.t1 : 0, still = reduceMotion();
+    const s = makeScene(turnBody(target, 2, 45), { name: "", seconds: still ? 10 : SECONDS.min });
+    (still ? set : preview)((x) => ({ ...x, scenes: [...x.scenes.slice(0, i + 1), s, ...x.scenes.slice(i + 1)] }));
     setOn(false);
     setPicked(s.id);
-    setT((scene ? scene.t1 : 0) + 10);
+    setT(t0 + s.seconds);
+    if (!still) setMorph({ id: s.id, t0, from: s.seconds, to: 10, x: 0 });
   };
   const remove = (id) => {
     const s = ready.scenes.find((x) => x.id === id);
@@ -127,7 +148,7 @@ export default function SceneEditor() {
     setT(prepare(n).scenes.find((s) => s.id === id).t1);
   };
   const open = (p, text) => { set(p); setPicked("start"); setOn(false); setT(0); say(text, true); };
-  const step = (f) => { setOn(false); f(); };
+  const step = (f) => { setOn(false); setMorph(null); f(); };
 
   useShortcuts({
     " ": toggle, k: toggle, j: () => seek(t - 1), l: () => seek(t + 1), ",": () => seek(t - 1 / 30), ".": () => seek(t + 1 / 30),
@@ -272,7 +293,7 @@ export default function SceneEditor() {
                 <span className="warn-mark" aria-hidden="true">!</span>
                 <span>Peaks at {fmt(scene.peak, 1)}°/s. This plan&apos;s limit is {fmt(limit, 1)}°/s.</span>
                 {needs <= SECONDS.max
-                  ? <button type="button" className="btn sm" onClick={() => { patch({ seconds: needs }); setT(scene.t0 + needs); }}>Make it {fmt(needs, 1)} s</button>
+                  ? <button type="button" className="btn sm" onClick={() => resize(needs)}>Make it {fmt(needs, 1)} s</button>
                   : <span>Split it into two scenes.</span>}
               </div>
             )}

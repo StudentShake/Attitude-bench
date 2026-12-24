@@ -59,7 +59,7 @@ export default function Stage({ name = "Spacecraft", onTurn, onTurnEnd, activeAx
 
   return (
     <div className={`stage ${className}`} role="group" aria-label={name} aria-describedby={id} tabIndex={onTurn ? 0 : undefined}
-      onKeyDown={onKey} onFocus={(e) => setFocused(e.target === e.currentTarget)} onBlur={() => setFocused(false)}>
+      onKeyDown={onKey} onFocus={(e) => setFocused(e.target === e.currentTarget && e.target.matches(":focus-visible"))} onBlur={() => setFocused(false)}>
       <p id={id} className="sr-only">
         {!quiet && sayAttitude(view.quat)}{onTurn && " Press X, Y or Z to pick a body axis, then the left and right arrows to turn about it."}
       </p>

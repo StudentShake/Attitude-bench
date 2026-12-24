@@ -43,7 +43,7 @@ function Hero() {
     clock.current += d;
     const t = clock.current, ease = Math.min(1, (left - d) / 2);
     setQuat((q) => applyDrag(q, smallTurn([Math.sin(t * 0.23), Math.cos(t * 0.17 + 1), 0.6 + 0.4 * Math.sin(t * 0.11)], 0.42 * d * Math.max(0, ease))));
-    setLeft(Math.max(0, left - d));
+    setLeft((v) => Math.max(0, v - d));
   });
   const onDrag = useCallback((dq) => { setLeft(0); setQuat((q) => applyDrag(q, dq)); }, []);
   return (

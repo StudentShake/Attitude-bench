@@ -90,14 +90,13 @@ export default function AttitudeBench() {
   useEffect(() => { shownRef.current = shown; }, [shown]);
 
   useTicker(!!glide || !!(play && play.on), (dt) => {
-    if (glide) {
-      const x = glide.x + dt / 0.7;
-      setGlide(x >= 1 ? null : { ...glide, x });
-      return;
-    }
-    const stop = play.stop ?? tMax;
-    const t = Math.min(stop, play.t + (dt * speed) / SECONDS_PER_TURN[route]);
-    setPlay(t >= tMax ? null : { ...play, t, on: t < stop, stop: t < stop ? play.stop : null });
+    setGlide((g) => (g && g.x + dt / 0.7 < 1 ? { ...g, x: g.x + dt / 0.7 } : null));
+    if (glide) return;
+    setPlay((p) => {
+      if (!p || !p.on) return p;
+      const stop = p.stop ?? tMax, t = Math.min(stop, p.t + (dt * speed) / SECONDS_PER_TURN[route]);
+      return t >= tMax ? null : { ...p, t, on: t < stop, stop: t < stop ? p.stop : null };
+    });
   });
 
   const canPlay = !!sarSet.u;
