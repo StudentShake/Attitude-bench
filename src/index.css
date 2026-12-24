@@ -683,11 +683,11 @@ label.menu-row:hover { background: var(--bg2); }
 .ins-head { display: flex; align-items: center; gap: 10px; min-height: 34px; }
 .ins-sym { flex: none; min-width: 26px; font: italic 700 19px 'Times New Roman', Georgia, serif; color: color-mix(in srgb, var(--c) 78%, var(--text)); white-space: nowrap; }
 .ins-name { font: 650 15.5px var(--sans); letter-spacing: 0; white-space: nowrap; }
-.ins-tools { margin-left: auto; display: inline-flex; gap: 2px; margin-right: -8px; }
+.ins-tools { flex: none; margin-left: auto; display: inline-flex; gap: 2px; margin-right: -8px; }
 .ghost-btn { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--dim); cursor: pointer; }
 .ghost-btn:hover, .ghost-btn[aria-expanded="true"] { background: var(--bg2); color: var(--text); }
 .ghost-btn[aria-pressed="true"] { color: var(--text); background: color-mix(in srgb, var(--c) 22%, var(--card)); }
-.ins-select { text-overflow: ellipsis; max-width: 186px; height: 30px; font-size: 13.5px; }
+.ins-select { flex: 0 1 auto; min-width: 84px; text-overflow: ellipsis; max-width: 186px; height: 30px; font-size: 13.5px; }
 .ins-help, .ins-note { font-size: 14px; line-height: 1.5; color: var(--dim); margin: 4px 0 10px; }
 .ins-note { margin: 10px 0 0; }
 .ins .m sub, .ins sub, .stage-cap sub, .stage-keys sub, .track sub { font: 700 .66em var(--sans); }
@@ -727,6 +727,10 @@ label.menu-row:hover { background: var(--bg2); }
   .stage-tools .tool span { display: none; }
   .stage-tools .tool { padding: 0 9px; }
   .stage-tip { left: 104px; font-size: 13px; bottom: 10px; }
+  /* the caption sits beside the axis control, never over it */
+  .stage-cap { left: 104px; right: 10px; bottom: 12px; transform: none; padding: 6px 12px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+  .stage-cap .m { font-size: 16px; }
+  .stage-cap .cap-num { font-size: 12.5px; margin-left: 9px; }
   .panel-head { padding: 12px 14px 10px; }
   .ins { padding: 10px 14px 14px 18px; }
   .ins-head { gap: 8px; }

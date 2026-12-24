@@ -47,7 +47,9 @@ export default function Timeline({ ready, t, onSeek, sel, onSelect, onSeconds, o
   const span = hold ? Math.max(hold, total) : Math.max(total, 1);
   const pct = (s) => `${(s / span) * 100}%`;
   const step = tickStep(span, wanted);
-  const ticks = Array.from({ length: Math.floor(span / step + 1e-6) + 1 }, (_, i) => i * step);
+  const all = Array.from({ length: Math.floor(span / step + 1e-6) + 1 }, (_, i) => i * step);
+  // the last label is written to the left of its tick, so the one before it may need to step aside
+  const last = all[all.length - 1], ticks = all.filter((s) => s === last || last / span <= 0.93 || (last - s) / span > 1.1 / wanted);
 
   const resize = (e, s) => {
     e.preventDefault();
