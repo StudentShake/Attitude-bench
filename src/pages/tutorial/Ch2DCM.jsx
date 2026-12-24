@@ -1,9 +1,9 @@
 import { useState, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
-import * as THREE from "three";
 import { useTheme } from "../../lib/theme.js";
 import { canonicalQuat, dcmToQuat, M1, M2, M3 } from "../../lib/attitude.js";
 import { EAToQ, quatToQ } from "../../lib/course.js";
+import { applyDrag } from "../../lib/quatOps.js";
 import { Fig, M, Mat, Scene, Ask, TeX, MathFlow, H2 } from "./kit.jsx";
 
 const serif = { fontFamily: "Times New Roman, serif", fontStyle: "italic", fontWeight: 700 };
@@ -60,8 +60,8 @@ function Shadow() {
           <line x1={O[0]} y1={O[1]} x2={tip[0]} y2={tip[1]} stroke={T.rep.dcm} strokeWidth="5" strokeLinecap="round" />
           <circle cx={tip[0]} cy={tip[1]} r="6" fill={T.rep.dcm} />
           <text x={xl[0]} y={xl[1] + 8} textAnchor="middle" fill={T.rep.dcm} fontSize="22" style={{ ...serif, ...halo(T) }}>x′</text>
-          <path d={`M${O[0] + 38} ${O[1]} A38 38 0 0 ${s >= 0 ? 0 : 1} ${O[0] + 38 * c} ${O[1] - 38 * s}`} fill="none" stroke={T.primary} strokeWidth="3" />
-          <text x={O[0] + 50 * Math.cos(midA)} y={O[1] - 50 * Math.sin(midA) + 6} textAnchor="middle" fill={T.primary} fontSize="18" style={{ ...serif, ...halo(T) }}>θ</text>
+          <path d={`M${O[0] + 38} ${O[1]} A38 38 0 0 ${s >= 0 ? 0 : 1} ${O[0] + 38 * c} ${O[1] - 38 * s}`} fill="none" stroke={T.brand} strokeWidth="3" />
+          <text x={O[0] + 50 * Math.cos(midA)} y={O[1] - 50 * Math.sin(midA) + 6} textAnchor="middle" fill={T.brandInk} fontSize="18" style={{ ...serif, ...halo(T) }}>θ</text>
           <text x={q11.x} y={q11.y} textAnchor={q11.anchor} fill={T.axis[0]} fontSize="15" style={{ ...sans, fontWeight: 700, ...halo(T) }}>Q₁₁ = cos θ = {c.toFixed(2)}</text>
           <text x={q12.x} y={q12.y} textAnchor={q12.anchor} fill={T.axis[1]} fontSize="15" style={{ ...sans, fontWeight: 700, ...halo(T) }}>Q₁₂ = {s.toFixed(2)}</text>
           <g style={sans} fontSize="14" fill={T.dim}>
@@ -73,8 +73,8 @@ function Shadow() {
           </g>
         </svg>
         <label style={{ display: "block" }}>
-          <div className="lbl" style={{ color: T.primary }}><M>θ</M> = {deg}° between <M>x′</M> and <M>x</M></div>
-          <input type="range" className="slider" min={-180} max={180} value={deg} style={{ "--c": T.primary }}
+          <div className="lbl" style={{ color: T.brandInk }}><M>θ</M> = {deg}° between <M>x′</M> and <M>x</M></div>
+          <input type="range" className="slider" min={-180} max={180} value={deg} style={{ "--c": T.brand }}
             onChange={(e) => setDeg(+e.target.value)} aria-label="Angle between new and old x axis" />
         </label>
       </div>
@@ -181,7 +181,7 @@ function StarTracker() {
           <g style={sans}>
             <rect x="372" y="150" width="210" height="58" rx="12" fill="#ffffff" opacity=".95" />
             <text x="386" y="172" fill="#1b2133" fontSize="13" fontWeight="700">Tracker measures (body)</text>
-            <text x="386" y="194" fill="#1b2133" fontSize="14" style={{ fontFamily: "var(--mono)" }}>s|B = (0.31, 0.12, 0.94)</text>
+            <text x="384" y="194" fill="#1b2133" fontSize="12.5" style={{ fontFamily: "var(--mono)" }}>s|B = (0.31, 0.12, 0.94)</text>
             <rect x="372" y="232" width="210" height="58" rx="12" fill="#ffd45e" />
             <text x="386" y="254" fill="#1b2133" fontSize="13" fontWeight="700">Catalogue lists (inertial)</text>
             <text x="386" y="276" fill="#1b2133" fontSize="14" style={{ fontFamily: "var(--mono)" }}>s|I = [Q]ᵀ s|B</text>
@@ -191,7 +191,7 @@ function StarTracker() {
           </g>
         </svg>
         <div className="teaser">
-          <span className="chip" style={{ "--c": "var(--primary)" }}>Coming soon</span>
+          <span className="chip" style={{ "--c": "var(--brand)" }}>Coming soon</span>
           <span><b>Chapter 8: Star trackers.</b> From pixels on the sensor to a full attitude, the way a real tracker does it.</span>
         </div>
       </div>
@@ -208,12 +208,7 @@ function RowsLive() {
   const [quat, setQuat] = useState(START);
   const [row, setRow] = useState(0);
   const [craft, setCraft] = useState("ghost");
-  const onDrag = useCallback((dq) => {
-    setQuat((p) => {
-      const n = dq.clone().multiply(new THREE.Quaternion(p[1], p[2], p[3], p[0])).normalize();
-      return canonicalQuat([n.w, n.x, n.y, n.z]);
-    });
-  }, []);
+  const onDrag = useCallback((dq) => setQuat((p) => applyDrag(p, dq)), []);
   const Q = useMemo(() => quatToQ(quat), [quat]);
   const projections = useMemo(() => (row === null ? undefined : [{ vec: Q[row], frame: "inertial" }]), [row, Q]);
   return (
@@ -338,8 +333,8 @@ function Elementary() {
             <line x1={C0[0]} y1={C0[1]} x2={vp[0]} y2={vp[1]} stroke={T.axis[v]} strokeWidth="4.5" strokeLinecap="round" />
             <text x={hl[0]} y={hl[1] + 7} textAnchor="middle" fill={T.axis[h]} fontSize="20" style={{ ...serif, ...halo(T) }}>{NAME[h]}′</text>
             <text x={vl[0]} y={vl[1] + 7} textAnchor="middle" fill={T.axis[v]} fontSize="20" style={{ ...serif, ...halo(T) }}>{NAME[v]}′</text>
-            <path d={`M${C0[0] + 34} ${C0[1]} A34 34 0 0 ${phi >= 0 ? 0 : 1} ${C0[0] + 34 * c} ${C0[1] - 34 * s}`} fill="none" stroke={T.primary} strokeWidth="3" />
-            <text x={C0[0] + 46 * Math.cos(midA)} y={C0[1] - 46 * Math.sin(midA) + 6} textAnchor="middle" fill={T.primary} fontSize="18" style={{ ...serif, ...halo(T) }}>φ</text>
+            <path d={`M${C0[0] + 34} ${C0[1]} A34 34 0 0 ${phi >= 0 ? 0 : 1} ${C0[0] + 34 * c} ${C0[1] - 34 * s}`} fill="none" stroke={T.brand} strokeWidth="3" />
+            <text x={C0[0] + 46 * Math.cos(midA)} y={C0[1] - 46 * Math.sin(midA) + 6} textAnchor="middle" fill={T.brandInk} fontSize="18" style={{ ...serif, ...halo(T) }}>φ</text>
             <circle cx={C0[0]} cy={C0[1]} r="9" fill={T.card} stroke={T.axis[a]} strokeWidth="2.5" />
             <circle cx={C0[0]} cy={C0[1]} r="3.2" fill={T.axis[a]} />
           </svg>
@@ -350,7 +345,7 @@ function Elementary() {
           </div>
         </div>
         <input type="range" className="slider" min={-180} max={180} step={1} value={phi}
-          style={{ "--c": T.primary }} onChange={(e) => setPhi(+e.target.value)} aria-label="Rotation angle phi" />
+          style={{ "--c": T.brand }} onChange={(e) => setPhi(+e.target.value)} aria-label="Rotation angle phi" />
       </div>
     </Fig>
   );

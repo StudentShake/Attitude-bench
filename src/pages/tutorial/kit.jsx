@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import Viewport from "../../components/Viewport.jsx";
+import Stage from "../../components/Stage.jsx";
+export { Mat } from "../../components/Mat.jsx";
 
 /* Building blocks shared by the chapters. */
 
@@ -17,29 +18,6 @@ export function Fig({ children, caption, wide }) {
 /** Inline math in italic serif. */
 export const M = ({ children }) => <span className="m">{children}</span>;
 
-/** A bracketed matrix. `color(r, c)` can tint cells. */
-/** "u_x²(1−cθ)" -> u<sub>x</sub>²(1−cθ) */
-function sym(str) {
-  const parts = str.split(/_([xyz0-9])/);
-  return parts.map((p, i) => (i % 2 ? <sub key={i}>{p}</sub> : p));
-}
-
-export function Mat({ rows, digits = 4, color, size }) {
-  const symbolic = typeof rows[0][0] === "string";
-  const fmt = (v) => {
-    if (typeof v === "string") return sym(v);
-    const s = v.toFixed(digits);
-    return /^-0\.?0*$/.test(s) ? s.slice(1) : s;
-  };
-  return (
-    <span className={`mat${symbolic ? " sym" : ""}`} style={{ gridTemplateColumns: `repeat(${rows[0].length}, auto)`, fontSize: size }}>
-      {rows.flatMap((row, r) => row.map((v, c) => (
-        <span key={`${r}-${c}`} style={color ? { color: color(r, c) } : undefined}>{fmt(v)}</span>
-      )))}
-    </span>
-  );
-}
-
 /** A boxed note whose title is the question people actually ask. */
 export function Ask({ q, children, tone = "primary" }) {
   return (
@@ -54,8 +32,7 @@ export function Ask({ q, children, tone = "primary" }) {
 export function Scene({ height = 380, children, ...props }) {
   return (
     <div className="scene" style={{ height: `clamp(280px, 52vw, ${height}px)` }}>
-      <Viewport {...props} />
-      {children}
+      <Stage {...props}>{children}</Stage>
     </div>
   );
 }
@@ -63,14 +40,50 @@ export function Scene({ height = 380, children, ...props }) {
 /** One displayed equation line. */
 export const Eq = ({ children }) => <div className="eq">{children}</div>;
 
+/**
+ * Shrink a wide equation until it fits its box, down to 68%. If that isn't
+ * enough, let it scroll and say so, instead of cutting it off in silence.
+ */
+function useFit(ref, src) {
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = "";
+      const need = el.scrollWidth, room = el.clientWidth;
+      if (need <= room + 1) { setScrolls(false); return; }
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      const pad = 22;
+      el.style.fontSize = `${(base * Math.max(0.68, ((room - pad) / (need - pad)) * 0.985)).toFixed(2)}px`;
+      setScrolls(el.scrollWidth > el.clientWidth + 1);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el.parentElement);
+    if (document.fonts) document.fonts.ready.then(fit);
+    return () => ro.disconnect();
+  }, [ref, src]);
+  return scrolls;
+}
+
 /** KaTeX. Pass a TeX string as the child. `block` centres it on its own line. */
-export function TeX({ children, block, tint }) {
+export function TeX({ children, block }) {
   const src = Array.isArray(children) ? children.join("") : String(children);
   const html = useMemo(
     () => katex.renderToString(src, { displayMode: !!block, throwOnError: false, strict: false, trust: (c) => c.command === "\\htmlClass" }),
     [src, block],
   );
-  if (block) return <div className={`eq tex${tint ? "" : ""}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  const box = useRef(null);
+  const scrolls = useFit(box, src);
+  if (block) {
+    return (
+      <div className={scrolls ? "eq-wrap scrolls" : "eq-wrap"}>
+        <div className="eq tex" ref={box} tabIndex={scrolls ? 0 : undefined} role={scrolls ? "group" : undefined}
+          aria-label={scrolls ? "Equation, scrolls sideways" : undefined} dangerouslySetInnerHTML={{ __html: html }} />
+      </div>
+    );
+  }
   return <span className="tex-i" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 

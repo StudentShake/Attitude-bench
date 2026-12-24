@@ -4,7 +4,8 @@ Spin a spacecraft and watch its attitude written four ways at once: the directio
 
 - **Tutorial**: six short chapters in course order, each with drawings and something to play with.
 - **Playground**: drag the spacecraft or type into any card. Play a 3-2-1 sequence one turn at a time, or the same attitude as a single SAR turn. Tap an axis in the corner triad to look down it.
-- **Test Prep**: generated conversion problems, graded, with the working and a hint when the slip is a common one.
+- **Scenes**: line up to eight slews on a timeline, choose the path and timing of each, and see the turn rate against a limit. Save a plan as a `.scene.json` file or share it as a link.
+- **Test Prep**: generated conversion problems, graded, with the working and a hint when the slip is a common one. It also checks numbers from your own homework.
 
 ## Notation
 
@@ -23,6 +24,7 @@ Follows the AE 426 course notation.
 - `src/lib/course.js`: the course notation on top of it. The UI only reads through this.
 - `src/lib/director.js`: animations as pure functions of time, built on the library.
 - `src/lib/practice.js`: Test Prep problem generator, grader and slip detector.
+- `src/lib/scenes.js`: a list of slews as pure functions of time, built on the library.
 
 ## Run it
 
@@ -30,6 +32,7 @@ Follows the AE 426 course notation.
 npm install
 npm run dev      # local site
 npm test         # attitude.test.mjs (13,316 checks) + course.test.mjs (course notation, animations, Test Prep)
+npm run test:scenes  # scenes.test.mjs (8,834 checks: slews, rates, files, links, number reading)
 npm run build
 ```
 

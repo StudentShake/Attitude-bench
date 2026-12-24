@@ -1,11 +1,12 @@
 import { NavLink, Link } from "react-router-dom";
 import { useThemeControls } from "../lib/theme.js";
-import { Sun, Moon, Mark } from "./Icons.jsx";
+import { Sun, Moon, Mark, Book, Cube, Film, Pencil } from "./Icons.jsx";
 
 const SECTIONS = [
-  { to: "/tutorial", label: "Tutorial" },
-  { to: "/playground", label: "Playground" },
-  { to: "/test-prep", label: "Test Prep" },
+  { to: "/tutorial", label: "Tutorial", Icon: Book },
+  { to: "/playground", label: "Playground", Icon: Cube },
+  { to: "/scenes", label: "Scenes", Icon: Film },
+  { to: "/test-prep", label: "Test Prep", Icon: Pencil },
 ];
 
 export function ThemeToggle() {
@@ -21,34 +22,38 @@ export function ThemeToggle() {
 
 export function SiteNav() {
   return (
-    <nav className="nav">
+    <header className="nav">
+      <a className="skip" href="#main">Skip to the page content</a>
       <div className="wrap nav-in">
         <Link to="/" className="brand" aria-label="Attitude Bench home">
           <Mark />
           <span className="brand-word">Attitude Bench</span>
         </Link>
-        <div className="nav-links">
-          {SECTIONS.map((s) => (
-            <NavLink key={s.to} to={s.to}
-              className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-              {s.label}
+        {/* along the top on wide screens, along the bottom (under your thumb) on phones */}
+        <nav className="nav-links" aria-label="Sections">
+          {SECTIONS.map(({ to, label, Icon }) => (
+            <NavLink key={to} to={to} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+              <Icon size={20} /><span>{label}</span>
             </NavLink>
           ))}
-        </div>
+        </nav>
         <ThemeToggle />
       </div>
-    </nav>
+    </header>
   );
 }
 
-export function Page({ children }) {
+/** @param workspace  a page that fills the window and has no footer (Playground, Scenes) */
+export function Page({ children, workspace = false }) {
   return (
-    <div style={{ minHeight: "100svh", display: "flex", flexDirection: "column" }}>
+    <div className={`page${workspace ? " workspace" : ""}`}>
       <SiteNav />
-      <main style={{ flex: 1, minWidth: 0 }}>{children}</main>
-      <footer className="wrap faint tiny" style={{ padding: "28px 20px 34px" }}>
-        Built for AE 426 at Embry-Riddle, in the course&apos;s notation.
-      </footer>
+      <main id="main" tabIndex={-1}>{children}</main>
+      {!workspace && (
+        <footer className="wrap faint tiny" style={{ padding: "28px 20px 34px" }}>
+          Follows the notation used in AE 426 at Embry-Riddle.
+        </footer>
+      )}
     </div>
   );
 }

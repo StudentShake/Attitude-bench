@@ -5,6 +5,8 @@ import { EAToQ, wrap360 } from "../../lib/course.js";
 import { SEQUENCES } from "../../lib/attitude.js";
 import SequencePlayer from "../../components/SequencePlayer.jsx";
 import { Fig, M, Ask, TeX, H2 } from "./kit.jsx";
+import Predict from "./Predict.jsx";
+import { reduceMotion } from "../../lib/hooks.js";
 
 const SYM = ["1-2-1", "1-3-1", "2-1-2", "2-3-2", "3-1-3", "3-2-3"];
 const ASYM = ["3-2-1", "2-3-1", "1-3-2", "3-1-2", "2-1-3", "1-2-3"];
@@ -50,8 +52,8 @@ function Order() {
           {box("R", 3, "α", T.axis[2], "1st: yaw")}
         </div>
         <svg viewBox="0 0 400 40" style={{ maxWidth: 420, margin: "10px auto 0" }} aria-hidden="true">
-          <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill={T.primary} /></marker></defs>
-          <path d="M360 14 C 300 34, 120 34, 50 14" fill="none" stroke={T.primary} strokeWidth="3" markerEnd="url(#arr)" />
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill={T.brand} /></marker></defs>
+          <path d="M360 14 C 300 34, 120 34, 50 14" fill="none" stroke={T.brand} strokeWidth="3" markerEnd="url(#arr)" />
           <text x="205" y="22" textAnchor="middle" fill={T.dim} fontSize="13" fontFamily="var(--sans)" fontWeight="600">order applied</text>
         </svg>
       </div>
@@ -147,7 +149,7 @@ function Quadrant() {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
           <svg viewBox="0 0 360 320" style={{ flex: "1 1 240px", maxWidth: 380 }} role="img" aria-label={`True alpha ${alpha} degrees, calculator answer ${calc.toFixed(1)} degrees`}>
             <path d={wedge} fill={T.rep.euler} opacity=".12" />
-            <rect x={O[0]} y={O[1] - R - 10} width={R + 10} height={2 * R + 20} fill={T.primary} opacity=".07" />
+            <rect x={O[0]} y={O[1] - R - 10} width={R + 10} height={2 * R + 20} fill={T.brand} opacity=".09" />
             <text x={O[0] + R - 4} y={O[1] + R + 4} textAnchor="end" fill={T.faint} fontSize="12" style={{ fontFamily: "var(--sans)" }}>calculator&apos;s half</text>
             <circle cx={O[0]} cy={O[1]} r={R} fill="none" stroke={T.line} strokeWidth="1.5" />
             <line x1={O[0] - R - 14} y1={O[1]} x2={O[0] + R + 14} y2={O[1]} stroke={T.line} strokeWidth="1.5" />
@@ -229,7 +231,7 @@ export default function Ch3() {
     if (i < 0) return;
     setSi(i);
     setPlayKey((k) => k + 1);
-    top.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    top.current?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
   };
   const current = SEQUENCES[si].join("-");
   return (
@@ -250,6 +252,7 @@ export default function Ch3() {
         The third turn finishes at the body frame. In the player, the dashed triad with the small tags is the frame from
         the step before, and the glowing rod is the axis you&apos;re turning about right now.
       </p>
+      <Predict />
       <p>
         Two turns in a row about the same axis would just be one bigger turn, so each step uses a different
         axis than the one before it.

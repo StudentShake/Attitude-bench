@@ -1,10 +1,11 @@
 import { useState, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
-import * as THREE from "three";
 import { useTheme, REPS } from "../../lib/theme.js";
 import { canonicalQuat, dcmToQuat } from "../../lib/attitude.js";
 import { EAToQ, QToSAR, quatToQ } from "../../lib/course.js";
 import { slerp } from "../../lib/director.js";
+import { applyDrag } from "../../lib/quatOps.js";
+import { reduceMotion } from "../../lib/hooks.js";
 import { Fig, M, Scene, Ask, H2 } from "./kit.jsx";
 import { Reset } from "../../components/Icons.jsx";
 
@@ -13,15 +14,11 @@ const TILTED = canonicalQuat(dcmToQuat(EAToQ(40, 25, -20, [3, 2, 1])));
 function FrameDemo() {
   const T = useTheme();
   const [quat, setQuat] = useState(TILTED);
-  const onDrag = useCallback((dq) => {
-    setQuat((p) => {
-      const n = dq.clone().multiply(new THREE.Quaternion(p[1], p[2], p[3], p[0])).normalize();
-      return canonicalQuat([n.w, n.x, n.y, n.z]);
-    });
-  }, []);
+  const onDrag = useCallback((dq) => setQuat((p) => applyDrag(p, dq)), []);
   const theta = useMemo(() => QToSAR(quatToQ(quat)).theta, [quat]);
 
   const realign = () => {
+    if (reduceMotion()) { setQuat([1, 0, 0, 0]); return; }
     const from = quat;
     const t0 = performance.now();
     const step = (now) => {
@@ -34,7 +31,7 @@ function FrameDemo() {
 
   return (
     <Fig caption="Drag the spacecraft. The dashed axes never move: that's the inertial frame. The solid arrows are bolted to the spacecraft and go wherever it goes.">
-      <Scene quat={quat} onDrag={onDrag} height={400}>
+      <Scene name="Body frame and inertial frame" quat={quat} onDrag={onDrag} height={400}>
         <div className="scene-ui" style={{ left: 12, top: 12 }}>
           <button type="button" className="btn sm" onClick={realign}><Reset size={16} /> Line them back up</button>
         </div>
@@ -79,7 +76,7 @@ function ECI() {
   const font = { fontFamily: "var(--sans)", fontSize: 14 };
   const axisFont = { fontFamily: "Times New Roman, serif", fontStyle: "italic", fontWeight: 700, fontSize: 26 };
   return (
-    <Fig caption="The inertial frame used for Earth orbits. Z is Earth's spin axis. X sits where the equatorial plane meets the ecliptic, pointing at the Sun on the first day of spring. Y is 90° east of X, in the equator. J2000 freezes those directions at noon UTC on 1 Jan 2000.">
+    <Fig caption="The inertial frame used for Earth orbits. Z is Earth's spin axis. X sits where the equatorial plane meets the ecliptic, pointing at the Sun on the first day of spring. Y is 90° east of X, in the equator. J2000 freezes those directions at noon on 1 Jan 2000 (Terrestrial Time, about a minute ahead of UTC).">
       <div className="panel">
         <svg viewBox="0 0 680 430" role="img" aria-label="Earth at the centre. The equatorial plane and the ecliptic plane cross along the X axis, which points at the Sun. Y lies in the equatorial plane, Z points to the north pole.">
           <defs>

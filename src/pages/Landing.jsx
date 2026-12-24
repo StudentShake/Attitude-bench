@@ -1,79 +1,81 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import * as THREE from "three";
 import { Page } from "../components/SiteChrome.jsx";
-import Viewport from "../components/Viewport.jsx";
+import Stage from "../components/Stage.jsx";
 import { Arrow, Play, Pause } from "../components/Icons.jsx";
 import { DcmGlyph, EulerGlyph, SarGlyph, QuatGlyph } from "../components/Glyphs.jsx";
-
-const REP_GLYPH = { dcm: DcmGlyph, euler: EulerGlyph, sar: SarGlyph, quat: QuatGlyph };
 import { useTheme } from "../lib/theme.js";
 import { canonicalQuat, dcmToQuat } from "../lib/attitude.js";
 import { EAToQ, quatToQ, QToEA, QToSAR, toCourseQuat } from "../lib/course.js";
+import { applyDrag, smallTurn } from "../lib/quatOps.js";
+import { fmt, deg } from "../lib/format.js";
+import { reduceMotion, useTicker, useTitle } from "../lib/hooks.js";
 
-const f = (v, p = 2) => { const s = v.toFixed(p); return /^-0\.?0*$/.test(s) ? s.slice(1) : s; };
-
-const reduce = () => {
-  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
-};
+const REP_GLYPH = { dcm: DcmGlyph, euler: EulerGlyph, sar: SarGlyph, quat: QuatGlyph };
+const DRIFT_SECONDS = 20;
 
 /**
- * A slow tumble about an axis that wanders over time. It integrates from
- * wherever the spacecraft is, so pausing, dragging and resuming never jumps.
+ * The spacecraft at the top of the page. It drifts for a while so you can see
+ * the numbers follow, then rests. It also rests when it's scrolled off screen,
+ * so an open tab doesn't use the processor for nothing. The state lives here,
+ * so only this box redraws.
  */
-function useTumble() {
+function Hero() {
   const [quat, setQuat] = useState(() => canonicalQuat(dcmToQuat(EAToQ(30, 20, 10, [3, 2, 1]))));
-  const [spinning, setSpinning] = useState(() => !reduce());
+  const [left, setLeft] = useState(() => (reduceMotion() ? 0 : DRIFT_SECONDS));
+  const [seen, setSeen] = useState(true);
+  const box = useRef(null), clock = useRef(0);
   useEffect(() => {
-    if (!spinning) return;
-    let raf, last = 0;
-    const dq = new THREE.Quaternion(), axis = new THREE.Vector3();
-    const tick = (now) => {
-      raf = requestAnimationFrame(tick);
-      if (!last) { last = now; return; }
-      const dt = (now - last) / 1000;
-      if (dt < 0.033) return; // ~30 fps is plenty for a drift
-      last = now;
-      const t = now / 1000;
-      axis.set(Math.sin(t * 0.23), Math.cos(t * 0.17 + 1), 0.6 + 0.4 * Math.sin(t * 0.11)).normalize();
-      dq.setFromAxisAngle(axis, 0.42 * Math.min(dt, 0.1));
-      setQuat((p) => {
-        const n = dq.clone().multiply(new THREE.Quaternion(p[1], p[2], p[3], p[0])).normalize();
-        return canonicalQuat([n.w, n.x, n.y, n.z]);
-      });
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [spinning]);
-  const onDrag = useCallback((dq) => {
-    setSpinning(false);
-    setQuat((p) => {
-      const n = dq.clone().multiply(new THREE.Quaternion(p[1], p[2], p[3], p[0])).normalize();
-      return canonicalQuat([n.w, n.x, n.y, n.z]);
-    });
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.15 });
+    io.observe(box.current);
+    return () => io.disconnect();
   }, []);
-  return { quat, onDrag, spinning, setSpinning };
-}
-
-function LiveChips({ quat }) {
-  const T = useTheme();
-  const Q = useMemo(() => quatToQ(quat), [quat]);
-  const ea = QToEA(Q, [3, 2, 1]);
-  const sar = QToSAR(Q);
-  const q = toCourseQuat(quat);
-  const chip = (rep, label, body) => (
-    <div className="live-chip" style={{ "--c": T.rep[rep] }}>
-      <span className="live-tag">{label}</span>
-      <span className="num">{body}</span>
+  const on = left > 0 && seen;
+  const owed = useRef(0), slow = useRef(0);
+  useTicker(on, (dt) => {
+    // a device that can't keep up gets a still picture instead of a stutter
+    slow.current = dt > 0.06 ? slow.current + 1 : Math.max(0, slow.current - 1);
+    if (slow.current > 8) { setLeft(0); return; }
+    owed.current += dt;
+    if (owed.current < 0.033) return; // about 30 frames a second is plenty for a drift
+    const d = owed.current;
+    owed.current = 0;
+    clock.current += d;
+    const t = clock.current, ease = Math.min(1, (left - d) / 2);
+    setQuat((q) => applyDrag(q, smallTurn([Math.sin(t * 0.23), Math.cos(t * 0.17 + 1), 0.6 + 0.4 * Math.sin(t * 0.11)], 0.42 * d * Math.max(0, ease))));
+    setLeft(Math.max(0, left - d));
+  });
+  const onDrag = useCallback((dq) => { setLeft(0); setQuat((q) => applyDrag(q, dq)); }, []);
+  return (
+    <div className="hero-box" ref={box}>
+      <div className="scene hero-stage">
+        <Stage name="Spacecraft" quat={quat} onDrag={onDrag} gizmo={false} view={{ az: 0.7, el: 0.36, dist: 9.6 }}>
+          <div className="stage-tools">
+            <button type="button" className="tool" onClick={() => setLeft(left > 0 ? 0 : DRIFT_SECONDS)}>
+              {left > 0 ? <><Pause size={15} /> Pause</> : <><Play size={15} /> Drift</>}
+            </button>
+          </div>
+        </Stage>
+      </div>
+      <Live quat={quat} />
     </div>
   );
+}
+
+function Live({ quat }) {
+  const T = useTheme();
+  const Q = useMemo(() => quatToQ(quat), [quat]);
+  const ea = QToEA(Q, [3, 2, 1]), sar = QToSAR(Q), q = toCourseQuat(quat);
+  const row = (rep, name, values) => (
+    <div style={{ "--c": T.rep[rep] }}><dt>{name}</dt><dd>{values.map((v, i) => <span key={i}>{v}</span>)}</dd></div>
+  );
   return (
-    <div className="live-chips">
-      {chip("dcm", "[Q] row 1", `${f(Q[0][0], 3)}  ${f(Q[0][1], 3)}  ${f(Q[0][2], 3)}`)}
-      {chip("euler", "α β γ", `${f(ea.alpha, 1)}°  ${f(ea.beta, 1)}°  ${f(ea.gamma, 1)}°`)}
-      {chip("sar", "θ", `${f(sar.theta, 1)}°`)}
-      {chip("quat", "q", `${f(q[0], 3)}  ${f(q[1], 3)}  ${f(q[2], 3)}  ${f(q[3], 3)}`)}
-    </div>
+    <dl className="live">
+      {row("dcm", "[Q] row 1", Q[0].map((v) => fmt(v, 3)))}
+      {row("euler", "α β γ", [ea.alpha, ea.beta, ea.gamma].map((v) => `${deg(v, 1)}°`))}
+      {row("sar", "û, θ", [...(sar.u || [0, 0, 0]).map((v) => fmt(v, 2)), `${fmt(sar.theta, 1)}°`])}
+      {row("quat", "q", q.map((v) => fmt(v, 3)))}
+    </dl>
   );
 }
 
@@ -84,88 +86,66 @@ const FOUR = [
   { key: "quat", name: "Quaternion", sym: "q", n: "4 numbers", line: "The SAR with half angles. What flight software stores.", to: "/tutorial/quaternions" },
 ];
 
-export default function Landing() {
-  const T = useTheme();
-  const { quat, onDrag, spinning, setSpinning } = useTumble();
+const PLACES = [
+  { to: "/tutorial", Pic: Pages, name: "Tutorial", line: "Six short chapters in the order the course teaches them, each with something to turn." },
+  { to: "/playground", Pic: Craft, name: "Playground", line: "Drag, type, or replay any attitude as three turns or one." },
+  { to: "/scenes", Pic: Strip, name: "Scenes", line: "Line up slews on a timeline and see how fast the spacecraft has to turn." },
+  { to: "/test-prep", Pic: Ticks, name: "Test Prep", line: "Fresh conversion problems, or check the numbers from your own homework." },
+];
 
+export default function Landing() {
+  useTitle("See spacecraft attitude four ways");
+  const T = useTheme();
   return (
     <Page>
       <section className="wrap hero">
-        <div className="hero-copy rise">
+        <div className="hero-copy">
           <h1 className="sad">
             <span><b>S</b>pacecraft <b>A</b>ttitude <b>D</b>ynamics</span>{" "}
             <span className="hl">doesn&apos;t have to be S.A.D.</span>
           </h1>
           <p className="lede" style={{ margin: "18px 0 26px", maxWidth: 520 }}>
-            Attitude Bench shows one orientation four ways at once: the DCM, Euler angles, the single-axis
-            rotation and the quaternion. Same notation as AE 426.
+            Turn a spacecraft and watch the same attitude change as a DCM, Euler angles, a single-axis rotation and a
+            quaternion. Same notation as AE 426.
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <Link to="/playground" className="btn primary">Open the Playground <Arrow size={17} /></Link>
             <Link to="/tutorial" className="btn">Start the tutorial</Link>
           </div>
+          <p className="hero-aside">Stuck on a homework problem? <Link className="link" to="/test-prep?mine">Check your own numbers</Link></p>
         </div>
-        <div className="hero-stage rise" style={{ animationDelay: ".08s" }}>
-          <div className="scene" style={{ height: "100%" }}>
-            <Viewport quat={quat} onDrag={onDrag} gizmo={false} sar={null} autoSpin={spinning ? 0.06 : 0}
-              view={{ az: 0.7, el: 0.36, dist: 9.6 }} />
-            <div className="scene-ui" style={{ left: 12, top: 12 }}>
-              <button type="button" className="btn sm" onClick={() => setSpinning((v) => !v)} aria-pressed={spinning}>
-                {spinning ? <><Pause size={15} /> Pause the spin</> : <><Play size={15} /> Resume the spin</>}
-              </button>
-            </div>
-            <LiveChips quat={quat} />
-          </div>
+        <Hero />
+      </section>
+
+      <section className="wrap" style={{ marginTop: 60 }}>
+        <div className="places">
+          {PLACES.map(({ to, Pic, name, line }) => (
+            <Link key={to} to={to} className="place">
+              <Pic />
+              <h2>{name}</h2>
+              <p>{line}</p>
+            </Link>
+          ))}
         </div>
       </section>
 
-      <section className="wrap" style={{ marginTop: 56 }}>
+      <section className="wrap" style={{ marginTop: 60, marginBottom: 20 }}>
         <h2>Four ways to write one attitude</h2>
-        <p className="dim" style={{ maxWidth: 640, margin: "10px 0 22px" }}>
-          They all carry the same information. Each one is handy for a different job, and each colour sticks
-          with its representation everywhere on the site.
+        <p className="dim" style={{ maxWidth: 640, margin: "10px 0 18px" }}>
+          They all carry the same information, and each is handy for a different job. Each keeps its colour everywhere on the site.
         </p>
-        <div className="four">
-          {FOUR.map((r, i) => {
+        <div className="reps">
+          {FOUR.map((r) => {
             const G = REP_GLYPH[r.key];
             return (
-              <Link key={r.key} to={r.to} className="card four-card rise" style={{ "--c": T.rep[r.key], animationDelay: `${0.05 * i}s` }}>
-                <div className="four-top">
-                  <G size={58} />
-                  <span className="rep-badge">{r.sym}</span>
-                </div>
-                <h3>{r.name}</h3>
-                <p className="dim small" style={{ margin: "6px 0 10px" }}>{r.line}</p>
-                <span className="chip" style={{ "--c": T.rep[r.key] }}>{r.n}</span>
+              <Link key={r.key} to={r.to} className="rep-line" style={{ "--c": T.rep[r.key] }}>
+                <G size={46} />
+                <span className="rep-sym">{r.sym}</span>
+                <span className="rep-what"><b>{r.name}</b><span>{r.line}</span></span>
+                <span className="rep-n">{r.n}</span>
               </Link>
             );
           })}
-        </div>
-      </section>
-
-      <section className="wrap" style={{ marginTop: 56, marginBottom: 20 }}>
-        <div className="three">
-          <Link to="/tutorial" className="card sect">
-            <Pages />
-            <div>
-              <h3>Tutorial</h3>
-              <p className="dim small" style={{ margin: "6px 0 0" }}>Six short chapters in the order the course teaches them, each with something to play with.</p>
-            </div>
-          </Link>
-          <Link to="/playground" className="card sect">
-            <Craft />
-            <div>
-              <h3>Playground</h3>
-              <p className="dim small" style={{ margin: "6px 0 0" }}>Drag, type, or press play on a 3-2-1 sequence and watch each turn happen.</p>
-            </div>
-          </Link>
-          <Link to="/test-prep" className="card sect">
-            <Ticks />
-            <div>
-              <h3>Test Prep</h3>
-              <p className="dim small" style={{ margin: "6px 0 0" }}>Fresh conversion problems with the full working when you get stuck.</p>
-            </div>
-          </Link>
         </div>
       </section>
     </Page>
@@ -173,6 +153,16 @@ export default function Landing() {
 }
 
 /* little section illustrations */
+
+function Strip() {
+  return (
+    <svg width="74" height="64" viewBox="0 0 74 64" aria-hidden="true">
+      <rect x="4" y="12" width="26" height="15" rx="4" fill="var(--ax2)" /><rect x="32" y="12" width="12" height="15" rx="4" fill="var(--edge)" /><rect x="46" y="12" width="24" height="15" rx="4" fill="var(--ax1)" />
+      <path d="M4 54C10 54 11 36 17 36S24 54 30 54H46C51 54 52 40 58 40S65 54 70 54" fill="none" stroke="var(--edge)" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M38 6v52" stroke="var(--brand)" strokeWidth="2.4" /><path d="M33.5 3.5h9L38 9.5z" fill="var(--brand)" />
+    </svg>
+  );
+}
 
 function Pages() {
   return (
@@ -200,7 +190,7 @@ function Craft() {
         <path d="M37 22V8" stroke="var(--ax2)" strokeWidth="3" strokeLinecap="round" />
         <path d="M47 32h0" />
       </g>
-      <circle cx="37" cy="32" r="27" fill="none" stroke="var(--sar)" strokeWidth="2.5" strokeDasharray="60 200" strokeLinecap="round" transform="rotate(200 37 32)" />
+      <circle cx="37" cy="32" r="27" fill="none" stroke="var(--brand)" strokeWidth="2.5" strokeDasharray="60 200" strokeLinecap="round" transform="rotate(200 37 32)" />
     </svg>
   );
 }

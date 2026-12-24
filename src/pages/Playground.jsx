@@ -3,7 +3,7 @@ import { Page } from "../components/SiteChrome.jsx";
 
 export default function Playground() {
   return (
-    <Page>
+    <Page workspace>
       <AttitudeBench />
     </Page>
   );

@@ -275,7 +275,7 @@ function SarToQ() {
   const diag = r === col;
   const f3 = (v) => v.toFixed(3);
   return (
-    <Fig caption="Each entry has the same pattern. On the diagonal: uᵢ²(1 − cos θ) + cos θ. Off it: uᵢuⱼ(1 − cos θ) ± u_k sin θ, where u_k is the component that isn't i or j. New numbers gives you a fresh axis and angle to step through.">
+    <Fig caption="Each entry has the same pattern. On the diagonal: uᵢ²(1 − cos θ) + cos θ. Off it: uᵢuⱼ(1 − cos θ) ± uₖ sin θ, where uₖ is the component that isn't i or j. New numbers gives you a fresh axis and angle to step through.">
       <div className="panel hunt">
         <div className="sarq-given">
           <span>û = (<b style={{ color: T.axis[0] }}>{f3(u[0])}</b>, <b style={{ color: T.axis[1] }}>{f3(u[1])}</b>, <b style={{ color: T.axis[2] }}>{f3(u[2])}</b>)</span>
