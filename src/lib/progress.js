@@ -131,6 +131,9 @@ export function publishUrl(changes, now = new Date()) {
 /** On the public page, an item is done when every step behind it is. */
 export const itemDone = (item, ticks) => !!item.steps && item.steps.every((id) => isDone(ticks, id));
 
+/** Everything that isn't on the site yet says WIP. */
+export const itemWip = (item, stage, ticks) => !stage.out && !itemDone(item, ticks);
+
 /**
  * out      it's on the site
  * now      its phase is being worked on
@@ -139,7 +142,10 @@ export const itemDone = (item, ticks) => !!item.steps && item.steps.every((id) =
  * waiting  it has no dates
  */
 export function stageState(stage, phases, ticks) {
-  if (!stage.phases) return stage.out ? "out" : "waiting";
+  if (!stage.phases) {
+    if (stage.out || stage.items.every((i) => itemDone(i, ticks))) return "out";
+    return stage.items.some((i) => !itemDone(i, ticks) && i.steps?.some((id) => isDone(ticks, id))) ? "now" : "waiting";
+  }
   const mine = phases.filter((p) => stage.phases.includes(p.n));
   if (mine.every((p) => finished(p, ticks))) return "out";
   const now = currentPhase(phases, ticks);

@@ -8,7 +8,7 @@ const FILES = import.meta.glob("../assets/next/*.{mp4,webp}", { query: "?url", i
 const file = (name) => FILES[`../assets/next/${name}`];
 
 /** Where each still was taken, in seconds. The clip starts there, so nothing jumps when it begins to play. */
-const STILL_AT = { "timeline-playback": 6.5, "rate-limit-fix": 4.6, "turn-and-look": 3.1, "guess-then-watch": 5.4, "first-visit": 7.4, "two-paths": 4, "orbit-plan": 7 };
+const STILL_AT = { "timeline-playback": 6.5, "rate-limit-fix": 4.6, "turn-and-look": 3.1, "guess-then-watch": 5.4, "first-visit": 7.4, "two-paths": 4, "orbit-plan": 7, dock: 11.2, track: 3, phone: 4.4, worlds: 4.1 };
 
 /** A picture of a screen, in the colours of the current theme. */
 export function Shot({ name, alt, className = "" }) {

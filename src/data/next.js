@@ -5,9 +5,10 @@
  * plan doesn't make.
  *
  * bar, short     its name on the timeline, and on a phone's timeline
- * clip or shot   a file name in src/assets/next
+ * clip or shot   a file name in src/assets/next. Outside "Just landed" it's a design
  * alt            what the picture shows, for someone who can't see it
- * design         drawn, not built yet
+ * steps          the steps behind it. Until they're all ticked it says WIP
+ * parked         wanted, but nobody is working on it
  */
 export const STAGES = [
   {
@@ -46,7 +47,7 @@ export const STAGES = [
     line: "Before anything new gets added, what's here has to work for someone who's never seen it.",
     items: [
       {
-        clip: "first-visit", design: true, wide: true, name: "Point the dish at a star", steps: ["1.5"],
+        clip: "first-visit", wide: true, name: "Point the dish at a star", steps: ["1.5"],
         text: "Your first visit starts with one small job instead of a tour. When the dish lands on the star, the four read-outs appear, and you've made your first attitude.",
         alt: "A design for the first visit. A pointer turns the spacecraft until its dish faces a yellow star. Then the four read-outs fill in one after another.",
       },
@@ -59,22 +60,22 @@ export const STAGES = [
     line: "You've got attitudes and turns. Spring adds the rates behind them, and your own spacecraft to try them on.",
     items: [
       {
-        shot: "spin", design: true, wide: true, name: "A chapter on motion", steps: ["2.2"],
+        shot: "spin", wide: true, name: "A chapter on motion", steps: ["2.2"],
         text: "Spin the spacecraft at a steady rate and see how fast each number has to change. The quaternion stays calm. Near β = 90°, α shoots up.",
         alt: "A design for the chapter Attitude in motion. Three sliders set the spin. One graph shows the quaternion changing smoothly, and another shows the rate of alpha spiking near a beta of 90 degrees.",
       },
       {
-        shot: "model", design: true, name: "Your own spacecraft", steps: ["2.5"],
+        shot: "model", name: "Your own spacecraft", steps: ["2.5"],
         text: "Open a 3D model of your CubeSat, say which way is which, and name the parts that point. The file stays on your computer.",
         alt: "A design showing a tall 3U CubeSat model with its three body axes, and a panel that lists its camera, antenna and star tracker.",
       },
       {
-        shot: "export", design: true, name: "Video for your report", steps: ["2.4"],
+        shot: "export", name: "Video for your report", steps: ["2.4"],
         text: "Save a plan as an MP4, a GIF or a picture, with the axes and the numbers drawn in.",
         alt: "A design for an export window with a preview of the plan, and choices for format, shape, size and what to draw.",
       },
       {
-        clip: "two-paths", design: true, name: "Two paths, one target", steps: ["2.3"],
+        clip: "two-paths", name: "Two paths, one target", steps: ["2.3"],
         text: "One turn covers 92°. The 3-2-1 sequence covers 190° and ends at the same attitude. More figures like this will ask you to guess first.",
         alt: "Two spacecraft side by side. The left one reaches the target in one turn of 92 degrees. The right one takes three turns that add up to 190 degrees.",
       },
@@ -85,7 +86,7 @@ export const STAGES = [
     line: "This part isn't certain. In April, five CubeSat teams get asked how they decide where to point. If a planner would help them, it gets built. If not, you get a tutorial chapter on orbits and frames.",
     items: [
       {
-        clip: "orbit-plan", design: true, wide: true, name: "A pass over Daytona Beach", steps: ["3.5", "3.6"],
+        clip: "orbit-plan", wide: true, name: "A pass over Daytona Beach", steps: ["3.5", "3.6"],
         text: "The antenna follows the ground station from horizon to horizon. A 20° roll keeps the star tracker clear of the Sun.",
         alt: "A design for the orbit planner. A spacecraft crosses above Florida while its antenna follows Daytona Beach. A timeline under the globe shows modes, contact time, the angle to the Sun and the turn rate.",
       },
@@ -101,7 +102,33 @@ export const STAGES = [
       { name: "Shared projects", text: "For teams that already pass plan files around." },
       { name: "Class assignments", text: "For the first instructor who wants to set one." },
       { name: "Reaction wheels", text: "For teams whose turn time depends on their wheels." },
-      { name: "Two more chapters", text: "Attitude determination and star trackers. They only need a winter break." },
+      { name: "Three more chapters", text: "Attitude determination, star trackers and Rodrigues parameters. They only need a winter break." },
+    ],
+  },
+  {
+    id: "fun", short: "Fun", bar: "For fun", name: "For the fun of it", when: "Whenever there's a free weekend", tick: "No dates",
+    line: "Nobody asked for these. They're going in anyway, because they're fun to build.",
+    items: [
+      {
+        clip: "dock", wide: true, name: "Inspect it, then dock", steps: ["5.1", "5.2", "5.3", "5.4", "5.5"],
+        text: "You start out tumbling, so stop that first. Then fly around the other spacecraft and look it over. Match its spin and it looks still in your camera. Now close in.",
+        alt: "A design for docking. A gold spacecraft stops tumbling, circles a slowly turning target, matches its spin, and closes in along a green cone until the two are joined. A small picture shows what its camera sees.",
+      },
+      {
+        clip: "track", name: "Hold something up to your camera", steps: ["5.7", "5.8", "5.9"],
+        text: "Turn a printed cube and the spacecraft copies it. Markers keep it steady. Without them, it follows the edges of a model you've 3D printed. The video stays on your computer.",
+        alt: "A design for tracking a real object. A webcam picture shows a paper cube with square markers, then a 3D printed spacecraft without any. The spacecraft beside it turns the same way.",
+      },
+      {
+        clip: "phone", name: "Steer with your phone", steps: ["5.10", "5.11", "5.12"],
+        text: "Scan the code, hold the button and tilt. Your phone already measures Euler angles, in a 3-1-2 order.",
+        alt: "A design for steering with a phone. A code is scanned, the phone says it's connected, and the spacecraft turns as the phone tilts.",
+      },
+      {
+        clip: "worlds", parked: true, name: "The Moon, Mars and beyond",
+        text: "The same spacecraft and the same rules around another world. This one's parked until the Earth version is right.",
+        alt: "Earth, the Moon and Mars at the same scale, each with a spacecraft 500 km up that keeps looking down. One lap takes 1 h 35 min, 2 h 38 min and 2 h 3 min.",
+      },
     ],
   },
 ];

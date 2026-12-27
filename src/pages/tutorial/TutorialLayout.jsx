@@ -10,6 +10,7 @@ import Ch4 from "./Ch4SAR.jsx";
 import Ch5 from "./Ch5Quat.jsx";
 import Ch6 from "./Ch6Convert.jsx";
 import MathPage from "./MathPage.jsx";
+import Wip from "../../components/Wip.jsx";
 
 const BODY = {
   "what-is-attitude": Ch1,
@@ -39,9 +40,10 @@ function Sidebar() {
           <span className="chap-t">{c.title}</span>
         </NavLink>
       ) : (
-        <span key={c.slug} className="chap soon" title={c.status === "planned" ? "Planned" : "Coming soon"}>
+        <span key={c.slug} className="chap soon">
           <span className="chap-n">{c.n}</span>
-          <span className="chap-t">{c.title}<em>{c.status === "planned" ? "planned" : "soon"}</em></span>
+          <span className="chap-t">{c.title}</span>
+          <Wip />
         </span>
       ))}
     </nav>

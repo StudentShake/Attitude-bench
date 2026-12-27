@@ -6,6 +6,7 @@ import { canonicalQuat, dcmToQuat, M1, M2, M3 } from "../../lib/attitude.js";
 import { EAToQ, quatToQ } from "../../lib/course.js";
 import { applyDrag } from "../../lib/quatOps.js";
 import { Fig, M, Mat, Scene, Ask, TeX, MathFlow, H2 } from "./kit.jsx";
+import Wip from "../../components/Wip.jsx";
 
 const serif = { fontFamily: "Times New Roman, serif", fontStyle: "italic", fontWeight: 700 };
 const sans = { fontFamily: "var(--sans)" };
@@ -192,7 +193,7 @@ function StarTracker() {
           </g>
         </svg>
         <div className="teaser">
-          <span className="chip" style={{ "--c": "var(--brand)" }}>Coming soon</span>
+          <Wip />
           <span><b>Chapter 8: Star trackers.</b> From pixels on the sensor to a full attitude, the way a real tracker does it.</span>
         </div>
       </div>

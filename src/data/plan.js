@@ -143,7 +143,34 @@ export const TEAMS = {
     ["Classroom assignments", "An instructor agrees to use one in a course.", 16],
     ["Reaction wheels and inertia", "A team's turn time depends on its wheels.", 30],
   ],
-  also: "The tutorial lists two chapters as \"soon\": attitude determination and star trackers. They need about 16 hours and suit the next winter break. They do not depend on a gate.",
+  also: "The tutorial menu marks three chapters as WIP: attitude determination, star trackers and Rodrigues parameters. The first two need about 16 hours and suit the next winter break. The third is short, because the library already does the conversions. None of them depends on a gate.",
+};
+
+/** Wanted, but without dates. These are left out of the totals, and Next up never shows them. */
+export const FUN = {
+  id: "fun", name: "For fun", span: "No dates",
+  intro: "These are going in because they are enjoyable to build. They have no dates, so they never delay a dated step, and their hours are not part of the total. The hours are rough. Start any of the three when there is time to spare. What each one needs is written down in docs/IDEAS.md.",
+  groups: [
+    { name: "Docking and inspection", shows: "dock", needs: "The chapter on motion (2.2) comes first, because detumbling is about rates. Detumbling is worth building on its own.", steps: [
+      { id: "5.1", name: "Tumble and detumble", hours: 8, text: "A free spacecraft with its own inertia, and a controller that brings it to rest." },
+      { id: "5.2", name: "Two spacecraft in one scene", hours: 5, text: "Each has its own attitude. The read-outs can show one relative to the other." },
+      { id: "5.3", name: "Fly around and inspect", hours: 6, text: "A path around the target, with the camera held on it." },
+      { id: "5.4", name: "Match its spin", hours: 4, text: "Turn with a tumbling target until it looks still in the camera." },
+      { id: "5.5", name: "Close in and dock", hours: 8, text: "Check the speed, the angle and the offset at contact against the International Docking System Standard." },
+      { id: "5.6", name: "Orbital drift", hours: 10, text: "Two spacecraft on slightly different orbits drift apart. This needs Phase 3." },
+    ] },
+    { name: "Tracking a real object", shows: "track", needs: "Nothing has to come first.", steps: [
+      { id: "5.7", name: "With printed markers", hours: 8, text: "A paper cube with one marker on each side, found in the camera picture inside the browser. The video never leaves the computer." },
+      { id: "5.8", name: "Record it as a scene", hours: 4, text: "Smooth the readings and turn a recording into a plan that Scenes can open." },
+      { id: "5.9", name: "Without markers", hours: 10, text: "Match the edges of a known model to the picture. Start with an object printed from that model." },
+    ] },
+    { name: "Phone as a controller", shows: "phone", needs: "Nothing has to come first. This is the smallest of the three.", steps: [
+      { id: "5.10", name: "Tilt on the phone itself", hours: 3, text: "Turn the spacecraft in the Playground by tilting the phone. An iPhone asks for permission first." },
+      { id: "5.11", name: "Connect a phone to a computer", hours: 5, text: "Scan a code on the computer's screen. This needs a small relay, because the site has no server." },
+      { id: "5.12", name: "Hold to turn", hours: 2, text: "The spacecraft follows only while a button is held, so that small movements can add up to a large turn." },
+    ] },
+  ],
+  parked: "The Moon, Mars and other planets are wanted too. They stay parked until the Earth version is right.",
 };
 
 /** Ticked again for every release, so these stay on your device. */
@@ -207,15 +234,13 @@ export const RISKS = [
   ["3D is slow on ordinary phones", "Medium", "A speed limit measured on a real phone at Gate 0. The flat drawing is the way out."],
   ["A library's licence blocks a later use", "Low", "An automatic licence check. GSAP and Theatre.js Studio are ruled out."],
   ["Unsafe or stolen models", "Medium", "Files stay on the user's computer, are checked before they open, and carry a credit line. No public gallery."],
+  ["The undated ideas take time from the dated steps", "Medium", "They have no dates and are never shown under Next up."],
   ["Estimates are guesses", "High", "Record real hours in Phases 0 and 1, then correct the rest at each gate."],
 ];
 
 export const PARKED = [
-  ["The Moon and Mars", "No user has asked. The Earth version must be right first."],
-  ["Docking and inspection", "Needs relative motion, which is a second product."],
-  ["Tracking a filmed object with printed markers", "Impressive, but it does not help anyone learn or plan yet."],
-  ["Tracking without markers", "Needs rented GPU time and models with licence limits."],
-  ["Phone as controller, embedded player", "Small. Build either one when an instructor asks for it."],
+  ["The Moon, Mars and other planets", "Wanted. The Earth version must be right first."],
+  ["Embedded player", "Small. Build it when an instructor asks for it."],
   ["Odd Star Out, the daily game", "A separate audience and a daily duty."],
   ["A separate name for the planner", "Decide at Gate 2, if the planner is built."],
 ];
@@ -233,6 +258,7 @@ export const CHANGES = [
   ["Own model and video", "February", "Spring break, or January if time remains", "First testers need neither to judge the idea."],
   ["Kinematics chapter", "March", "February", "Rates and limits in Scenes depend on it."],
   ["Telemetry replay", "August", "May", "It needs no orbit, and flight teams can use it at once."],
+  ["Docking, tracking and phone control", "Parked", "Wanted, without dates, under For fun", "Decided on 27 December. They are enjoyable to build, and detumbling leads naturally to docking."],
   ["Later phase and moonshot", "175 hours or more, with dates", "A list with entry conditions", "Dates beyond the evidence were guesses."],
   ["Gates", "Features finished", "Questions with measured answers", "A feature can be finished and still not help."],
   ["Stack", "Vite, React, Three.js", "The same, plus Motion for interface changes. No React Three Fiber, GSAP or Theatre.js", "The site's own engine already does what a timeline needs."],

@@ -6,7 +6,7 @@ Spin a spacecraft and watch its attitude written four ways at once: the directio
 - **Playground**: drag the spacecraft or type into any card. Play a 3-2-1 sequence one turn at a time, or the same attitude as a single SAR turn. Tap an axis in the corner triad to look down it.
 - **Scenes**: line up to eight slews on a timeline, choose the path and timing of each, drag them into a new order, and see the turn rate against a limit. Save a plan as a `.scene.json` file or share it as a link.
 - **Test Prep**: generated conversion problems, graded, with the working and a hint when the slip is a common one. It also checks numbers from your own homework.
-- **What's next**: the roadmap for visitors, with short clips of what just landed and designs of what comes later.
+- **What's next**: the roadmap for visitors, with short clips of what just landed and designs of what comes later. Anything marked WIP isn't on the site yet.
 
 ## Notation
 
@@ -35,6 +35,10 @@ The whole plan is in `src/data/plan.js`. It feeds two pages:
 - `/admin` is the panel: every step, gate and list, with boxes to tick. A tick is saved on the device at once. **Publish** opens GitHub with a small file already filled in, and committing it puts the ticks on every device. The panel isn't in the menu and search engines are told to skip it. It has no password, and this repository is public, so keep names and money out of the plan.
 - `/whats-next` is the public version. Its words are in `src/data/next.js`, and it moves along by itself as published steps are ticked.
 
+Wanted ideas without a date (docking and inspection, tracking a real object, a phone as a controller) are in `FUN`, with steps 5.1 to 5.12. They're counted apart from the 32 dated steps, and `docs/IDEAS.md` says what each one needs. The Moon, Mars and other planets are parked.
+
+Everything that isn't on `main` says **WIP** on the site. On What's next the label goes by itself once every step behind an item is ticked and published. Pictures of WIP things are designs, in `src/assets/next`. When a feature is built, replace its picture with the real thing.
+
 `src/lib/progress.js` reads, merges and writes the ticks. The files are in `src/data/progress`.
 
 ## Run it
@@ -51,7 +55,7 @@ npm run build
 
 No accounts, no ads, no trackers. Fonts are bundled, so the site makes no third-party requests.
 
-See `docs/REDESIGN.md` for the design notes, `docs/MOTION.md` for how the interface moves, `docs/RELEASE-2026-12-27.md` for the last big change and `docs/persona-run.md` for a scripted walkthrough.
+See `docs/REDESIGN.md` for the design notes, `docs/MOTION.md` for how the interface moves, `docs/RELEASE-2026-12-27.md` for the last big change, `docs/IDEAS.md` for the undated ideas and `docs/persona-run.md` for a scripted walkthrough.
 
 ## License
 

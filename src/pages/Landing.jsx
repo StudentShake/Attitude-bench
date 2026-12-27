@@ -4,6 +4,7 @@ import { Page } from "../components/SiteChrome.jsx";
 import Stage from "../components/Stage.jsx";
 import { Arrow, Play, Pause } from "../components/Icons.jsx";
 import { DcmGlyph, EulerGlyph, SarGlyph, QuatGlyph } from "../components/Glyphs.jsx";
+import Wip from "../components/Wip.jsx";
 import { useTheme } from "../lib/theme.js";
 import { canonicalQuat, dcmToQuat } from "../lib/attitude.js";
 import { EAToQ, quatToQ, QToEA, QToSAR, toCourseQuat } from "../lib/course.js";
@@ -153,10 +154,10 @@ export default function Landing() {
 
       <section className="wrap coming" aria-labelledby="soon-t">
         <div>
-          <h2 id="soon-t">Coming up</h2>
+          <div className="coming-t"><h2 id="soon-t">Coming up</h2><Wip /></div>
           <p className="dim">
             A first job for your first visit: point the dish at a star. After that, a chapter on motion, video for your report, and
-            your own spacecraft model.
+            your own spacecraft model. And one day, docking.
           </p>
           <Link to="/whats-next" className="btn">See what&apos;s next <Arrow size={17} /></Link>
         </div>

@@ -109,6 +109,8 @@ em.m, .m { font-family: 'Times New Roman', 'STIX Two Text', Georgia, serif; font
 .skip { position: absolute; left: 12px; top: 8px; z-index: 50; border-radius: 10px; background: var(--text); color: var(--bg); font-weight: 650; }
 main:focus, main h1:focus, #panel:focus { outline: none; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* not on the site yet */
+.wip { flex: none; display: inline-block; padding: 1px 8px; border-radius: 6px; border: 1.5px dashed var(--edge); font-size: 13px; line-height: 1.5; font-weight: 650; color: var(--text); white-space: nowrap; }
 .page { min-height: calc(100dvh - 61px); display: flex; flex-direction: column; }
 .page > main { flex: 1; min-width: 0; }
 .page-wait { min-height: 60vh; display: grid; place-items: center; color: var(--dim); font-weight: 600; }
@@ -293,6 +295,7 @@ input[type="range"].slider { width: 100%; accent-color: var(--c, var(--primary))
 .rep-n { color: var(--dim); font-size: 15px; white-space: nowrap; }
 .coming { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 38px; align-items: center; margin-top: 64px; margin-bottom: 24px; }
 .coming p { max-width: 460px; margin: 10px 0 20px; }
+.coming-t { display: flex; align-items: center; gap: 12px; }
 .coming img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1.5px solid var(--line); }
 @media (max-width: 860px) {
   .coming { grid-template-columns: minmax(0, 1fr); gap: 22px; }
@@ -324,7 +327,8 @@ input[type="range"].slider { width: 100%; accent-color: var(--c, var(--primary))
 }
 .chap.on .chap-n { background: var(--c); color: var(--badgeInk); }
 .chap.soon { color: var(--faint); cursor: default; }
-.chap.soon em { font-style: normal; font-size: 12px; margin-left: 6px; color: var(--faint); }
+.chap.soon .chap-t { flex: 1; }
+.chap.soon .wip { padding: 0 6px; font-size: 12px; color: inherit; }
 
 .prose { max-width: 740px; }
 .prose > h1 { font-size: clamp(36px, 5vw, 52px); margin-bottom: 18px; }

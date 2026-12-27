@@ -30,7 +30,8 @@
   .strip-row > li:not(.strip-head) { flex-grow: 1 !important; }
   .strip-tick { display: none; }
   .strip-block { height: 38px; font-size: 13.5px; justify-content: center; }
-  .strip-in { padding: 0 4px; gap: 5px; } .strip-block .state-mark { width: 14px; }
+  .strip-in { padding: 0 4px; gap: 5px; } .strip-block .state-mark { width: 14px; height: 14px; }
   .strip-head { top: -5px; }
 }
-@media (max-width: 360px) { .strip-in { gap: 4px; padding: 0 3px; } .strip-block { font-size: 12.5px; } .strip-block .state-mark { width: 13px; } }
+/* on a phone the mark sits above the name, so six blocks fit side by side */
+@media (max-width: 520px) { .strip-block { height: 44px; font-size: 12.5px; line-height: 1.2; } .strip-in { flex-direction: column; gap: 4px; padding: 0 2px; } }
