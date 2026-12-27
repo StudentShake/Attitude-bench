@@ -42,4 +42,4 @@ Second person, short sentences, contractions. No em dashes, no "not X, it's Y", 
 
 ## Motion
 
-Every animation is a pure function of time t built on the library (Euler steps use `eulerToQuat` with partial angles, the single turn uses `axisAngleToQuat` with partial θ), so the readouts stay in sync and the scrubber is free. Respects `prefers-reduced-motion`.
+Every animation is a pure function of time t built on the library (Euler steps use `eulerToQuat` with partial angles, the single turn uses `axisAngleToQuat` with partial θ), so the readouts stay in sync and the scrubber is free. Respects `prefers-reduced-motion`. The interface around the spacecraft moves too, with a library and a short list of rules: see `MOTION.md`.

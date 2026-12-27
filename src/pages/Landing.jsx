@@ -10,6 +10,8 @@ import { EAToQ, quatToQ, QToEA, QToSAR, toCourseQuat } from "../lib/course.js";
 import { applyDrag, smallTurn } from "../lib/quatOps.js";
 import { fmt, deg } from "../lib/format.js";
 import { reduceMotion, useTicker, useTitle } from "../lib/hooks.js";
+import soonDark from "../assets/next/first-visit-dark.webp";
+import soonLight from "../assets/next/first-visit-light.webp";
 
 const REP_GLYPH = { dcm: DcmGlyph, euler: EulerGlyph, sar: SarGlyph, quat: QuatGlyph };
 const DRIFT_SECONDS = 20;
@@ -129,7 +131,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="wrap" style={{ marginTop: 60, marginBottom: 20 }}>
+      <section className="wrap" style={{ marginTop: 60 }}>
         <h2>Four ways to write one attitude</h2>
         <p className="dim" style={{ maxWidth: 640, margin: "10px 0 18px" }}>
           They all carry the same information, and each is handy for a different job. Each keeps its colour everywhere on the site.
@@ -147,6 +149,19 @@ export default function Landing() {
             );
           })}
         </div>
+      </section>
+
+      <section className="wrap soon" aria-labelledby="soon-t">
+        <div>
+          <h2 id="soon-t">Coming up</h2>
+          <p className="dim">
+            A first job for your first visit: point the dish at a star. After that, a chapter on motion, video for your report, and
+            your own spacecraft model.
+          </p>
+          <Link to="/whats-next" className="btn">See what&apos;s next <Arrow size={17} /></Link>
+        </div>
+        <img src={T.mode === "dark" ? soonDark : soonLight} alt="A design for the first visit. The spacecraft's dish faces a yellow star, and the four read-outs show its attitude."
+          width="1280" height="720" loading="lazy" decoding="async" />
       </section>
     </Page>
   );

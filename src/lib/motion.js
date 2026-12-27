@@ -4,7 +4,8 @@
  *
  * Motion (motion.dev, MIT) draws the changes. Its small shell ships with the
  * page and the rest arrives once the page is idle, so the first load stays
- * light. Until then, and with "reduce motion" on, changes are instant.
+ * light. Until then, and with "reduce motion" on (see App.jsx), changes are
+ * instant.
  */
 let ready = false;
 

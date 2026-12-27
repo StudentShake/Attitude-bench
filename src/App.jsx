@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useLocation, useNavigationType, Link } from "react-router-dom";
-import { LazyMotion, MotionConfig } from "motion/react";
+import { LazyMotion, MotionConfig, useReducedMotion } from "motion/react";
 import ThemeProvider from "./components/ThemeProvider.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { Page, SiteNav } from "./components/SiteChrome.jsx";
@@ -17,6 +17,16 @@ const Admin = lazy(() => import("./pages/Admin.jsx"));
 
 // most pages have a 3D view: fetch its code alongside the page, not after it
 if (!/^\/(test-prep|whats-next|admin|tutorial\/the-math)/.test(window.location.pathname)) import("./components/Viewport.jsx");
+
+/** The animation library, loaded late. With "reduce motion" on, every change is instant. */
+function Moving({ children }) {
+  const still = useReducedMotion();
+  return (
+    <LazyMotion features={loadMotion} strict>
+      <MotionConfig reducedMotion="user" skipAnimations={!!still} transition={SLIDE}>{children}</MotionConfig>
+    </LazyMotion>
+  );
+}
 
 /** After a page change: start at the top, and start a screen reader and the Tab key at the new page's heading. */
 function OnNavigate() {
@@ -58,28 +68,26 @@ function NotFound() {
 export default function App() {
   return (
     <ThemeProvider>
-      <LazyMotion features={loadMotion} strict>
-        <MotionConfig reducedMotion="user" transition={SLIDE}>
-          <BrowserRouter>
-            <OnNavigate />
-            <SiteNav />
-            <ErrorBoundary>
-              <Suspense fallback={<div className="page-wait" role="status"><span>Loading</span></div>}>
-                <Routes>
-                  <Route path="/" element={<Landing />} />
-                  <Route path="/playground" element={<Playground />} />
-                  <Route path="/scenes" element={<Scenes />} />
-                  <Route path="/test-prep" element={<TestPrep />} />
-                  <Route path="/tutorial/*" element={<Tutorial />} />
-                  <Route path="/whats-next" element={<WhatsNext />} />
-                  <Route path="/admin" element={<Admin />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </ErrorBoundary>
-          </BrowserRouter>
-        </MotionConfig>
-      </LazyMotion>
+      <Moving>
+        <BrowserRouter>
+          <OnNavigate />
+          <SiteNav />
+          <ErrorBoundary>
+            <Suspense fallback={<div className="page-wait" role="status"><span>Loading</span></div>}>
+              <Routes>
+                <Route path="/" element={<Landing />} />
+                <Route path="/playground" element={<Playground />} />
+                <Route path="/scenes" element={<Scenes />} />
+                <Route path="/test-prep" element={<TestPrep />} />
+                <Route path="/tutorial/*" element={<Tutorial />} />
+                <Route path="/whats-next" element={<WhatsNext />} />
+                <Route path="/admin" element={<Admin />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
+        </BrowserRouter>
+      </Moving>
     </ThemeProvider>
   );
 }

@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { useThemeControls } from "../lib/theme.js";
-import { motionReady, SLIDE, STILL } from "../lib/motion.js";
+import { motionReady, SLIDE } from "../lib/motion.js";
 import { panelUsedHere } from "../lib/panelHere.js";
 import { Sun, Moon, Mark, Book, Cube, Film, Pencil } from "./Icons.jsx";
 
@@ -44,7 +43,6 @@ function useMark(menu, pathname) {
 /** Stays on screen while pages change under it, so the marker can slide to where you went. */
 export function SiteNav() {
   const { pathname } = useLocation();
-  const still = useReducedMotion();
   const menu = useRef(null);
   const mark = useMark(menu, pathname);
   return (
@@ -58,7 +56,7 @@ export function SiteNav() {
         {/* along the top on wide screens, along the bottom (under your thumb) on phones */}
         <nav className="nav-links" aria-label="Sections" ref={menu}>
           {/* until the animation code is here a new mark is drawn each time, already in place */}
-          {mark && <m.span key={motionReady() ? "on" : pathname} className="nav-on" initial={false} animate={mark} transition={still ? STILL : SLIDE} aria-hidden="true" />}
+          {mark && <m.span key={motionReady() ? "on" : pathname} className="nav-on" initial={false} animate={mark} transition={SLIDE} aria-hidden="true" />}
           {SECTIONS.map(({ to, label, Icon }) => (
             <NavLink key={to} to={to} className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
               <Icon size={20} /><span>{label}</span>
@@ -74,6 +72,7 @@ export function SiteNav() {
 
 /** @param workspace  a page that fills the window and has no footer (Playground, Scenes) */
 export function Page({ children, workspace = false }) {
+  const { pathname } = useLocation();
   return (
     <div className={`page${workspace ? " workspace" : ""}`}>
       <main id="main" tabIndex={-1}>{children}</main>
@@ -81,7 +80,7 @@ export function Page({ children, workspace = false }) {
         <footer className="wrap foot">
           <span>Follows the notation used in AE 426 at Embry-Riddle.</span>
           <span className="foot-links">
-            <Link className="link" to="/whats-next">What&apos;s next</Link>
+            {pathname !== "/whats-next" && <Link className="link" to="/whats-next">What&apos;s next</Link>}
             {panelUsedHere() && <Link className="link" to="/admin">Roadmap panel</Link>}
           </span>
         </footer>
