@@ -4,8 +4,8 @@ html:has(.next-bar) { scroll-padding-top: 157px; } /* nothing you jump or tab to
 .next-top .lede { max-width: 600px; margin: 14px 0 0; }
 .next-bar { position: sticky; top: 61px; z-index: 20; padding: 12px 0 14px; background: var(--bg); border-bottom: 1px solid var(--line); }
 
-.next { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 48px; padding: 48px 0 60px; border-top: 1.5px solid var(--edge); }
-.next:first-child { border-top: 0; }
+.next-part { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 48px; padding: 48px 0 60px; border-top: 1.5px solid var(--edge); }
+.next-part:first-child { border-top: 0; }
 .next-side { position: sticky; top: 190px; align-self: start; }
 .next-side h2 { font-size: 29px; text-wrap: balance; }
 .next-when { display: flex; gap: 10px; margin: 16px 0; font-size: 15px; line-height: 1.45; color: var(--dim); }
@@ -35,7 +35,7 @@ html:has(.next-bar) { scroll-padding-top: 157px; } /* nothing you jump or tab to
 @media (max-width: 900px) {
   .next-bar { padding: 10px 0; }
   html:has(.next-bar) { scroll-padding-top: 120px; }
-  .next { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 34px 0 40px; }
+  .next-part { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 34px 0 40px; }
   .next-side { position: static; }
   .next-side h2 { font-size: 27px; }
   .next-when { margin: 12px 0; }

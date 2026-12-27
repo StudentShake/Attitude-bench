@@ -45,6 +45,7 @@ npm run dev      # local site
 npm test         # attitude.test.mjs (13,316 checks) + course.test.mjs (course notation, animations, Test Prep)
 npm run test:scenes  # scenes.test.mjs (slews, rates, files, links, number reading)
 npm run test:roadmap # roadmap.test.mjs (the plan, the ticks, the What's next page)
+npm run test:styles  # styles.test.mjs (no page's styles leak into another page)
 npm run build
 ```
 

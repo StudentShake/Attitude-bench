@@ -151,7 +151,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="wrap soon" aria-labelledby="soon-t">
+      <section className="wrap coming" aria-labelledby="soon-t">
         <div>
           <h2 id="soon-t">Coming up</h2>
           <p className="dim">

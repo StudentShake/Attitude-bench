@@ -77,7 +77,7 @@ export default function WhatsNext() {
 function Stage({ stage }) {
   const pictured = stage.items.filter((i) => i.clip || i.shot), plain = stage.items.filter((i) => !i.clip && !i.shot);
   return (
-    <section className="next" id={stage.id} aria-labelledby={`${stage.id}-t`}>
+    <section className="next-part" id={stage.id} aria-labelledby={`${stage.id}-t`}>
       <header className="next-side">
         <h2 id={`${stage.id}-t`}>{stage.name}</h2>
         <p className="next-when"><StateMark state={stage.state} size={17} /><span><b>{stage.says}</b><br />{stage.when}</span></p>

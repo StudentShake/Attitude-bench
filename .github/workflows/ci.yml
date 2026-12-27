@@ -25,4 +25,6 @@ jobs:
         run: npm run test:scenes
       - name: Roadmap data, ticks and the What's next page
         run: npm run test:roadmap
+      - name: Style names that clash
+        run: npm run test:styles
       - run: npm run build
