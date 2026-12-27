@@ -41,7 +41,7 @@ export default function ViewMenu({ value, onChange, only }) {
   const rows = only ? ROWS.filter(([k]) => only.includes(k)) : ROWS;
   return (
     <div className="menu" ref={box}>
-      <button type="button" ref={btn} className="tool" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" ref={btn} className="tool" aria-label="View" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Layers size={17} /> <span>View</span>
       </button>
       <AnimatePresence>

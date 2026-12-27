@@ -19,7 +19,7 @@ export default function PlanStrip({ blocks, at, head, onPick, label, rowRef }) {
             <a href={`#${b.id}`} className={`strip-block is-${b.state}`} aria-current={at === b.id ? "true" : undefined} onClick={onPick ? (e) => onPick(e, b.id) : undefined}>
               {b.done > 0 && <m.i key={motionReady() ? "m" : b.done} className="strip-done" initial={false} animate={{ scaleX: b.done }} transition={OPEN} />}
               {at === b.id && <m.span className="strip-on" layoutId="strip-on" layoutDependency={at} transition={SLIDE} aria-hidden="true" />}
-              <span className="strip-in"><StateMark state={b.state} /><span className="strip-name">{b.name}</span><span className="strip-short" aria-hidden="true">{b.short}</span><span className="sr-only">, {b.says}</span></span>
+              <span className="strip-in"><StateMark state={b.state} /><span className="strip-name">{b.name}</span><span className="strip-short">{b.short}<span className="sr-only"> {b.name}</span></span><span className="sr-only">, {b.says}</span></span>
             </a>
             {b.today !== null && b.today !== undefined && <span className="strip-today" style={{ left: `${b.today * 100}%` }}>Today</span>}
           </li>

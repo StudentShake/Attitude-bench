@@ -210,7 +210,7 @@ export const INTERVIEW = [
 export const MEASURES = [
   ["Core tasks finished without help", "Not known", "4 of 5 people"],
   ["System Usability Scale", "Not known", "75 of 100"],
-  ["Accessibility scan", "0 violations on 15 pages. It was 266 before 27 December", "0"],
+  ["Accessibility scan", "0 violations on 15 pages, and on the phone layout of 8. It was 266 before 27 December", "0"],
   ["Main content visible on a real phone", "Not measured", "Within 2.5 s"],
   ["Response to a tap on a real phone", "Not measured", "Within 200 ms"],
   ["Shared links opened each week", "Not counted", "Rising each month"],

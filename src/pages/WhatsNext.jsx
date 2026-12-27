@@ -30,7 +30,7 @@ export default function WhatsNext() {
   useTitle("What's next");
   const { hash } = useLocation();
   const list = useRef(null), row = useRef(null), bar = useRef(null);
-  const [at, setAt] = useState(STAGES[0].id);
+  const [at, setAt] = useState(() => STAGES.find((s) => `#${s.id}` === hash)?.id || STAGES[0].id);
   const still = useReducedMotion();
   const place = useMotionValue(0);
   const smooth = useSpring(place, { stiffness: 420, damping: 42 });
@@ -55,6 +55,8 @@ export default function WhatsNext() {
     place.set(cell.offsetLeft + f * cell.offsetWidth);
     setAt(STAGES[i].id);
   }, [place]);
+  // a link to one part opens there, with the playhead already in place
+  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }); }, [hash]);
   useEffect(() => {
     track();
     smooth.jump(place.get());
@@ -64,7 +66,6 @@ export default function WhatsNext() {
     watch.observe(row.current);
     return () => { window.removeEventListener("scroll", track); watch.disconnect(); };
   }, [track, smooth, place]);
-  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }); }, [hash]);
 
   return (
     <Page>
