@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import Stage from "./Stage.jsx";
+import Seg from "./Seg.jsx";
 import { Play, Pause, Reset } from "./Icons.jsx";
 import { useTheme, stepColor } from "../lib/theme.js";
 import { SEQUENCES, isProper } from "../lib/attitude.js";
@@ -133,12 +134,8 @@ export default function SequencePlayer({
 
       <div className="panel" style={{ marginTop: 10 }}>
         {withSAR && (
-          <div className="seg" role="group" aria-label="Route" style={{ marginBottom: 12 }}>
-            <button type="button" aria-pressed={mode === "euler"} style={{ "--c": T.rep.euler }}
-              onClick={() => { setPlaying(false); setStopAt(null); setMode("euler"); }}>Three Euler turns</button>
-            <button type="button" aria-pressed={mode === "sar"} style={{ "--c": T.rep.sar }}
-              onClick={() => { setPlaying(false); setStopAt(null); setMode("sar"); }}>One SAR turn</button>
-          </div>
+          <Seg label="Route" style={{ marginBottom: 12 }} value={mode} onChange={(k) => { setPlaying(false); setStopAt(null); setMode(k); }}
+            options={[["euler", "Three Euler turns", T.rep.euler], ["sar", "One SAR turn", T.rep.sar]]} />
         )}
         {mode === "euler" && (
           <div className="steps" style={{ marginBottom: 12 }}>

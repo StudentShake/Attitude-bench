@@ -148,6 +148,13 @@ export function moveScene(plan, id, by) {
   return { ...plan, scenes };
 }
 
+/** Put the scenes in the order of a list of ids. Ids that aren't in the plan are ignored; missing ones keep their order at the end. */
+export function orderScenes(plan, ids) {
+  const at = new Map(ids.map((id, i) => [id, i]));
+  const scenes = plan.scenes.map((s, i) => [at.has(s.id) ? at.get(s.id) : ids.length + i, s]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  return scenes.every((s, i) => s === plan.scenes[i]) ? plan : { ...plan, scenes };
+}
+
 export const removeScene = (plan, id) => ({ ...plan, scenes: plan.scenes.filter((s) => s.id !== id) });
 
 /* ---------- files and links ---------- */

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Working from "./Working.jsx";
+import Reveal from "./Reveal.jsx";
 import { Check, Cross } from "./Icons.jsx";
 import { useTheme } from "../lib/theme.js";
 import { grade, diagnose } from "../lib/practice.js";
@@ -104,12 +105,12 @@ export default function Answers({ p, tint, onFirstCheck, partial = false, childr
         ))}
       </div>
       <div role="status">
-        {checked?.text && (
-          <div className={`verdict${checked.all ? " good" : checked.res && Object.keys(checked.res).length ? "" : " plain"}`}>
-            <b>{checked.text}</b>{checked.slip && <span>{checked.slip}</span>}
+        <Reveal show={!!checked?.text}>
+          <div className={`verdict${checked?.all ? " good" : checked?.res && Object.keys(checked.res).length ? "" : " plain"}`}>
+            <b>{checked?.text}</b>{checked?.slip && <span>{checked.slip}</span>}
           </div>
-        )}
-        {hint && <div className="verdict plain"><b>First move</b><span>{HINT[p.type]}</span></div>}
+        </Reveal>
+        <Reveal show={hint}><div className="verdict plain"><b>First move</b><span>{HINT[p.type]}</span></div></Reveal>
       </div>
       <div className="prob-acts">
         <button type="button" className="btn primary" onClick={check}>Check</button>
@@ -117,7 +118,7 @@ export default function Answers({ p, tint, onFirstCheck, partial = false, childr
         <button type="button" className="btn" aria-expanded={work} onClick={() => setWork((v) => !v)}>{work ? "Hide the working" : "Show the working"}</button>
         {children}
       </div>
-      {work && <Working p={p} />}
+      <Reveal show={work}><Working p={p} /></Reveal>
       {(work || checked?.all) && attitude && quatToDCM(attitude) && (
         <p className="prob-see"><Link className="link" to={`/playground?q=${course(attitude)}`}>See this attitude in the Playground</Link></p>
       )}

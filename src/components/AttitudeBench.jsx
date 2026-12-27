@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Stage from "./Stage.jsx";
 import NumField from "./NumField.jsx";
 import ViewMenu from "./ViewMenu.jsx";
+import Seg from "./Seg.jsx";
 import { Instrument, Cell, StepAxis } from "./Instrument.jsx";
 import { Align, Dice, Play, Pause, Undo, Redo, LinkIcon } from "./Icons.jsx";
 import { SEQUENCES, isProper, canonicalQuat, normalizeQuat, orthonormalize, dcmToQuat, orthogonalityError } from "../lib/attitude.js";
@@ -248,10 +249,8 @@ export default function AttitudeBench() {
           <button type="button" className="play" onClick={toggle} disabled={!canPlay} aria-label={play && play.on ? "Pause" : "Play"} title="Space">
             {play && play.on ? <Pause size={20} /> : <Play size={20} />}
           </button>
-          <div className="seg route" role="group" aria-label="How to get there">
-            <button type="button" aria-pressed={route === "euler"} style={{ "--c": T.rep.euler }} onClick={() => { still(); setRoute("euler"); }}>Three turns</button>
-            <button type="button" aria-pressed={route === "sar"} style={{ "--c": T.rep.sar }} onClick={() => { still(); setRoute("sar"); }}>One turn</button>
-          </div>
+          <Seg className="route" label="How to get there" value={route} onChange={(r) => { still(); setRoute(r); }}
+            options={[["euler", "Three turns", T.rep.euler], ["sar", "One turn", T.rep.sar]]} />
           <div className="track">
             <div className="track-segs">
               {route === "euler" ? [0, 1, 2].map((k) => (
@@ -347,10 +346,8 @@ export default function AttitudeBench() {
         <Instrument rep="quat" symbol="q" name="Quaternion" hidden={hidden.quat} onHide={(h) => setHidden({ ...hidden, quat: h })} resetKey={resetKey}
           help={<>Scalar last: <span className="m">q</span> = [ <span className="m">û</span> sin(<span className="m">θ</span>/2) ; cos(<span className="m">θ</span>/2) ]. Flip every sign and the attitude stays the same.</>}
           aside={
-            <span className="seg tight" role="group" aria-label="Sign">
-              <button type="button" aria-pressed={!minus} onClick={() => setMinus(false)}>+<span className="m">q</span></button>
-              <button type="button" aria-pressed={minus} onClick={() => setMinus(true)}>−<span className="m">q</span></button>
-            </span>
+            <Seg as="span" className="tight" label="Sign" value={minus} onChange={setMinus}
+              options={[[false, <>+<span className="m">q</span></>], [true, <>−<span className="m">q</span></>]]} />
           }>
           <div className="cells four">
             {[0, 1, 2, 3].map((i) => {

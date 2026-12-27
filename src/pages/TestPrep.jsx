@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Page } from "../components/SiteChrome.jsx";
 import { Arrow } from "../components/Icons.jsx";
 import { Mat } from "../components/Mat.jsx";
+import Seg from "../components/Seg.jsx";
 import Answers, { AnswerBox } from "../components/ProblemCard.jsx";
 import { useTheme } from "../lib/theme.js";
 import { TYPES, problemFrom, problemCode, parseCode, newSeed } from "../lib/practice.js";
@@ -33,10 +34,7 @@ export default function TestPrep() {
             <h1>Test Prep</h1>
             <p className="lede">Work it on paper, type what you got, then check.</p>
           </div>
-          <div className="seg" role="group" aria-label="What to work on">
-            <button type="button" aria-pressed={!mine} onClick={() => setParams({}, { replace: true })}>Fresh problems</button>
-            <button type="button" aria-pressed={mine} onClick={() => setParams({ mine: "" }, { replace: true })}>My own numbers</button>
-          </div>
+          <Seg label="What to work on" value={mine} onChange={(own) => setParams(own ? { mine: "" } : {}, { replace: true })} options={[[false, "Fresh problems"], [true, "My own numbers"]]} />
         </div>
         {mine ? <Mine /> : <Fresh params={params} setParams={setParams} />}
       </div>
@@ -145,9 +143,7 @@ function Pick({ label, value, onChange, skip }) {
   return (
     <div className="pick">
       <span className="lbl">{label}</span>
-      <div className="seg" role="group" aria-label={label}>
-        {FAMILIES.map((k) => <button key={k} type="button" disabled={k === skip} aria-pressed={value === k} style={{ "--c": T.rep[k] }} onClick={() => onChange(k)}>{FULL[k]}</button>)}
-      </div>
+      <Seg label={label} value={value} onChange={onChange} skip={skip} options={FAMILIES.map((k) => [k, FULL[k], T.rep[k]])} />
     </div>
   );
 }

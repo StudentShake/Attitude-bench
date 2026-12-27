@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
+import Seg from "../../components/Seg.jsx";
 import { useTheme } from "../../lib/theme.js";
 import { canonicalQuat, dcmToQuat, M1, M2, M3 } from "../../lib/attitude.js";
 import { EAToQ, quatToQ } from "../../lib/course.js";
@@ -215,11 +216,7 @@ function RowsLive() {
     <Fig caption="Tap a row. The matching body axis lights up and drops its three shadows onto X, Y and Z. The badges are the numbers in that row. Drag the spacecraft and watch them change together.">
       <Scene quat={quat} onDrag={onDrag} highlight={row} projections={projections} craft={craft} height={400}>
         <div className="scene-ui" style={{ right: 12, top: 12 }}>
-          <span className="seg craft-seg" role="group" aria-label="Spacecraft">
-            {[["solid", "Solid"], ["ghost", "See-through"], ["hidden", "Hidden"]].map(([k, l]) => (
-              <button key={k} type="button" aria-pressed={craft === k} onClick={() => setCraft(k)}>{l}</button>
-            ))}
-          </span>
+          <Seg as="span" className="craft-seg" label="Spacecraft" value={craft} onChange={setCraft} options={[["solid", "Solid"], ["ghost", "See-through"], ["hidden", "Hidden"]]} />
         </div>
       </Scene>
       <div className="panel" style={{ marginTop: 10, display: "grid", gap: 6 }}>
@@ -307,13 +304,8 @@ function Elementary() {
     <Fig caption="Drag the slider. The old axis you turn about points out of the screen and doesn't move. The other two turn by φ, and each new axis casts a cos φ shadow and a sin φ shadow on the old ones. Those are the entries of the matrix.">
       <div className="panel" style={{ position: "relative" }}>
         <div className="ctrl" style={{ marginTop: 0, marginBottom: 6, justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div className="seg" role="group" aria-label="Rotation axis">
-            {[1, 2, 3].map((n) => (
-              <button key={n} type="button" aria-pressed={axis === n} style={{ "--c": T.axis[n - 1] }} onClick={() => setAxis(n)}>
-                <span className="m">R</span><sub>{n}</sub> about <span className="m">{NAME[n - 1]}</span>
-              </button>
-            ))}
-          </div>
+          <Seg label="Rotation axis" value={axis} onChange={setAxis}
+            options={[1, 2, 3].map((n) => [n, <><span className="m">R</span><sub>{n}</sub> about <span className="m">{NAME[n - 1]}</span></>, T.axis[n - 1]])} />
           <CornerTriad axis={axis} />
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>

@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useTheme } from "../lib/theme.js";
+import { motionReady, QUICK } from "../lib/motion.js";
 import { Layers } from "./Icons.jsx";
+import Seg from "./Seg.jsx";
 
+const AWAY = { opacity: 0, y: -6, scale: 0.97 };
 const ROWS = [
   ["body", <>Body frame <span className="m">x y z</span></>, "axes"],
   ["inertial", <>Inertial frame <span className="m">X Y Z</span></>, "dashed"],
@@ -39,8 +44,9 @@ export default function ViewMenu({ value, onChange, only }) {
       <button type="button" ref={btn} className="tool" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Layers size={17} /> <span>View</span>
       </button>
-      {open && (
-        <div className="menu-pop" role="group" aria-label="What the 3D view shows">
+      <AnimatePresence>
+        {open && (
+        <m.div className="menu-pop" role="group" aria-label="What the 3D view shows" initial={motionReady() ? AWAY : false} animate={{ opacity: 1, y: 0, scale: 1 }} exit={AWAY} transition={QUICK}>
           {rows.map(([k, label, kind]) => (
             <label key={k} className="menu-row">
               <input type="checkbox" checked={value[k]} onChange={(e) => onChange({ ...value, [k]: e.target.checked })} />
@@ -49,14 +55,11 @@ export default function ViewMenu({ value, onChange, only }) {
           ))}
           <div className="menu-row col">
             <span id="craft-lab">Spacecraft</span>
-            <div className="seg" role="group" aria-labelledby="craft-lab">
-              {[["solid", "Solid"], ["ghost", "Outline"], ["hidden", "Off"]].map(([k, l]) => (
-                <button key={k} type="button" aria-pressed={value.craft === k} onClick={() => onChange({ ...value, craft: k })}>{l}</button>
-              ))}
-            </div>
+            <Seg labelledBy="craft-lab" value={value.craft} onChange={(craft) => onChange({ ...value, craft })} options={[["solid", "Solid"], ["ghost", "Outline"], ["hidden", "Off"]]} />
           </div>
-        </div>
-      )}
+        </m.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

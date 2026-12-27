@@ -1,6 +1,9 @@
-import { useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { useDragControls } from "motion/react";
+import { Reorder } from "motion/react-m";
 import { stateAt, SECONDS } from "../lib/scenes.js";
 import { fmt, clock } from "../lib/format.js";
+import { SLIDE, STILL } from "../lib/motion.js";
 
 /** A round tick spacing that gives roughly the wanted number of ticks. */
 function tickStep(span, wanted) {
@@ -36,11 +39,42 @@ function RateGraph({ ready, span, limit }) {
   );
 }
 
+const HOME = { bounceStiffness: 700, bounceDamping: 52 }; // a released block settles in about a quarter of a second
+
+/** One scene. Click to select, drag to reorder, drag the right edge to change its length. */
+function Block({ s, width, on, over, sliding, act }) {
+  const drag = useDragControls();
+  const down = useRef(0);
+  const name = s.name || `Scene ${s.index + 1}`;
+  return (
+    <Reorder.Item value={s.id} as="li" layout="position" tabIndex={undefined} dragListener={false} dragControls={drag} dragTransition={HOME} style={{ width }} transition={{ layout: sliding ? SLIDE : STILL }}
+      onDragStart={() => act.current.onSelect(s.id)} onDragEnd={() => act.current.onOrderEnd()}>
+      <button type="button" className={`tl-block${on ? " on" : ""}${s.legs.length ? "" : " rest"}${over ? " over" : ""}`} aria-pressed={on} title={name}
+        onPointerDown={(e) => { down.current = e.clientX; if (e.button === 0) drag.start(e); }}
+        onClick={(e) => { if (!e.detail || Math.abs(e.clientX - down.current) < 5) act.current.onSelect(s.id); }} onKeyDown={(e) => act.current.onKey(e, s)}>
+        <b>{s.index + 1}</b> <span className="tl-name">{name}</span>
+        <span className="sr-only">, {fmt(s.seconds, 1)} seconds{over ? ", over the rate limit" : ""}</span>{over && <span className="tl-warn" aria-hidden="true">!</span>}
+      </button>
+      <span className="tl-edge" onPointerDown={(e) => act.current.resize(e, s)} aria-hidden="true" />
+    </Reorder.Item>
+  );
+}
+
+/** The row of scenes. It only redraws when the plan or the selection changes, not on every frame of playback. */
+const Blocks = memo(function Blocks({ scenes, span, sel, limit, sliding, act }) {
+  const ids = scenes.map((s) => s.id);
+  return (
+    <Reorder.Group as="ol" axis="x" values={ids} onReorder={(order) => act.current.onOrder(order)} className="tl-blocks" aria-label="Scenes">
+      {scenes.map((s) => <Block key={s.id} s={s} width={`${(s.seconds / span) * 100}%`} on={sel === s.id} over={limit > 0 && s.peak > limit + 1e-6} sliding={sliding} act={act} />)}
+    </Reorder.Group>
+  );
+});
+
 /**
  * Scenes as blocks on one time axis, with the turn rate under them.
  * Everything a pointer can do here can also be done from the inspector or the keyboard.
  */
-export default function Timeline({ ready, t, onSeek, sel, onSelect, onSeconds, onSecondsEnd, onMove, onRemove, limit, ticks: wanted }) {
+export default function Timeline({ ready, t, onSeek, sel, onSelect, onSeconds, onSecondsEnd, onMove, onOrder, onOrderEnd, onRemove, limit, ticks: wanted }) {
   const area = useRef(null);
   const [hold, setHold] = useState(null); // while an edge is dragged the scale stays put, so the edge follows the pointer
   const total = ready.total;
@@ -74,10 +108,31 @@ export default function Timeline({ ready, t, onSeek, sel, onSelect, onSeconds, o
     el.addEventListener("pointercancel", end);
   };
 
-  const onKey = (e, s) => {
-    if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); onMove(s.id, e.key === "ArrowLeft" ? -1 : 1); }
-    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); onRemove(s.id); }
-  };
+  // blocks slide only when the order changes (dragged, moved or undone). While a length changes they keep up with the curve under them.
+  const order = ready.scenes.map((s) => s.id).join(" ");
+  const [drawn, setDrawn] = useState(order);
+  const [sliding, setSliding] = useState(false);
+  if (order !== drawn) {
+    setDrawn(order);
+    if (order.length === drawn.length) setSliding(true);
+  }
+  useEffect(() => {
+    if (!sliding) return undefined;
+    const id = setTimeout(() => setSliding(false), 400);
+    return () => clearTimeout(id);
+  }, [sliding, order]);
+
+  // the blocks call these through a ref, so playback doesn't redraw them
+  const act = useRef({});
+  useEffect(() => {
+    act.current = {
+      onSelect, onOrder, onOrderEnd, resize,
+      onKey: (e, s) => {
+        if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); onMove(s.id, e.key === "ArrowLeft" ? -1 : 1); }
+        if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); onRemove(s.id); }
+      },
+    };
+  });
 
   return (
     <div className="tl">
@@ -88,23 +143,7 @@ export default function Timeline({ ready, t, onSeek, sel, onSelect, onSeconds, o
         </div>
         <input type="range" className="tl-scrub" style={{ width: pct(total) }} min={0} max={Math.max(total, 0.001)} step={0.01} value={Math.min(t, total)} disabled={!total}
           aria-label="Playhead" aria-valuetext={`${fmt(t, 1)} of ${fmt(total, 1)} seconds`} onChange={(e) => onSeek(+e.target.value)} />
-        <ol className="tl-blocks" aria-label="Scenes">
-          {ready.scenes.map((s) => {
-            const over = limit > 0 && s.peak > limit + 1e-6;
-            const name = s.name || `Scene ${s.index + 1}`;
-            return (
-              <li key={s.id} style={{ width: pct(s.seconds) }}>
-                <button type="button" className={`tl-block${sel === s.id ? " on" : ""}${s.legs.length ? "" : " rest"}${over ? " over" : ""}`} aria-pressed={sel === s.id}
-                  onClick={() => onSelect(s.id)} onKeyDown={(e) => onKey(e, s)}
-                  title={name}>
-                  <b>{s.index + 1}</b> <span className="tl-name">{name}</span>
-                  <span className="sr-only">, {fmt(s.seconds, 1)} seconds{over ? ", over the rate limit" : ""}</span>{over && <span className="tl-warn" aria-hidden="true">!</span>}
-                </button>
-                <span className="tl-edge" onPointerDown={(e) => resize(e, s)} aria-hidden="true" />
-              </li>
-            );
-          })}
-        </ol>
+        <Blocks scenes={ready.scenes} span={span} sel={sel} limit={limit} sliding={sliding} act={act} />
         <RateGraph ready={ready} span={span} limit={limit} />
         <span className="tl-head" style={{ left: pct(Math.min(t, total)) }} aria-hidden="true" />
       </div>

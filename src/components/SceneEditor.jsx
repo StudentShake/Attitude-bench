@@ -3,6 +3,7 @@ import Stage from "./Stage.jsx";
 import NumField from "./NumField.jsx";
 import Timeline from "./Timeline.jsx";
 import ViewMenu from "./ViewMenu.jsx";
+import Seg from "./Seg.jsx";
 import { Cell } from "./Instrument.jsx";
 import { Play, Pause, Undo, Redo, LinkIcon, Plus, Trash, Repeat, First } from "./Icons.jsx";
 import { dcmToQuat } from "../lib/attitude.js";
@@ -14,7 +15,7 @@ import { reduceMotion, useHistory, useMedia, usePref, useSettled, useShortcuts, 
 import { useTheme } from "../lib/theme.js";
 import { EXAMPLES, examplePlan } from "../lib/examples.js";
 import {
-  MAX_SCENES, SECONDS, prepare, stateAt, shortestSeconds, makeScene, patchScene, moveScene, removeScene, toFile, fromFile, toLink, fromLink,
+  MAX_SCENES, SECONDS, prepare, stateAt, shortestSeconds, makeScene, patchScene, moveScene, orderScenes, removeScene, toFile, fromFile, toLink, fromLink,
 } from "../lib/scenes.js";
 
 /* ============================================================================
@@ -147,6 +148,13 @@ export default function SceneEditor() {
     setPicked(id);
     setT(prepare(n).scenes.find((s) => s.id === id).t1);
   };
+  /** While a block is dragged: the new order, with the playhead at the end of the block in hand. One undo step on release. */
+  const reorder = (ids) => {
+    const n = prepare(orderScenes(plan, ids));
+    preview((x) => orderScenes(x, ids));
+    const held = n.scenes.find((s) => s.id === picked);
+    if (held) setT(held.t1);
+  };
   const open = (p, text) => { set(p); setPicked("start"); setOn(false); setT(0); say(text, true); };
   const step = (f) => { setOn(false); setMorph(null); f(); };
 
@@ -236,7 +244,7 @@ export default function SceneEditor() {
             <Limit className="deck-limit" value={limit} onChange={(v) => set((x) => ({ ...x, maxRate: v }))} />
             <button type="button" className="btn sm deck-add" onClick={add} aria-label="Add a scene"><Plus size={16} /> <span>Add a scene</span></button>
           </div>
-          <Timeline ready={ready} t={t} onSeek={seek} sel={sel} onSelect={pick} limit={limit} ticks={phone ? 5 : 9} onMove={move} onRemove={remove}
+          <Timeline ready={ready} t={t} onSeek={seek} sel={sel} onSelect={pick} limit={limit} ticks={phone ? 5 : 9} onMove={move} onOrder={reorder} onOrderEnd={commit} onRemove={remove}
             onSeconds={(s, v) => { preview((x) => patchScene(x, s.id, { seconds: v })); setT(s.t0 + v); }} onSecondsEnd={commit} />
         </div>
       </div>
@@ -270,17 +278,11 @@ export default function SceneEditor() {
             <AttitudeFields title="Ends at" quat={scene.to} onChange={(q) => place(q, set)} />
             <div className="insp-row">
               <span className="insp-lab" id="path-lab">Path</span>
-              <div className="seg" role="group" aria-labelledby="path-lab">
-                <button type="button" aria-pressed={scene.path === "single"} onClick={() => patch({ path: "single" })}>One turn</button>
-                <button type="button" aria-pressed={scene.path === "sequence"} onClick={() => patch({ path: "sequence" })}>Three turns, 3-2-1</button>
-              </div>
+              <Seg labelledBy="path-lab" value={scene.path} onChange={(path) => patch({ path })} options={[["single", "One turn"], ["sequence", "Three turns, 3-2-1"]]} />
             </div>
             <div className="insp-row">
               <span className="insp-lab" id="tim-lab">Timing</span>
-              <div className="seg" role="group" aria-labelledby="tim-lab">
-                <button type="button" aria-pressed={scene.timing === "smooth"} onClick={() => patch({ timing: "smooth" })}>Smooth</button>
-                <button type="button" aria-pressed={scene.timing === "steady"} onClick={() => patch({ timing: "steady" })}>Steady rate</button>
-              </div>
+              <Seg labelledBy="tim-lab" value={scene.timing} onChange={(timing) => patch({ timing })} options={[["smooth", "Smooth"], ["steady", "Steady rate"]]} />
             </div>
             <div className="insp-row">
               <span className="insp-lab">Length</span>
@@ -310,7 +312,7 @@ export default function SceneEditor() {
         <details className="keys">
           <summary>Keyboard shortcuts</summary>
           <dl>
-            {[["Space", "Play or pause"], ["J  L", "Back or forward 1 s"], [",  .", "One frame"], ["N", "Add a scene"], ["Alt ←  →", "Move the scene you're on"], ["Delete", "Delete the scene you're on"], ["Ctrl Z", "Undo"]].map(([k, d]) => (
+            {[["Space", "Play or pause"], ["J  L", "Back or forward 1 s"], [",  .", "One frame"], ["N", "Add a scene"], ["Alt ←  →", "Move the scene you're on. You can also drag it"], ["Delete", "Delete the scene you're on"], ["Ctrl Z", "Undo"]].map(([k, d]) => (
               <div key={k}><dt>{k.split("  ").map((x) => <kbd key={x}>{x}</kbd>)}</dt><dd>{d}</dd></div>
             ))}
           </dl>
@@ -356,11 +358,7 @@ function AttitudeFields({ title, quat, onChange }) {
     <div className="insp-att">
       <div className="insp-row">
         <span className="insp-lab">{title}</span>
-        <div className="seg" role="group" aria-label="Type it as">
-          {[["euler", "3-2-1 angles", T.rep.euler], ["sar", "Axis and angle", T.rep.sar], ["quat", "Quaternion", T.rep.quat]].map(([k, l, c]) => (
-            <button key={k} type="button" aria-pressed={form === k} style={{ "--c": c }} onClick={() => setForm(k)}>{l}</button>
-          ))}
-        </div>
+        <Seg label="Type it as" value={form} onChange={setForm} options={[["euler", "3-2-1 angles", T.rep.euler], ["sar", "Axis and angle", T.rep.sar], ["quat", "Quaternion", T.rep.quat]]} />
       </div>
       <div className={`cells ${form === "euler" ? "three" : "four"} ins-like`}>
         {meta.map(([lab, color, suffix, digits, aria], i) => (
