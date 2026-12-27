@@ -35,7 +35,7 @@ The whole plan is in `src/data/plan.js`. It feeds two pages:
 - `/admin` is the panel: every step, gate and list, with boxes to tick. A tick is saved on the device at once. **Publish** opens GitHub with a small file already filled in, and committing it puts the ticks on every device. The panel isn't in the menu and search engines are told to skip it. It has no password, and this repository is public, so keep names and money out of the plan.
 - `/whats-next` is the public version. Its words are in `src/data/next.js`, and it moves along by itself as published steps are ticked.
 
-Wanted ideas without a date (docking and inspection, tracking a real object, a phone as a controller) are in `FUN`, with steps 5.1 to 5.12. They're counted apart from the 32 dated steps, and `docs/IDEAS.md` says what each one needs. The Moon, Mars and other planets are parked.
+Wanted ideas without a date (deployment and detumbling, attitude through an orbit change, docking, tracking a real object, a phone as a controller) are in `FUN`. The end goal, a film of a whole mission, is in `GOAL`. Together they're steps 5.1 to 5.28, counted apart from the 32 dated steps, and `docs/IDEAS.md` says what each one needs. The Moon, Mars and other planets are parked.
 
 Everything that isn't on `main` says **WIP** on the site. On What's next the label goes by itself once every step behind an item is ticked and published. Pictures of WIP things are designs, in `src/assets/next`. When a feature is built, replace its picture with the real thing.
 

@@ -110,8 +110,18 @@ export const STAGES = [
     line: "Nobody asked for these. They're going in anyway, because they're fun to build.",
     items: [
       {
-        clip: "dock", wide: true, name: "Inspect it, then dock", steps: ["5.1", "5.2", "5.3", "5.4", "5.5"],
-        text: "You start out tumbling, so stop that first. Then fly around the other spacecraft and look it over. Match its spin and it looks still in your camera. Now close in.",
+        clip: "release", wide: true, name: "Out of the deployer", steps: ["5.1", "5.13", "5.14", "5.15", "5.16"],
+        text: "You don't get to choose how fast you're let go, or how much you spin. Stop the tumble against Earth's magnetic field, find the Sun, then work your way to your own place in the orbit. There's no thruster. You do it all by turning.",
+        alt: "A design for a CubeSat's first hours. A gold CubeSat leaves a rocket tumbling, and slows down among the lines of Earth's magnetic field. It unfolds and faces the Sun. Over 64 days three CubeSats spread out until they are 120 degrees apart, by turning edge-on or face-on to the thin air.",
+      },
+      {
+        clip: "transfer", name: "Turn, then burn", steps: ["5.17", "5.18", "5.19", "5.20", "5.21"],
+        text: "An engine only pushes the way it's pointing. Burn, coast, turn right round, burn again. Skip that turn and you hit the Earth. Years later, turn once more and come back down.",
+        alt: "A design for changing orbits. A spacecraft lines up its engine and burns. It holds still while it climbs from 500 to 1,400 km, turns around and burns again. A switch shows the path into the ground if it skips the turn. At the end it burns backwards and comes down in the South Pacific.",
+      },
+      {
+        clip: "dock", name: "Inspect it, then dock", steps: ["5.2", "5.3", "5.4", "5.5"],
+        text: "Stop your own tumble first. Then fly around the other spacecraft and look it over. Match its spin and it looks still in your camera. Now close in.",
         alt: "A design for docking. A gold spacecraft stops tumbling, circles a slowly turning target, matches its spin, and closes in along a green cone until the two are joined. A small picture shows what its camera sees.",
       },
       {
@@ -129,6 +139,20 @@ export const STAGES = [
         text: "The same spacecraft and the same rules around another world. This one's parked until the Earth version is right.",
         alt: "Earth, the Moon and Mars at the same scale, each with a spacecraft 500 km up that keeps looking down. One lap takes 1 h 35 min, 2 h 38 min and 2 h 3 min.",
       },
+    ],
+  },
+  {
+    id: "goal", short: "Goal", bar: "End goal", name: "Where it's all heading", when: "A long way off", tick: "No dates",
+    line: "Every part above adds something this needs. When they're done, you can tell the story of a whole mission without leaving the site.",
+    items: [
+      {
+        clip: "mission-film", wide: true, name: "Make a film of your whole mission", steps: ["5.22", "5.24", "5.27"],
+        text: "Pick your shots, write your lines and press export. The attitudes, the path and the numbers come from the plan you've already made. The path even takes the colour of whatever you're pointing at.",
+        alt: "A design for a film maker. A film called One orbit, four jobs opens from a row of shots. A CubeSat charges in the sunlight, photographs the Galapagos Islands, sends the picture down to Daytona Beach and flies edge-on through the night. The camera flies between the shots, and charts and captions come in on cue. Then the film is exported.",
+      },
+      { name: "A camera that knows where to go", steps: ["5.23"], text: "Say \"behind it, target below\" and it finds its own way there from the last shot." },
+      { name: "Charts with their limits", steps: ["5.26"], text: "Turn rate, battery, height above the horizon. A dot moves along with the film." },
+      { name: "Ready for a design review", steps: ["5.25", "5.28"], text: "Captions on cue, your title, your logo and the date on every shot, in 1080p." },
     ],
   },
 ];

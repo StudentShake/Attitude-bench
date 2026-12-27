@@ -9,8 +9,8 @@ import {
 let n = 0, bad = 0;
 const ok = (cond, name) => { n++; if (!cond) { bad++; console.error("FAIL", name); } };
 const eq = (a, b, name) => ok(JSON.stringify(a) === JSON.stringify(b), `${name}: ${JSON.stringify(a)} should be ${JSON.stringify(b)}`);
-const { PHASES, FUN } = plan;
-const steps = PHASES.flatMap(stepsOf), checks = PHASES.flatMap((p) => p.gate.checks), extra = FUN.groups.flatMap((g) => g.steps);
+const { PHASES, FUN, GOAL } = plan;
+const steps = PHASES.flatMap(stepsOf), checks = PHASES.flatMap((p) => p.gate.checks), ideas = [...FUN.groups, ...GOAL.groups], extra = ideas.flatMap((g) => g.steps);
 
 /* ---------- the plan holds together ---------- */
 const ids = [...steps.map((s) => s.id), ...checks.map((c) => c[0]), ...extra.map((s) => s.id), ...plan.RELEASE.map((r) => r[0])];
@@ -25,8 +25,8 @@ PHASES.forEach((p, i) => {
   ok(stepsOf(p).every((s) => s.id.startsWith(`${p.n}.`)) && p.gate.checks.every(([id]) => id.startsWith(`g${p.n}.`)), `${p.name}: ids belong to it`);
 });
 
-eq([extra.length, extra.reduce((t, s) => t + s.hours, 0)], [12, 73], "12 undated steps, 73 hours, counted apart from the plan");
-ok(extra.every((s) => /^5\.\d+$/.test(s.id) && s.name && s.text && s.hours > 0) && FUN.groups.every((g) => g.needs && g.shows), "each undated step can be ticked, and each idea says what comes first");
+eq([FUN, GOAL].map((u) => [stepsOf(u).length, stepsOf(u).reduce((t, s) => t + s.hours, 0)]), [[21, 125], [7, 44]], "21 undated steps for fun and 7 for the end goal, counted apart from the plan");
+ok(extra.every((s) => /^5\.\d+$/.test(s.id) && s.name && s.text && s.hours > 0) && ideas.every((g) => g.needs && g.shows), "each undated step can be ticked, and each idea says what comes first");
 
 /* ---------- nothing private in a public repository, and the site's copy rules ---------- */
 for (const f of ["plan.js", "next.js"]) {
@@ -37,10 +37,13 @@ const copy = JSON.stringify(STAGES);
 ok(!/\b(leverage|seamless|unlock|elevate|powerful|exciting)\b/i.test(copy), "no filler on the public page");
 
 /* ---------- the public page points at real things ---------- */
-const known = new Set([...steps, ...extra].map((s) => s.id));
+const known = new Set([...steps, ...extra].map((s) => s.id)), undated = STAGES.filter((s) => ["fun", "goal"].includes(s.id));
+const behind = undated.flatMap((s) => s.items.flatMap((i) => i.steps || []));
+eq(new Set(behind).size, behind.length, "no undated step is behind two items");
+eq(extra.map((s) => s.id).filter((id) => !behind.includes(id)), ["5.6"], "and all but the orbital drift are behind one");
 const media = new Set(fs.existsSync(new URL("../assets/next/", import.meta.url)) ? fs.readdirSync(new URL("../assets/next/", import.meta.url)) : []);
 for (const s of STAGES) {
-  ok((s.from ? s.from <= s.to : s.id === "fun") && s.line && s.name && s.when && s.bar && s.short.length <= 6, `${s.id}: complete`);
+  ok((s.from ? s.from <= s.to : undated.includes(s)) && s.line && s.name && s.when && s.bar && s.short.length <= 6, `${s.id}: complete`);
   for (const it of s.items) {
     ok((it.steps || []).every((id) => known.has(id)), `${s.id} / ${it.name}: its steps exist`);
     if (s.phases) ok(it.steps?.length > 0, `${s.id} / ${it.name}: has a step, so it can be ticked off`);
@@ -49,7 +52,7 @@ for (const s of STAGES) {
     if (it.clip || it.shot) ok(it.alt?.length > 40, `${it.name}: described for someone who can't see it`);
   }
 }
-for (const s of [...steps, ...FUN.groups]) if (s.shows) ok(media.has(`${s.shows}-dark.webp`), `${s.id || s.name}: its picture exists`);
+for (const s of [...steps, ...ideas]) if (s.shows) ok(media.has(`${s.shows}-dark.webp`), `${s.id || s.name}: its picture exists`);
 eq(STAGES.filter((s) => s.phases).flatMap((s) => s.phases), PHASES.map((p) => p.n), "the public page covers every phase, in order");
 
 /* ---------- reading and writing ticks ---------- */
@@ -117,7 +120,7 @@ ok(Math.abs(dayFraction("2027-01-01", "2027-01-31", "2027-01-16") - 0.5) < 1e-9,
 ok(/^\d{4}-\d\d-\d\d$/.test(isoDay()), "today as a date");
 
 /* ---------- what the public sees ---------- */
-const states = (ticks) => STAGES.filter((s) => s.id !== "fun").map((s) => stageState(s, PHASES, ticks));
+const states = (ticks) => STAGES.filter((s) => s.from).map((s) => stageState(s, PHASES, ticks));
 eq(states({}), ["out", "now", "planned", "maybe", "waiting"], "today");
 eq(states(all([...phaseIds(0), ...phaseIds(1)])), ["out", "out", "now", "maybe", "waiting"], "after version 0.1");
 eq(states(all([...phaseIds(0), ...phaseIds(1), "g2.1", "g2.2", "g2.3"])), ["out", "out", "now", "planned", "waiting"], "once Gate 2 says yes");
@@ -128,10 +131,14 @@ const fun = STAGES.find((s) => s.id === "fun"), funState = (list) => stageState(
 eq([funState([]), funState(["0.1", "2.4"]), funState(["5.7"]), funState(["5.7", "5.8", "5.9"])], ["waiting", "waiting", "now", "waiting"], "undated ideas are in the works while one is half done");
 eq(stageState({ items: [{ steps: ["5.1"] }, { steps: ["5.2"] }] }, PHASES, all(["5.1", "5.2"])), "out", "and on the site once every one is");
 eq(funState(extra.map((s) => s.id)), "waiting", "but a parked idea keeps the part open");
-ok(fun.items.every((i) => i.steps || i.parked) && STAGES.flatMap((s) => s.items).filter((i) => i.parked).every((i) => !i.steps), "what's parked has no steps");
+const goal = STAGES.find((s) => s.id === "goal"), goalState = (list) => stageState(goal, PHASES, all(list));
+eq(STAGES.at(-1), goal, "the end goal comes last");
+eq([goalState([]), goalState(["5.22"]), goalState(["5.22", "5.24", "5.27", "5.23", "5.26", "5.25", "5.28"])], ["waiting", "now", "out"], "the end goal waits, starts and finishes like the rest");
+ok([...fun.items, ...goal.items].every((i) => i.steps || i.parked) && STAGES.flatMap((s) => s.items).filter((i) => i.parked).every((i) => !i.steps), "what's parked has no steps");
 /* everything that isn't on the site says WIP, and nothing else does */
 for (const s of STAGES) for (const i of s.items) eq(itemWip(i, s, {}), s.id !== "now", `${i.name}: ${s.id === "now" ? "no label, it's here" : "WIP"}`);
-ok(!itemWip(fun.items[1], fun, all(["5.7", "5.8", "5.9"])) && itemWip(fun.items[1], fun, all(["5.7", "5.8"])), "the label goes once the last step is ticked");
+const cube = fun.items.find((i) => i.clip === "track");
+ok(!itemWip(cube, fun, all(["5.7", "5.8", "5.9"])) && itemWip(cube, fun, all(["5.7", "5.8"])), "the label goes once the last step is ticked");
 eq(formatTicks(all(["5.10", "5.2", "3.8", "g3.1", "5.1"])).split("\n").map((l) => l.split(" ")[0]), ["3.8", "g3.1", "5.1", "5.2", "5.10"], "5.10 comes after 5.2");
 eq(nextStep(PHASES, all(steps.map((s) => s.id)))?.id, undefined, "Next up never shows an undated step");
 ok(itemDone({ steps: ["1.7", "2.1"] }, all(["1.7", "2.1"])) && !itemDone({ steps: ["1.7", "2.1"] }, all(["1.7"])) && !itemDone({}, {}), "an item needs all of its steps");

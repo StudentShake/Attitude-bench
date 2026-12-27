@@ -13,7 +13,7 @@ import { itemDone, itemWip, stageState, tally } from "../lib/progress.js";
 import { useTitle } from "../lib/hooks.js";
 import "./next.css";
 
-const GROW = { now: 0.8, january: 0.9, spring: 1.5, orbit: 1.7, later: 0.9, fun: 0.9 };
+const GROW = { now: 1, january: 1, spring: 1.45, orbit: 1.3, later: 1.05, fun: 0.8, goal: 0.85 };
 
 /** How much of a part is finished, from 0 to 1. */
 function share(stage) {
@@ -71,7 +71,7 @@ export default function WhatsNext() {
     <Page>
       <div className="wrap next-top">
         <h1>What&apos;s next</h1>
-        <p className="lede">What just landed, what&apos;s being worked on now, and what&apos;s only an idea so far.</p>
+        <p className="lede">What just landed, what&apos;s being worked on now, and where it&apos;s all heading.</p>
         <p className="next-key"><span className="wip">WIP</span> means it isn&apos;t on the site yet.</p>
       </div>
       <div className="next-bar" ref={bar}>
@@ -80,7 +80,7 @@ export default function WhatsNext() {
       <div className="wrap" ref={list}>
         {blocks.map((s) => <Stage key={s.id} stage={s} />)}
       </div>
-      <p className="wrap next-end">Dates can move. The order won&apos;t. WIP pictures are designs. The math in them works, but there&apos;s nothing to click yet.</p>
+      <p className="wrap next-end">Dates can move. The order won&apos;t. WIP pictures are designs. The math in them works, but there&apos;s nothing to click yet. Earth pictures: NASA. Clouds: Tom Patterson.</p>
     </Page>
   );
 }

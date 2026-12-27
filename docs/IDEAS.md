@@ -1,10 +1,83 @@
 # Notes for the undated ideas
 
-These are steps 5.1 to 5.12 in `src/data/plan.js`. The films on `/whats-next#fun` are designs: each one shows a small model running, not a feature you can use. This page says what their numbers rest on and what a first version needs. Facts were looked up on 27 December 2026.
+These are steps 5.1 to 5.28 in `src/data/plan.js`. The films on `/whats-next#fun` and `/whats-next#goal` are designs: each one shows a small model running, not a feature you can use. This page says what their numbers rest on and what a first version needs. Facts were looked up on 27 December 2026.
 
-## Docking and inspection (5.1 to 5.6)
+## Deployment and detumbling (5.1, 5.13 to 5.16)
 
-The order is detumble, fly around, match the target's spin, close in, docked.
+"Deployment" or "separation" is what the industry calls it. The spin a spacecraft leaves with is its tip-off rate, and the whole stretch from release to normal work is the launch and early orbit phase.
+
+What a deployer promises. One interface document asks a CubeSat to cope with 0.5 to 2.0 m/s and up to 5°/s about each axis, and aims for less than 2°/s [11]. The CubeSat Design Specification says nothing may unfold for the first 30 minutes, and no radio for 45 [12].
+
+| In the design | Value |
+|---|---|
+| Push | 1.3 m/s |
+| Spin | 5.2°/s in all: 2.2, 3.6 and −3.1°/s about x, y and z |
+| Spacecraft | 3U, 4.6 kg, moments of inertia 0.0077, 0.048 and 0.048 kg m² |
+| Coils | 0.2 A m² on each axis, on from minute 30 |
+| Below 0.5°/s | minute 117, after 87 minutes of coils |
+| Orbit | 500 km, 97.4°, circular |
+
+What the model does:
+
+- Earth's field is a dipole tilted by 9.7° that turns with the Earth. The coils follow the B-dot rule: once a second, measure how the field changed in body axes and push against the change. Torque is `m × B`, so there is never any along the field line. The line's direction changes round the orbit, which is what lets three coils stop all three axes.
+- It never reaches zero. B-dot ends up following the field, which turns about twice per lap, so roughly 0.12°/s is left over. Stopping it fully takes a second controller.
+- A push forwards leaves you behind. After one lap the CubeSat is 22 km behind the rocket, because the push also raises its orbit. The Clohessy-Wiltshire equations give this directly, and it makes a good question for a student.
+
+Taking a place in the orbit with drag alone is how Planet spreads its Dove satellites, which have no thrusters [13]. Face-on to the air you sink, a lower orbit is faster, and you pull ahead. Edge-on you stay up and drop behind. In the design all three CubeSats take the same total drag in a different order, so they end at the same height.
+
+| In the design | Edge-on | Face-on |
+|---|---|---|
+| Area facing the air | 0.012 m² | 0.162 m² |
+| Sinks by | 16 m a day | 210 m a day |
+
+With one fixed air density of 6 × 10⁻¹³ kg/m³, 120° apart takes 64 days. That's the best case. Planet's satellites have a 10 to 1 area ratio on paper and showed about 3 to 1 in orbit. The paper puts that down to time spent on other work, pointing errors and skin friction [14]. At 3 to 1 the same job takes about 76 days. Real air density also changes many times over with the Sun's activity.
+
+What a first version needs: the rigid body step below, a field model (start with the dipole, then compare it with a published IGRF value), and playback that can run at 1,000 times real speed without the spin flickering. The design draws the spin at 15 times real speed and says so.
+
+## Attitude through an orbit change (5.17 to 5.21)
+
+Two burns take the spacecraft from 500 to 1,400 km, and one brings it down years later. The path is integrated with the engine pushing along the attitude the spacecraft really has. Nothing tells it where the orbit should go.
+
+| In the design | Value |
+|---|---|
+| Spacecraft | 320 kg, one 400 N engine along +x |
+| Burn 1, burn 2, burn 3 | 230, 223 and 350 m/s |
+| Orbit after burn 2 | 1,399 by 1,401 km |
+| Turn between burns 1 and 2 | 170° |
+| Pointing error while burning | 0.8° at worst, with the engine 3 mm off the centre of mass |
+
+- **Why the turn matters.** At the far side of a transfer you travel in the opposite direction in space. If you hold the attitude from burn 1, burn 2 slows you down. Here the low point drops to 273 km under the ground, and you get there 36 minutes later.
+- **Small aiming errors matter less than people expect.** At 5° off you lose 0.4 % of the push, 20 m/s goes sideways, and the orbit tops out at 1,397 km instead of 1,400. At 20° off it's 1,350 km. The turn is what you can't skip.
+- **Coming down.** In the United States, the FCC wants the satellites it licenses out of orbit within five years, if they finish their work below 2,000 km [15]. The design aims for Point Nemo, 2,688 km from the nearest land, where old spacecraft are sent [16].
+- **Going up instead.** A geostationary satellite retires upwards. Its lowest point has to be at least 235 km + 1,000 × Cr × A/m above the geostationary height [17]. With Cr = 1.5 and 0.02 m² per kilogram, that's 265 km.
+
+What a first version needs: orbit and time from Phase 3, a two-body step that includes thrust, and three checks that need no reference data. Energy can't change while the engine is off, the two burns have to match the formula for a Hohmann transfer when they're made very short, and a very short burn has to be undone by the same burn with the attitude reversed.
+
+## Mission films (5.22 to 5.28)
+
+The end goal. The film in the design runs for 26 seconds and shows one lap of an invented CubeSat on 14 September 2027. It was built to answer one question: what does the site need before it can make a film like the ones teams show at a design review?
+
+| A film like that has | Step | What it needs |
+|---|---|---|
+| Shots with their own stretch of time | 5.22 | The mission timeline (3.6) |
+| A camera that goes from the whole orbit to a close-up | 5.23 | Two scenes drawn on top of each other: the Earth in thousands of kilometres, and the spacecraft in its own units. One scene can't hold both sizes. |
+| The orbit in the colour of each pointing mode | 5.24 | Pointing modes (3.5) |
+| Captions and chapter names on cue | 5.25, 5.28 | Text drawn into the picture, with the site's own fonts |
+| Charts with a limit and a moving dot | 5.26 | The rule checks (3.6), drawn as cards |
+| Beams, a Sun line and places on the ground | 5.27 | Orbit and time (3.3) |
+| 1080p, title and logo | 5.28 | Video export (2.4). The logo stays on the user's computer. |
+
+Everything in the design's plan is computed: the pass over Daytona Beach (6 min 17 s above 10°), the turn rates (at most 1.1°/s, against a limit of 1.2), and the battery (80 % at its lowest, with 40 W from the cells and 14 W used). Those power numbers are invented.
+
+The Earth in these films is made from NASA pictures (Blue Marble and Black Marble), which are free to use as long as NASA gets the credit [18]. The clouds are from Tom Patterson's Natural Earth III [19], and the coastlines are from Natural Earth. The credit is at the foot of `/whats-next`. The site can use the same pictures later. They weigh about 3 MB, so load them only on pages that show an orbit.
+
+## Rigid bodies, for 5.1
+
+`I ω' = −ω × I ω + torque`, with a fixed time step. There is a test that needs no reference data: with no torque, the angular momentum in inertial axes can't change.
+
+## Docking and inspection (5.2 to 5.6)
+
+The order is detumble (5.1), fly around, match the target's spin, close in, docked.
 
 Contact limits from the International Docking System Standard, revision F, table 3.3.1.1-2 [1]:
 
@@ -22,8 +95,7 @@ What the model assumes: both spacecraft have inertias in the ratio 2.0 : 1.0 : 2
 
 What a first version needs:
 
-- A rigid body step, `I ω' = −ω × I ω + torque`, with a fixed time step.
-- A test that needs no reference data: with no torque, the angular momentum in inertial axes can't change. In the design it stays within 0.05 % for 13 minutes.
+- The rigid body step above. In the design, the momentum stays within 0.05 % for 13 minutes.
 - `relativeQ` in `src/lib/scenes.js`, which already gives one attitude relative to another.
 - A choice of how the spacecraft stops. Thrusters take minutes. Magnetic coils take orbits: one CubeSat team expects about two orbits from 10°/s [2].
 
@@ -75,3 +147,12 @@ One thing in Phase 3 makes this cheap later: keep the planet's GM, radius, spin 
 8. [WebSocket support in Vercel Functions](https://vercel.com/changelog/websocket-support-is-now-generally-available)
 9. [NASA Moon fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html)
 10. [NASA Mars fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html)
+11. [NanoRacks CubeSat Deployer interface document, section 4.1.6](https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/Nanoracks-CubeSat-Deployer-NRCSD-IDD.pdf)
+12. [CubeSat Design Specification, revision 14.1](https://www.nasa.gov/wp-content/uploads/2018/01/cubesatdesignspecificationrev14_12022-02-09.pdf)
+13. [Orbit determination and differential-drag control of Planet Labs CubeSat constellations](https://arxiv.org/abs/1509.03270)
+14. [Differential drag control scheme for a large constellation of Planet satellites, and on-orbit results](https://arxiv.org/abs/1806.01218)
+15. [FCC: mitigation of orbital debris, the five-year rule](https://www.federalregister.gov/documents/2024/08/09/2024-17093/space-innovation-mitigation-of-orbital-debris-in-the-new-space-age)
+16. [Sky at Night Magazine: Point Nemo](https://www.skyatnightmagazine.com/earth-from-space/point-nemo)
+17. [Recommendation ITU-R S.1003-2: protecting the geostationary orbit](https://www.unoosa.org/documents/pdf/spacelaw/sd/R-REC-S1003-2-201012-IPDF-E.pdf)
+18. [NASA Visible Earth: image use policy](https://visibleearth.nasa.gov/image-use-policy)
+19. [Natural Earth III clouds, Tom Patterson](https://www.shadedrelief.com/natural3/pages/clouds.html)

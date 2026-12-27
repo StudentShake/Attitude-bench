@@ -157,7 +157,7 @@ export default function Landing() {
           <div className="coming-t"><h2 id="soon-t">Coming up</h2><Wip /></div>
           <p className="dim">
             A first job for your first visit: point the dish at a star. After that, a chapter on motion, video for your report, and
-            your own spacecraft model. And one day, docking.
+            your own spacecraft model. And one day, a whole mission, from the push out of the deployer to the last burn.
           </p>
           <Link to="/whats-next" className="btn">See what&apos;s next <Arrow size={17} /></Link>
         </div>

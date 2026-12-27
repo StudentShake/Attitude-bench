@@ -33,5 +33,5 @@
   .strip-in { padding: 0 4px; gap: 5px; } .strip-block .state-mark { width: 14px; height: 14px; }
   .strip-head { top: -5px; }
 }
-/* on a phone the mark sits above the name, so six blocks fit side by side */
+/* on a phone the mark sits above the name, so seven blocks fit side by side */
 @media (max-width: 520px) { .strip-block { height: 44px; font-size: 12.5px; line-height: 1.2; } .strip-in { flex-direction: column; gap: 4px; padding: 0 2px; } }

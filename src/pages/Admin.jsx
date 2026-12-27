@@ -9,9 +9,9 @@ import Reveal from "../components/Reveal.jsx";
 import { Shot } from "../components/Clip.jsx";
 import Wip from "../components/Wip.jsx";
 import { STAGES } from "../data/next.js";
-import { AREAS, CHANGES, EDITION, FUN, INTERVIEW, MEASURES, PARKED, PHASES, RELEASE, RISKS, RULES, SESSION, TEAMS } from "../data/plan.js";
+import { AREAS, CHANGES, EDITION, FUN, GOAL, INTERVIEW, MEASURES, PARKED, PHASES, RELEASE, RISKS, RULES, SESSION, TEAMS } from "../data/plan.js";
 import { LAST_TICK } from "../data/published.js";
-import { currentPhase, dayFraction, finished, formatTicks, isoDay, nextStep, publishUrl, schedule, tally } from "../lib/progress.js";
+import { currentPhase, dayFraction, finished, formatTicks, isoDay, nextStep, publishUrl, schedule, stepsOf, tally } from "../lib/progress.js";
 import { useTicks } from "../lib/useTicks.js";
 import { rememberPanelHere } from "../lib/panelHere.js";
 import { usePref, useTitle } from "../lib/hooks.js";
@@ -52,16 +52,15 @@ export default function Admin() {
     const state = finished(p, ticks) ? "out" : now === p ? "now" : p.needs && !before.gate.checks.every(([id]) => ticks[id]?.done) ? "maybe" : "planned";
     return { ...p, state, says: SAYS[state], count: tally(p, ticks) };
   });
-  const funDone = FUN.groups.flatMap((g) => g.steps).filter((s) => ticks[s.id]?.done).length, funOf = FUN.groups.flatMap((g) => g.steps).length;
-  const fun = { done: funDone, of: funOf, state: funDone === funOf ? "out" : funDone ? "now" : "waiting" };
+  const [fun, goal] = [FUN, GOAL].map((u) => { const list = stepsOf(u), done = list.filter((s) => ticks[s.id]?.done).length; return { done, of: list.length, state: done === list.length ? "out" : done ? "now" : "waiting" }; });
   const blocks = useMemo(() => {
     const list = [...phases.map((p) => ({ id: p.id, name: p.name, short: p.n, tick: p.span, grow: [1.1, 1, 1.5, 1.8][p.n], state: p.state, says: p.says, done: p.count.steps / p.count.of, today: dayFraction(p.from, p.to, today) })),
       { id: TEAMS.id, name: TEAMS.name, short: TEAMS.n, tick: TEAMS.span, grow: 0.8, state: "waiting", says: SAYS.waiting, done: 0, today: null },
-      { id: FUN.id, name: FUN.name, short: "Fun", tick: FUN.span, grow: 0.8, state: fun.state, says: SAYS[fun.state], done: fun.done / fun.of, today: null }];
+      ...[[FUN, "Fun", fun], [GOAL, "Goal", goal]].map(([u, short, c]) => ({ id: u.id, name: u.name, short, tick: u.span, grow: 0.8, state: c.state, says: SAYS[c.state], done: c.done / c.of, today: null }))];
     // between two phases, today sits at the start of the next one
     if (!list.some((b) => b.today !== null)) { const i = PHASES.findIndex((p) => p.from > today); list[i < 0 ? PHASES.length : i].today = 0; }
     return list;
-  }, [phases, today, fun.state, fun.done, fun.of]);
+  }, [phases, today, fun, goal]);
   const jump = (e, id) => {
     e.preventDefault();
     setOpen((o) => ({ ...o, [id]: true }));
@@ -96,19 +95,21 @@ export default function Admin() {
                   <Rows head={["Item", "Starts when", "Hours"]} rows={TEAMS.items.map(([a, b, h]) => [a, b, `${h} h`])} />
                   <p>{TEAMS.also}</p>
                 </Fold>
-                <Fold as="h2" className="rm-phase" id={FUN.id} title={FUN.name} mark={fun.state} aside={<><span className="sr-only">{SAYS[fun.state]}. </span>{fun.done} of {plural(fun.of, "step")}<span className="rm-wide">, {FUN.span.toLowerCase()}</span></>} open={!!open[FUN.id]} onOpen={(yes) => setOpen((o) => ({ ...o, [FUN.id]: yes }))}>
-                  <p>{FUN.intro}</p>
-                  {FUN.groups.map((g) => (
-                    <div key={g.name} className="rm-group">
-                      <div className="rm-idea">
-                        <div><h3>{g.name}</h3><p>{g.needs}</p></div>
-                        <Pic name={g.shows} wip={!g.steps.every((s) => ticks[s.id]?.done)} />
+                {[[FUN, fun], [GOAL, goal]].map(([u, c]) => (
+                  <Fold key={u.id} as="h2" className="rm-phase" id={u.id} title={u.name} mark={c.state} aside={<><span className="sr-only">{SAYS[c.state]}. </span>{c.done} of {plural(c.of, "step")}<span className="rm-wide">, {u.span.toLowerCase()}</span></>} open={!!open[u.id]} onOpen={(yes) => setOpen((o) => ({ ...o, [u.id]: yes }))}>
+                    <p>{u.intro}</p>
+                    {u.groups.map((g) => (
+                      <div key={g.name} className="rm-group">
+                        <div className="rm-idea">
+                          <div><h3>{g.name}</h3><p>{g.needs}</p></div>
+                          <Pic name={g.shows} wip={!g.steps.every((s) => ticks[s.id]?.done)} />
+                        </div>
+                        <Steps steps={g.steps} ticks={ticks} tick={tick} time={time} />
                       </div>
-                      <Steps steps={g.steps} ticks={ticks} tick={tick} time={time} />
-                    </div>
-                  ))}
-                  <p className="rm-out">{FUN.parked}</p>
-                </Fold>
+                    ))}
+                    {u.parked && <p className="rm-out">{u.parked}</p>}
+                  </Fold>
+                ))}
               </div>
 
               <h2 className="rm-h">Lists to work from</h2>
@@ -192,7 +193,7 @@ function NextUp({ ticks, tick, time, when }) {
               {step.shows && <Pic name={step.shows} wip />}
             </m.div>
           ) : (
-            <m.div key="end" className="rm-next-in" initial={false} animate={{ opacity: 1, x: 0 }}><div><h3>Every step is ticked</h3><p>What&apos;s left is in the gates, in Phase 4 and under For fun.</p></div></m.div>
+            <m.div key="end" className="rm-next-in" initial={false} animate={{ opacity: 1, x: 0 }}><div><h3>Every step is ticked</h3><p>What&apos;s left is in the gates, in Phase 4, and under For fun and End goal.</p></div></m.div>
           )}
         </AnimatePresence>
       </div>

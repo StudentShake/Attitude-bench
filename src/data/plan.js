@@ -149,10 +149,23 @@ export const TEAMS = {
 /** Wanted, but without dates. These are left out of the totals, and Next up never shows them. */
 export const FUN = {
   id: "fun", name: "For fun", span: "No dates",
-  intro: "These are going in because they are enjoyable to build. They have no dates, so they never delay a dated step, and their hours are not part of the total. The hours are rough. Start any of the three when there is time to spare. What each one needs is written down in docs/IDEAS.md.",
+  intro: "These are going in because they are enjoyable to build. They have no dates, so they never delay a dated step, and their hours are not part of the total. The hours are rough. Start any of them when there is time to spare. What each one needs is written down in docs/IDEAS.md.",
   groups: [
-    { name: "Docking and inspection", shows: "dock", needs: "The chapter on motion (2.2) comes first, because detumbling is about rates. Detumbling is worth building on its own.", steps: [
+    { name: "Deployment and detumbling", shows: "release", needs: "The chapter on motion (2.2) comes first, because this is all about rates. Step 5.1 is worth building on its own, and docking needs it too.", steps: [
       { id: "5.1", name: "Tumble and detumble", hours: 8, text: "A free spacecraft with its own inertia, and a controller that brings it to rest." },
+      { id: "5.13", name: "The push", hours: 5, text: "A spacecraft leaves its deployer. The speed and the spin come from a real deployer's limits, and a button rolls them again." },
+      { id: "5.14", name: "Magnet coils", hours: 8, text: "A model of Earth's field, three coils and the rule most CubeSats use to slow down. It takes an hour or two of mission time, so it needs fast playback." },
+      { id: "5.15", name: "Find the Sun", hours: 4, text: "Open the panels, turn them to the Sun and keep a simple battery count." },
+      { id: "5.16", name: "Take your place", hours: 8, text: "Three neighbours spread out round one orbit with drag alone, by flying edge-on or face-on. This needs Phase 3." },
+    ] },
+    { name: "Attitude through an orbit change", shows: "transfer", needs: "Phase 3 comes first, because it brings the orbit and the clock (3.3).", steps: [
+      { id: "5.17", name: "An engine that pushes where it points", hours: 8, text: "A burn adds speed along a body axis, so the wrong attitude gives the wrong orbit. The path ahead changes while it burns." },
+      { id: "5.18", name: "The transfer", hours: 5, text: "Two burns half a lap apart, with the turn between them. A small calculator gives the size of each burn." },
+      { id: "5.19", name: "What if it points the wrong way", hours: 4, text: "Skip the turn, or aim a few degrees off, and see both orbits at once." },
+      { id: "5.20", name: "A push that is off-centre", hours: 5, text: "An engine never pushes exactly through the centre of mass, so every burn also turns the spacecraft. Show the error against a limit." },
+      { id: "5.21", name: "Retire it", hours: 5, text: "Down into the air from a low orbit, or up and out of the way from a geostationary one. Check the plan against the disposal rule." },
+    ] },
+    { name: "Docking and inspection", shows: "dock", needs: "Tumble and detumble (5.1) comes first.", steps: [
       { id: "5.2", name: "Two spacecraft in one scene", hours: 5, text: "Each has its own attitude. The read-outs can show one relative to the other." },
       { id: "5.3", name: "Fly around and inspect", hours: 6, text: "A path around the target, with the camera held on it." },
       { id: "5.4", name: "Match its spin", hours: 4, text: "Turn with a tumbling target until it looks still in the camera." },
@@ -164,13 +177,30 @@ export const FUN = {
       { id: "5.8", name: "Record it as a scene", hours: 4, text: "Smooth the readings and turn a recording into a plan that Scenes can open." },
       { id: "5.9", name: "Without markers", hours: 10, text: "Match the edges of a known model to the picture. Start with an object printed from that model." },
     ] },
-    { name: "Phone as a controller", shows: "phone", needs: "Nothing has to come first. This is the smallest of the three.", steps: [
+    { name: "Phone as a controller", shows: "phone", needs: "Nothing has to come first. This is the smallest of them all.", steps: [
       { id: "5.10", name: "Tilt on the phone itself", hours: 3, text: "Turn the spacecraft in the Playground by tilting the phone. An iPhone asks for permission first." },
       { id: "5.11", name: "Connect a phone to a computer", hours: 5, text: "Scan a code on the computer's screen. This needs a small relay, because the site has no server." },
       { id: "5.12", name: "Hold to turn", hours: 2, text: "The spacecraft follows only while a button is held, so that small movements can add up to a large turn." },
     ] },
   ],
   parked: "The Moon, Mars and other planets are wanted too. They stay parked until the Earth version is right.",
+};
+
+/** Far off, and what the rest leads to. Counted apart too, and never shown under Next up. */
+export const GOAL = {
+  id: "goal", name: "End goal", span: "No dates",
+  intro: "The end goal is to make a film of a whole mission here, of the kind a team shows at a design review: chapters, captions, charts and a camera that flies from the whole orbit to a close-up. It is a long way off and has no date. The film on What's next is a design, but the plan in it is computed, so it also works as a specification.",
+  groups: [
+    { name: "Mission films", shows: "mission-film", needs: "Video export (2.4), orbit and time (3.3) and the mission timeline (3.6) come first. A film is a mission timeline with a camera and words added.", steps: [
+      { id: "5.22", name: "Shots on a timeline", hours: 8, text: "A film is a list of shots. Each one has a stretch of the plan, a camera and a length." },
+      { id: "5.23", name: "Camera moves", hours: 10, text: "Far away, beside it, or behind it with the target below. The camera flies between them on its own, from metres to the whole orbit in one move." },
+      { id: "5.24", name: "The path in colour", hours: 4, text: "Each stretch of the orbit takes the colour of whatever the spacecraft points at there." },
+      { id: "5.25", name: "Words on cue", hours: 5, text: "A heading and a few lines for each shot, which come in one at a time." },
+      { id: "5.26", name: "Chart cards", hours: 6, text: "Turn rate, battery, height above the horizon. Drawn from the plan, with the limit on them and a dot that moves." },
+      { id: "5.27", name: "Beams and places", hours: 5, text: "The camera's view, the antenna's beam, the Sun line and the place on the ground." },
+      { id: "5.28", name: "Title, logo and 1080p", hours: 6, text: "A title, a logo, chapter names and the date on every shot, then one MP4 made in the browser." },
+    ] },
+  ],
 };
 
 /** Ticked again for every release, so these stay on your device. */
@@ -234,7 +264,7 @@ export const RISKS = [
   ["3D is slow on ordinary phones", "Medium", "A speed limit measured on a real phone at Gate 0. The flat drawing is the way out."],
   ["A library's licence blocks a later use", "Low", "An automatic licence check. GSAP and Theatre.js Studio are ruled out."],
   ["Unsafe or stolen models", "Medium", "Files stay on the user's computer, are checked before they open, and carry a credit line. No public gallery."],
-  ["The undated ideas take time from the dated steps", "Medium", "They have no dates and are never shown under Next up."],
+  ["The undated ideas take time from the dated steps", "Medium", "They have no dates, are counted apart and are never shown under Next up. There are now 28 of them."],
   ["Estimates are guesses", "High", "Record real hours in Phases 0 and 1, then correct the rest at each gate."],
 ];
 
@@ -259,6 +289,8 @@ export const CHANGES = [
   ["Kinematics chapter", "March", "February", "Rates and limits in Scenes depend on it."],
   ["Telemetry replay", "August", "May", "It needs no orbit, and flight teams can use it at once."],
   ["Docking, tracking and phone control", "Parked", "Wanted, without dates, under For fun", "Decided on 27 December. They are enjoyable to build, and detumbling leads naturally to docking."],
+  ["Deployment and orbit changes", "Not in the plan", "Wanted, without dates, under For fun", "Decided on 27 December. Nobody chooses how they leave a deployer, and an engine only pushes where it points, so both are attitude problems."],
+  ["A film of a whole mission", "Not in the plan", "The end goal, without a date", "Decided on 27 December. It gives the plan somewhere to lead."],
   ["Later phase and moonshot", "175 hours or more, with dates", "A list with entry conditions", "Dates beyond the evidence were guesses."],
   ["Gates", "Features finished", "Questions with measured answers", "A feature can be finished and still not help."],
   ["Stack", "Vite, React, Three.js", "The same, plus Motion for interface changes. No React Three Fiber, GSAP or Theatre.js", "The site's own engine already does what a timeline needs."],
