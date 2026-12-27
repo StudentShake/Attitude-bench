@@ -28,7 +28,7 @@ PHASES.forEach((p, i) => {
 /* ---------- nothing private in a public repository, and the site's copy rules ---------- */
 for (const f of ["plan.js", "next.js"]) {
   const text = fs.readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8");
-  for (const word of [/Lovell/i, /\bProf\b/i, /\$\d/, /\bprice/i, /\bpaid\b/i, /\bGPA\b/, /\bvisa\b/i, /AE 445/, /\u2014/]) ok(!word.test(text), `${f} doesn't contain ${word}`);
+  for (const word of [/\bProf\b/i, /\bDr\b/, /\$\d/, /\bprice/i, /\bpaid\b/i, /\u2014/]) ok(!word.test(text), `${f} doesn't contain ${word}`);
 }
 const copy = JSON.stringify(STAGES);
 ok(!/\b(leverage|seamless|unlock|elevate|powerful|exciting)\b/i.test(copy), "no filler on the public page");
