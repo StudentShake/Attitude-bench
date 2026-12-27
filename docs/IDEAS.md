@@ -154,5 +154,5 @@ One thing in Phase 3 makes this cheap later: keep the planet's GM, radius, spin 
 15. [FCC: mitigation of orbital debris, the five-year rule](https://www.federalregister.gov/documents/2024/08/09/2024-17093/space-innovation-mitigation-of-orbital-debris-in-the-new-space-age)
 16. [Sky at Night Magazine: Point Nemo](https://www.skyatnightmagazine.com/earth-from-space/point-nemo)
 17. [Recommendation ITU-R S.1003-2: protecting the geostationary orbit](https://www.unoosa.org/documents/pdf/spacelaw/sd/R-REC-S1003-2-201012-IPDF-E.pdf)
-18. [NASA Visible Earth: image use policy](https://visibleearth.nasa.gov/image-use-policy)
+18. [NASA: images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 19. [Natural Earth III clouds, Tom Patterson](https://www.shadedrelief.com/natural3/pages/clouds.html)
