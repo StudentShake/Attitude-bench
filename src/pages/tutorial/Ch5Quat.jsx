@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
+import Seg from "../../components/Seg.jsx";
 import { useTheme } from "../../lib/theme.js";
 import { SARToQuat, EAToQ, QToSAR } from "../../lib/course.js";
 import { dcmToQuat, canonicalQuat, mul } from "../../lib/attitude.js";
@@ -208,11 +209,7 @@ function ChainLive() {
     <Fig caption="Solid triad: frame 3, the real result of both slews. Dashed triad tagged +: what adding the angles gives. They only match in special cases, like two turns about the same single axis.">
       <Scene quat={quat} ghosts={ghosts} craft={craft} height={400}>
         <div className="scene-ui" style={{ right: 12, top: 12 }}>
-          <span className="seg craft-seg" role="group" aria-label="Spacecraft">
-            {[["solid", "Solid"], ["ghost", "See-through"], ["hidden", "Hidden"]].map(([k, l]) => (
-              <button key={k} type="button" aria-pressed={craft === k} onClick={() => setCraft(k)}>{l}</button>
-            ))}
-          </span>
+          <Seg as="span" className="craft-seg" label="Spacecraft" value={craft} onChange={setCraft} options={[["solid", "Solid"], ["ghost", "See-through"], ["hidden", "Hidden"]]} />
         </div>
         <div className="caption" style={{ "--c": err > 0.5 ? T.axis[0] : T.axis[1], top: "auto", bottom: 14 }}>
           {err > 0.5 ? <>Adding the angles is off by {err.toFixed(1)}°</> : <>Here they happen to agree</>}

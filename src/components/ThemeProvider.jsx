@@ -22,9 +22,10 @@ function applyVars(T) {
   r.dataset.theme = T.mode;
   r.style.colorScheme = T.mode;
   const set = (k, v) => r.style.setProperty(k, v);
-  ["bg", "bg2", "card", "cardHi", "line", "text", "dim", "faint", "scene", "sceneEdge",
-    "primary", "onPrimary", "inertial"].forEach((k) => set(`--${k}`, T[k]));
+  ["bg", "bg2", "card", "cardHi", "line", "edge", "text", "dim", "faint", "scene", "sceneEdge",
+    "primary", "onPrimary", "brand", "badgeInk", "inertial"].forEach((k) => set(`--${k}`, T[k]));
   T.axis.forEach((c, i) => set(`--ax${i}`, c));
+  T.onAxis.forEach((c, i) => set(`--on-ax${i}`, c));
   Object.entries(T.rep).forEach(([k, c]) => set(`--${k}`, c));
 }
 

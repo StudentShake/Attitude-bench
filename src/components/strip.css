@@ -1,0 +1,36 @@
+/* the plan as blocks on a time axis: the same look as the Scenes timeline */
+.strip-row { position: relative; display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.strip-row > li:not(.strip-head) { position: relative; flex: 1 1 0; min-width: 0; }
+.strip-tick { display: block; height: 24px; padding: 1px 0 0 6px; border-left: 1px solid var(--edge); font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; }
+.strip-block {
+  position: relative; display: flex; align-items: center; height: 42px; border-radius: 8px; overflow: hidden; text-decoration: none; font-size: 14.5px; font-weight: 600;
+  border: 1.5px solid var(--edge); background: var(--cardHi);
+}
+.strip-block:hover { border-color: var(--text); }
+.strip-block.is-maybe { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--edge) 20%, var(--cardHi)) 0 7px, var(--cardHi) 7px 14px); }
+.strip-block.is-waiting { border-style: dashed; background: none; color: var(--dim); }
+.strip-block[aria-current] { border-color: var(--text); border-style: solid; }
+.strip-on { position: absolute; inset: -1.5px; background: var(--text); }
+.strip-done { position: absolute; inset: auto 0 0 0; height: 4px; transform-origin: left; background: var(--text); opacity: .75; z-index: 2; }
+.strip-block[aria-current] .strip-done { background: var(--bg); opacity: .45; }
+.strip-in { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 10px; transition: color .16s; }
+.strip-block[aria-current] .strip-in { color: var(--bg); }
+.strip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip-short { display: none; }
+.state-mark { flex: none; display: block; }
+.state-cut { stroke: var(--card); }
+.strip-block[aria-current] .state-cut { stroke: var(--text); }
+.strip-head { position: absolute; left: 0; top: 12px; bottom: -4px; width: 2px; margin-left: -1px; background: color-mix(in srgb, var(--brand) 45%, transparent); pointer-events: none; z-index: 3; }
+.strip-head::before { content: ""; position: absolute; left: -6px; top: 0; border: 7px solid transparent; border-top: 9px solid var(--brand); border-bottom: 0; }
+/* today: a pointer under the strip, so it never covers a name */
+.strip-today { position: absolute; top: 100%; padding: 5px 0 0 11px; font-size: 13px; line-height: 16px; font-weight: 650; white-space: nowrap; }
+.strip-today::before { content: ""; position: absolute; left: -6px; top: 4px; border: 7px solid transparent; border-bottom: 9px solid var(--brand); border-top: 0; }
+@media (max-width: 900px) {
+  .strip-name { display: none; } .strip-short { display: inline; overflow: hidden; text-overflow: ellipsis; }
+  .strip-row > li:not(.strip-head) { flex-grow: 1 !important; }
+  .strip-tick { display: none; }
+  .strip-block { height: 38px; font-size: 13.5px; justify-content: center; }
+  .strip-in { padding: 0 4px; gap: 5px; } .strip-block .state-mark { width: 14px; }
+  .strip-head { top: -5px; }
+}
+@media (max-width: 360px) { .strip-in { gap: 4px; padding: 0 3px; } .strip-block { font-size: 12.5px; } .strip-block .state-mark { width: 13px; } }

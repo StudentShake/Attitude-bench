@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import Seg from "../../components/Seg.jsx";
 import { useTheme } from "../../lib/theme.js";
 import { canonicalQuat, normalizeQuat } from "../../lib/attitude.js";
 import { EAToQ, QToSAR, SARToQuat, fromCourseQuat, quatToQ } from "../../lib/course.js";
@@ -188,11 +189,7 @@ function SameInBoth() {
     <Fig caption="Slide θ. The body turns about û, so the body axes swing around, but û's shadows on them (the badges) never change. Turn on X's shadows to compare: those change the whole time.">
       <Scene quat={quat} sar={{ axis: u, angle: (th * Math.PI) / 180 }} projections={projections} craft={craft} height={420}>
         <div className="scene-ui" style={{ right: 12, top: 12 }}>
-          <span className="seg craft-seg" role="group" aria-label="Spacecraft">
-            {[["solid", "Solid"], ["ghost", "See-through"], ["hidden", "Hidden"]].map(([k, l]) => (
-              <button key={k} type="button" aria-pressed={craft === k} onClick={() => setCraft(k)}>{l}</button>
-            ))}
-          </span>
+          <Seg as="span" className="craft-seg" label="Spacecraft" value={craft} onChange={setCraft} options={[["solid", "Solid"], ["ghost", "See-through"], ["hidden", "Hidden"]]} />
         </div>
       </Scene>
       <div className="panel" style={{ marginTop: 10 }}>
@@ -275,7 +272,7 @@ function SarToQ() {
   const diag = r === col;
   const f3 = (v) => v.toFixed(3);
   return (
-    <Fig caption="Each entry has the same pattern. On the diagonal: uᵢ²(1 − cos θ) + cos θ. Off it: uᵢuⱼ(1 − cos θ) ± u_k sin θ, where u_k is the component that isn't i or j. New numbers gives you a fresh axis and angle to step through.">
+    <Fig caption="Each entry has the same pattern. On the diagonal: uᵢ²(1 − cos θ) + cos θ. Off it: uᵢuⱼ(1 − cos θ) ± uₖ sin θ, where uₖ is the component that isn't i or j. New numbers gives you a fresh axis and angle to step through.">
       <div className="panel hunt">
         <div className="sarq-given">
           <span>û = (<b style={{ color: T.axis[0] }}>{f3(u[0])}</b>, <b style={{ color: T.axis[1] }}>{f3(u[1])}</b>, <b style={{ color: T.axis[2] }}>{f3(u[2])}</b>)</span>

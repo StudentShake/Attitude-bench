@@ -1,10 +1,12 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import Viewport from "./Viewport.jsx";
+import Stage from "./Stage.jsx";
+import Seg from "./Seg.jsx";
 import { Play, Pause, Reset } from "./Icons.jsx";
 import { useTheme, stepColor } from "../lib/theme.js";
 import { SEQUENCES, isProper } from "../lib/attitude.js";
 import { seqName, SEQ_NICKNAME, quatToSAR, toCourseQuat } from "../lib/course.js";
 import { eulerFrame, sarFrame } from "../lib/director.js";
+import { reduceMotion } from "../lib/hooks.js";
 
 const GREEK = ["α", "β", "γ"];
 
@@ -18,9 +20,6 @@ export function AxisName({ seq, k }) {
   return <span className="m">{letter}{sub && <sub style={{ fontStyle: "normal", fontSize: "0.7em" }}>{sub}</sub>}</span>;
 }
 
-const reduceMotion = () => {
-  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
-};
 
 /**
  * "Watch the sequence" scene for the tutorial.
@@ -128,19 +127,15 @@ export default function SequencePlayer({
   return (
     <div>
       <div className="scene" style={{ height: `clamp(300px, 60vw, ${height}px)` }}>
-        <Viewport quat={frame.quat} spin={spin} ghosts={mode === "euler" ? euler.ghosts : undefined}
+        <Stage name="Rotation sequence player" quat={frame.quat} spin={spin} ghosts={mode === "euler" ? euler.ghosts : undefined}
           view={{ az: 0.62, el: 0.4, dist: 9.8 }} />
         <div className="caption" style={{ "--c": capColor }}>{caption}</div>
       </div>
 
       <div className="panel" style={{ marginTop: 10 }}>
         {withSAR && (
-          <div className="seg" role="group" aria-label="Route" style={{ marginBottom: 12 }}>
-            <button type="button" aria-pressed={mode === "euler"} style={{ "--c": T.rep.euler }}
-              onClick={() => { setPlaying(false); setStopAt(null); setMode("euler"); }}>Three Euler turns</button>
-            <button type="button" aria-pressed={mode === "sar"} style={{ "--c": T.rep.sar }}
-              onClick={() => { setPlaying(false); setStopAt(null); setMode("sar"); }}>One SAR turn</button>
-          </div>
+          <Seg label="Route" style={{ marginBottom: 12 }} value={mode} onChange={(k) => { setPlaying(false); setStopAt(null); setMode(k); }}
+            options={[["euler", "Three Euler turns", T.rep.euler], ["sar", "One SAR turn", T.rep.sar]]} />
         )}
         {mode === "euler" && (
           <div className="steps" style={{ marginBottom: 12 }}>

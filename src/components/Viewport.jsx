@@ -11,10 +11,13 @@ import { meshQuat } from "../lib/course.js";
    Controls
      left drag / one finger    turn the spacecraft (if onDrag is given,
                                otherwise it looks around)
+     drag a ring               turn about that body axis only (if onTurn is given)
      right or middle drag,
      two fingers               look around
-     wheel / pinch             zoom
+     Ctrl + wheel / pinch      zoom. A plain wheel or a vertical swipe scrolls
+                               the page, unless the page has nothing to scroll
      corner triad              tap an axis to look down it, centre for iso
+     keyboard                  see onKey in Stage.jsx
    ========================================================================== */
 
 const D2R = Math.PI / 180;
@@ -29,6 +32,12 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const UNIT = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
+const RING_R = 2.02;
+const lessMotion = () => {
+  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
+};
+/** True when a wheel or a swipe over the view should move the page instead. */
+const pageScrolls = () => document.documentElement.scrollHeight > window.innerHeight + 4;
 
 /* ---------- text labels as sprites ---------- */
 
@@ -209,7 +218,7 @@ function buildGizmo(container, onPick) {
       const g = document.createElementNS(NS, "g");
       g.setAttribute("class", "vp-gizmo-axis");
       g.setAttribute("role", "button");
-      g.setAttribute("tabindex", "0");
+      g.setAttribute("tabindex", "-1"); // one Tab stop for the whole triad; arrow keys move inside it
       const label = `${sign > 0 ? "+" : "−"}${NAMES[i]}`;
       g.setAttribute("aria-label", `Look from ${label}`);
       const t = document.createElementNS(NS, "title");
@@ -238,6 +247,7 @@ function buildGizmo(container, onPick) {
       txt.setAttribute("text-anchor", "middle");
       txt.setAttribute("dominant-baseline", "central");
       txt.setAttribute("class", "vp-gizmo-txt");
+      txt.setAttribute("fill", `var(--on-ax${i})`);
       g.append(line, hit, dot, txt);
       const dir = UNIT[i].clone().multiplyScalar(sign);
       const pick = (e) => { e.stopPropagation(); onPick(dir); };
@@ -258,15 +268,33 @@ function buildGizmo(container, onPick) {
   const cc = document.createElementNS(NS, "circle");
   cc.setAttribute("r", "6");
   cc.setAttribute("class", "vp-gizmo-center");
-  center.append(ct, cc);
+  const chit = document.createElementNS(NS, "circle"); // a comfortable target around a small dot
+  chit.setAttribute("r", "14.5");
+  chit.setAttribute("fill", "transparent");
+  center.append(ct, chit, cc);
   center.addEventListener("click", (e) => { e.stopPropagation(); onPick(null); });
   center.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(null); } });
   svg.appendChild(center);
+  svg.setAttribute("role", "group");
+  svg.setAttribute("aria-label", "Look from an axis. Arrow keys move between them.");
+  const stops = [center, ...items.map((it) => it.g)];
+  svg.addEventListener("keydown", (e) => {
+    const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const at = stops.indexOf(document.activeElement);
+    if (!by || at < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    stops[at].setAttribute("tabindex", "-1");
+    const next = stops[(at + by + stops.length) % stops.length];
+    next.setAttribute("tabindex", "0");
+    next.focus();
+  });
 
   container.appendChild(wrap);
 
   const R = 31;
   const v = new THREE.Vector3();
+  let drawn = "";
   function update(camera) {
     const order = items.map((it) => {
       v.copy(it.dir).transformDirection(camera.matrixWorldInverse);
@@ -280,7 +308,14 @@ function buildGizmo(container, onPick) {
       it.dot.setAttribute("cx", x.toFixed(2)); it.dot.setAttribute("cy", y.toFixed(2));
       it.txt.setAttribute("x", x.toFixed(2)); it.txt.setAttribute("y", y.toFixed(2));
       it.g.style.opacity = z < -0.2 ? "0.55" : "1";
-      svg.insertBefore(it.g, center);
+    }
+    // redraw order only when the depth order changes; moving a node drops focus, so put it back
+    const key = order.map(({ it }) => items.indexOf(it)).join("");
+    if (key !== drawn) {
+      drawn = key;
+      const active = document.activeElement;
+      for (const { it } of order) svg.insertBefore(it.g, center);
+      if (active && svg.contains(active) && active !== document.activeElement) active.focus({ preventScroll: true });
     }
   }
   return { wrap, update };
@@ -298,11 +333,18 @@ function buildGizmo(container, onPick) {
  * @param ghosts    [{ quat, mark }] intermediate frames, drawn dashed
  * @param spin      { axis:[3] world, color, arcFrom:[3] world, angle (rad) } active step
  * @param autoSpin  camera drift in rad/s (landing hero)
+ * @param rings     draw a ring about each body axis; dragging one calls onTurn(axis, degrees)
+ * @param onTurnEnd called when any drag that changed the attitude is released
+ * @param onBlocked called when a wheel was left to the page, so a hint can show
+ * @param onFail    called when the browser can't create a 3D context
+ * @param pinned    the view stays on screen while the page scrolls, so it can keep every gesture
+ * @param api       ref that receives { snap(dir | null), zoom(factor), orbit(daz, del) }
  */
 export default function Viewport({
   quat, onDrag, highlight = null, showInertial = true, sar = null,
   ghosts = EMPTY, spin = null, gizmo = true, autoSpin = 0, labels = true,
   onInteract, view = START, showBody = true, projections = EMPTY, craft = "solid",
+  rings = false, activeRing = null, onTurn, onTurnEnd, onFail, onBlocked, api, pinned = false,
 }) {
   const T = useTheme();
   const mountRef = useRef(null);
@@ -312,15 +354,23 @@ export default function Viewport({
     const mount = mountRef.current;
     if (!mount) return;
     const s = S.current;
+    Object.assign(s, { onFail, api, onDrag, onTurn, pinned });
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     camera.up.set(0, 0, 1);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      s.onFail && s.onFail();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     const el = renderer.domElement;
-    Object.assign(el.style, { display: "block", touchAction: "none", cursor: onDrag ? "grab" : "move", userSelect: "none" });
+    Object.assign(el.style, { display: "block", touchAction: pageScrolls() && !pinned ? "pan-y" : "none", cursor: onDrag ? "grab" : "move", userSelect: "none" });
+    el.setAttribute("aria-hidden", "true"); // Stage.jsx carries the name, the description and the keys
     mount.appendChild(el);
 
     scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a3020, 1.1));
@@ -367,6 +417,25 @@ export default function Viewport({
       bodyTriad.add(lab);
     }
     scene.add(body);
+
+    /* one ring per body axis: thin to look at, thick to grab */
+    const ringGroup = new THREE.Group();
+    const ringGrab = [];
+    const ringMats = [];
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55 });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(RING_R, 0.016, 8, 96), m);
+      const grab = new THREE.Mesh(new THREE.TorusGeometry(RING_R, 0.17, 6, 40), new THREE.MeshBasicMaterial({ visible: false }));
+      ring.quaternion.setFromUnitVectors(UNIT[2], UNIT[i]);
+      grab.quaternion.copy(ring.quaternion);
+      grab.userData.axis = i;
+      ringMats.push(m);
+      ringGrab.push(grab);
+      ringGroup.add(ring, grab);
+    }
+    ringGroup.visible = false;
+    body.add(ringGroup);
+    themed.rings = ringMats;
 
     /* ghost (intermediate) frames */
     const ghostGroups = [0, 1].map(() => {
@@ -474,6 +543,7 @@ export default function Viewport({
       if (!dir) to = { ...ISO };
       else if (Math.abs(dir.z) > 0.99) to = { az: orbit.az, el: Math.sign(dir.z) * EL_LIMIT };
       else to = { az: Math.atan2(dir.y, dir.x), el: Math.asin(clamp(dir.z, -1, 1)) };
+      if (lessMotion()) { orbit.az = to.az; orbit.el = to.el; place(); s.onInteract && s.onInteract(); invalidate(); return; }
       tween = { t0: performance.now(), dur: 520, from: { az: orbit.az, el: orbit.el }, to, daz: wrapPi(to.az - orbit.az) };
       s.onInteract && s.onInteract();
       invalidate();
@@ -486,6 +556,27 @@ export default function Viewport({
     const pts = new Map();
     let mode = null, pinch0 = 0, dist0 = 0;
     const right = new THREE.Vector3(), upv = new THREE.Vector3();
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    let ring = null, turned = false;
+
+    const ringAt = (e) => {
+      if (!s.rings || !s.onTurn) return null;
+      const r = el.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObjects(ringGrab, false)[0];
+      return hit ? { axis: hit.object.userData.axis, point: hit.point } : null;
+    };
+    /** Screen direction and pixels per radian of a turn about a body axis at a point on its ring. */
+    const ringScale = ({ axis, point }) => {
+      const a = UNIT[axis].clone().applyQuaternion(body.quaternion);
+      const step = new THREE.Vector3().crossVectors(a, point).multiplyScalar(0.05);
+      const px = (p) => { const q = p.clone().project(camera); return [(q.x * el.clientWidth) / 2, (-q.y * el.clientHeight) / 2]; };
+      const [x0, y0] = px(point), [x1, y1] = px(point.clone().add(step));
+      const dx = (x1 - x0) / 0.05, dy = (y1 - y0) / 0.05;
+      const len = Math.max(24, Math.hypot(dx, dy));
+      return { x: dx / len, y: dy / len, perRad: len };
+    };
 
     const down = (e) => {
       if (e.button === 1) e.preventDefault();
@@ -500,6 +591,9 @@ export default function Viewport({
         dist0 = orbit.dist;
       } else if (e.button === 2 || e.button === 1 || e.shiftKey || !s.onDrag) {
         mode = "look"; el.style.cursor = "move";
+      } else if ((ring = ringAt(e))) {
+        mode = "ring"; el.style.cursor = "grabbing";
+        ring.scale = ringScale(ring);
       } else {
         mode = "turn"; el.style.cursor = "grabbing";
       }
@@ -507,7 +601,14 @@ export default function Viewport({
     };
     const move = (e) => {
       const p = pts.get(e.pointerId);
-      if (!p) return;
+      if (!p) {
+        if (e.pointerType === "mouse" && s.rings) {
+          const over = ringAt(e);
+          el.style.cursor = over ? "pointer" : s.onDrag ? "grab" : "move";
+          if ((over ? over.axis : null) !== s.hoverRing) { s.hoverRing = over ? over.axis : null; s.paintRings && s.paintRings(); }
+        }
+        return;
+      }
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       if (mode === "two") {
         p.x = e.clientX; p.y = e.clientY;
@@ -524,7 +625,12 @@ export default function Viewport({
         orbit.az -= dx * 0.008;
         orbit.el = clamp(orbit.el + dy * 0.008, -EL_LIMIT, EL_LIMIT);
         place(); invalidate();
+      } else if (mode === "ring") {
+        const k = ring.scale;
+        turned = true;
+        s.onTurn(ring.axis, (((dx * k.x + dy * k.y) / k.perRad) * 180) / Math.PI);
       } else if (mode === "turn" && s.onDrag) {
+        turned = true;
         right.setFromMatrixColumn(camera.matrixWorld, 0);
         upv.setFromMatrixColumn(camera.matrixWorld, 1);
         const dq = new THREE.Quaternion().setFromAxisAngle(upv, dx * 0.009)
@@ -536,7 +642,8 @@ export default function Viewport({
       pts.delete(e.pointerId);
       try { el.releasePointerCapture(e.pointerId); } catch { /* already released */ }
       if (pts.size === 0) {
-        mode = null; s.dragging = false;
+        if (turned) { turned = false; s.onTurnEnd && s.onTurnEnd(); }
+        mode = null; ring = null; s.dragging = false;
         el.style.cursor = s.onDrag ? "grab" : "move";
         invalidate();
       } else if (pts.size === 1) {
@@ -544,6 +651,7 @@ export default function Viewport({
       }
     };
     const wheel = (e) => {
+      if (!e.ctrlKey && !e.metaKey && !s.pinned && pageScrolls()) { s.onBlocked && s.onBlocked(); return; }
       e.preventDefault();
       orbit.dist = clamp(orbit.dist * Math.exp(e.deltaY * 0.0012), DIST_MIN, DIST_MAX);
       place(); invalidate();
@@ -563,6 +671,7 @@ export default function Viewport({
     const resize = () => {
       const w = mount.clientWidth, h = mount.clientHeight;
       if (!w || !h) return;
+      el.style.touchAction = pageScrolls() && !s.pinned ? "pan-y" : "none";
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       // keep the whole craft in frame on narrow screens
@@ -577,7 +686,17 @@ export default function Viewport({
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) invalidate(); });
     io.observe(mount);
 
+    s.view3d = {
+      snap: snapTo,
+      zoom: (f) => { orbit.dist = clamp(orbit.dist * f, DIST_MIN, DIST_MAX); place(); invalidate(); },
+      orbit: (daz, del) => { tween = null; orbit.az += daz; orbit.el = clamp(orbit.el + del, -EL_LIMIT, EL_LIMIT); place(); invalidate(); },
+      // for stills and clips: draw one frame right now and hand back the canvas
+      draw: () => { place(); if (gizmoApi) gizmoApi.update(camera); renderer.render(scene, camera); return el; },
+    };
+    if (s.api) s.api.current = s.view3d;
+
     Object.assign(s, {
+      ringGroup,
       scene, camera, renderer, body, bodyAxes, bodyTriad, inertial, ghostGroups, sarRod, sarArc,
       spinRod, spinGlow, spinMat, spinGlowMat, spinArc, spinArcMat, spinLabel, proj, themed, invalidate,
     });
@@ -607,8 +726,7 @@ export default function Viewport({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { S.current.onDrag = onDrag; }, [onDrag]);
-  useEffect(() => { S.current.onInteract = onInteract; }, [onInteract]);
+  useEffect(() => { Object.assign(S.current, { onDrag, onInteract, onTurn, onTurnEnd, onBlocked, pinned }); }, [onDrag, onInteract, onTurn, onTurnEnd, onBlocked, pinned]);
   useEffect(() => { S.current.autoSpin = autoSpin; S.current.invalidate && S.current.invalidate(); }, [autoSpin]);
 
   /* colours */
@@ -641,12 +759,31 @@ export default function Viewport({
     if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(paintAll);
   }, [T]);
 
+  /* rings */
+  useEffect(() => {
+    const s = S.current;
+    s.rings = rings;
+    if (!s.ringGroup) return;
+    s.ringGroup.visible = rings;
+    s.paintRings = () => {
+      s.themed.rings.forEach((m, i) => { m.color.set(T.axis[i]); m.opacity = activeRing === i || s.hoverRing === i ? 1 : 0.45; });
+      s.invalidate();
+    };
+    s.paintRings();
+  }, [rings, activeRing, T]);
+
   /* attitude */
   useEffect(() => {
     const s = S.current;
     if (!s.body) return;
     const [x, y, z, w] = meshQuat(quat);
     s.body.quaternion.set(x, y, z, w);
+    // when a body axis lines up with an inertial one, slide the inertial letter out so both can be read
+    s.themed.labelsI.forEach((lab, i) => {
+      const tip = UNIT[i].clone().multiplyScalar(2.98);
+      const near = UNIT.some((u) => u.clone().multiplyScalar(2.85).applyQuaternion(s.body.quaternion).distanceTo(tip) < 0.55);
+      lab.position.copy(UNIT[i]).multiplyScalar(near ? 3.45 : 2.98);
+    });
     s.invalidate();
   }, [quat]);
 

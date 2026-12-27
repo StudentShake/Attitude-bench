@@ -19,15 +19,20 @@ export const DARK = {
   line: "#2A3858",
   text: "#EEF2FA",
   dim: "#A6B1CB",
-  faint: "#6D7A99",
+  faint: "#8A99BA",
+  edge: "#6878A0", // outline of anything you can type in or press: 3:1 or better
   scene: "#0A1020",
   sceneEdge: "#16213B",
-  primary: "#FFC53D",
-  onPrimary: "#1A1405",
+  // the main action on a page is ink, so amber only ever means the single-axis rotation
+  primary: "#EEF2FA",
+  onPrimary: "#0D1322",
+  brand: "#FFC53D", brandInk: "#FFC53D", // for shapes and big type; for small text
+  badgeInk: "#12121A", // text on a representation's colour
   axis: ["#FF6B6B", "#4ADE80", "#5FA8FF"],
   // intermediate frames (x1, y2…) get their own set so they never read as the body axes
   inter: ["#FDBA74", "#BEF264", "#7DD3FC"],
   rep: { dcm: "#B197FC", euler: "#3BD5F0", sar: "#FFC53D", quat: "#F783C6" },
+  onAxis: ["#0D1322", "#0D1322", "#0D1322"],
   inertial: "#8C97B5",
   craft: { bus: 0xd9a441, foil: 0xb07d22, panel: 0x2852a8, frame: 0xc9d2e3, dish: 0xeef2f8 },
 };
@@ -42,15 +47,20 @@ export const LIGHT = {
   line: "#E7DFD2",
   text: "#1B2133",
   dim: "#566079",
-  faint: "#949BAD",
+  faint: "#5F667A",
+  edge: "#8C8474",
   scene: "#EEF2F9",
   sceneEdge: "#DCE3EF",
-  primary: "#F5B301",
-  onPrimary: "#1B1404",
-  axis: ["#E5484D", "#16A05A", "#2F6FEB"],
-  inter: ["#EA7A1E", "#7FA614", "#0E9BCB"],
-  rep: { dcm: "#7B57F5", euler: "#0B9DBA", sar: "#D48A00", quat: "#D6337F" },
-  inertial: "#7D869C",
+  primary: "#1B2133",
+  onPrimary: "#FFFFFF",
+  brand: "#AD7400", brandInk: "#855904",
+  // every colour below reads as text (4.5:1) on white, on the page and on a light tint of itself
+  badgeInk: "#FFFFFF",
+  axis: ["#BD1A2C", "#02713C", "#1A59D3"],
+  inter: ["#9C4C01", "#506B02", "#046A8C"],
+  rep: { dcm: "#6A41DF", euler: "#046B7F", sar: "#8A5801", quat: "#B90768" },
+  onAxis: ["#FFFFFF", "#FFFFFF", "#FFFFFF"],
+  inertial: "#626B80",
   craft: { bus: 0xd8a23a, foil: 0xa8741c, panel: 0x2852a8, frame: 0xb9c3d6, dish: 0xffffff },
 };
 

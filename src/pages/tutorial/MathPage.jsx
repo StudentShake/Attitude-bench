@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Seg from "../../components/Seg.jsx";
 import { useTheme } from "../../lib/theme.js";
 import { Fig, M, TeX, MathFlow, SvgKey, H2 } from "./kit.jsx";
 import { ortho, arc3, path, fromAzEl, cross, scale, add } from "./ortho.js";
@@ -52,11 +53,7 @@ function Builder() {
   return (
     <Fig caption="Build a DCM by hand. Row 1 costs two free numbers, row 2 costs one, row 3 costs none. That's 2 + 1 + 0 = 3.">
       <div className="panel">
-        <div className="seg" role="group" aria-label="Step" style={{ marginBottom: 10 }}>
-          {[1, 2, 3].map((n) => (
-            <button key={n} type="button" aria-pressed={stage === n} style={{ "--c": T.axis[n - 1] }} onClick={() => setStage(n)}>Row {n}</button>
-          ))}
-        </div>
+        <Seg label="Step" style={{ marginBottom: 10 }} value={stage} onChange={setStage} options={[1, 2, 3].map((n) => [n, `Row ${n}`, T.axis[n - 1]])} />
         <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" }}>
           <svg viewBox="0 0 380 340" style={{ flex: "1 1 330px", maxWidth: 440 }} role="img" aria-label="A globe with the three rows of Q drawn as arrows">
             <circle cx={O[0]} cy={O[1]} r={V.s} fill="none" stroke={T.line} strokeWidth="1.5" />
