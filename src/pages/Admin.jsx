@@ -276,6 +276,7 @@ function Publish({ changes, kept, none }) {
   const [copied, setCopied] = useState(false);
   const text = formatTicks(changes);
   const waiting = sent === text;
+  const aim = (e) => { e.currentTarget.href = publishUrl(changes); }; // before the click, so "open in a new tab" works too
   const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { window.prompt("Copy these lines:", text); } };
   return (
     <section className={`rm-pub${n ? " some" : ""}`} aria-label="Publishing">
@@ -284,7 +285,7 @@ function Publish({ changes, kept, none }) {
         <>
           <p>{waiting ? <>In GitHub, press <b>Commit changes</b>. About a minute later, <button type="button" className="link-btn" onClick={() => window.location.reload()}>reload this page</button>.</> : <><b>{plural(n, "change")}</b> only on this device.</>}</p>
           <div className="rm-pub-acts">
-            <a className={`btn sm${waiting ? "" : " primary"}`} href="https://github.com/StudentShake/Attitude-bench" target="_blank" rel="noreferrer" onClick={(e) => { e.currentTarget.href = publishUrl(changes); setSent(text); setCopied(false); }}>
+            <a className={`btn sm${waiting ? "" : " primary"}`} href="https://github.com/StudentShake/Attitude-bench" target="_blank" rel="noreferrer" onPointerDown={aim} onFocus={aim} onClick={(e) => { aim(e); setSent(text); setCopied(false); }}>
               {waiting ? "Open GitHub again" : "Publish"}
             </a>
             <button type="button" className="link-btn" onClick={copy}>{copied ? "Copied" : "Copy as text"}</button>
