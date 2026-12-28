@@ -76,6 +76,7 @@ The other half is choosing well. A CubeSat can point its camera at the ground wi
 - One orbit, one invented 6U CubeSat, 9 targets, 8 stations and 4 stars.
 - The Earth is a sphere here, and the air has no weather. The clouds are missing on purpose: old clouds over a dated film would be wrong.
 - The spacecraft has no wheels, magnets or battery. The turns are smooth and slow enough to be real, but nothing here proves a given CubeSat could do them.
+- Without 3D graphics the page shows a film made earlier. If a picture doesn't arrive, it says so and offers to try again.
 - Saving needs a browser with a video encoder. Chrome was tested on a computer without a graphics card: 22 seconds at 720p took about four minutes. Phones, Safari and Firefox still need a try.
 
 ## Where the pictures come from

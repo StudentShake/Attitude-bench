@@ -9,11 +9,14 @@ import { JOBS } from "../../lib/film/jobs.js";
 import { LETTERS, loadLetters } from "./letters.js";
 import { MOST, TITLE, newJob, placesFor, readSpec, sameDay, writeSpec } from "./spec.js";
 import { SIZES, saveFilm, whichVideo } from "./save.js";
+import madeEarlier from "../../assets/next/mission-film-dark.mp4?url";
+import itsStill from "../../assets/next/mission-film-dark.webp?url";
 import "./film.css";
 
 const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const ADD = Object.keys(JOBS), HOLD = [["short", "Short"], ["normal", "Normal"], ["long", "Long"]];
 const POSTER = 23.8; // a good moment to wait on, before anyone presses play
+const can3D = () => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } };
 
 export default function Film() {
   useTitle("Make a film of your mission");
@@ -37,12 +40,13 @@ export default function Film() {
   }, []);
   const tell = useCallback((t) => { const f = latest.current.film; if (!f) return; if (slider.current) { slider.current.value = t; slider.current.style.setProperty("--at", `${(t / f.length) * 100}%`); slider.current.setAttribute("aria-valuetext", `${clockText(t)}, ${where(f, t)}`); } if (clock.current) clock.current.textContent = `${clockText(t)} / ${clockText(f.length)}`; setNow((n) => { const s = f.clock.segs.findIndex((g) => t < g.s1); return s < 0 ? f.clock.segs.length - 1 : s === n ? n : s; }); }, []);
 
-  /* the renderer: one for the life of the page */
+  /* the renderer: one for the life of the page. "flat" means no 3D here, "lost" means a file didn't arrive */
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     let gone = false; const k = kit.current;
-    (async () => { try { const [{ makeStage }, L] = await Promise.all([import("./stage/stage.js"), loadLetters(LETTERS[0].id)]); if (gone) return; const small = window.innerWidth < 720; const stage = await makeStage(canvas.current, { sharp: small ? 10 : 24, shadow: small ? 1024 : 2048 }); if (gone) return stage.dispose(); k.stage = stage; k.fonts = L; setState("ready"); } catch (e) { console.error(e); if (!gone) setState("failed"); } })();
+    (async () => { if (!can3D()) { setState("flat"); return; } try { const [{ makeStage }, L] = await Promise.all([import("./stage/stage.js"), loadLetters(LETTERS[0].id)]); if (gone) return; const small = window.innerWidth < 720; const stage = await makeStage(canvas.current, { sharp: small ? 10 : 24, shadow: small ? 1024 : 2048 }); if (gone) return stage.dispose(); k.stage = stage; k.fonts = L; setState("ready"); } catch (e) { console.error(e); if (!gone) setState("lost"); } })();
     return () => { gone = true; k.stage?.dispose(); k.stage = null; };
-  }, []);
+  }, [tries]);
   useEffect(() => { if (state !== "ready" || !film) return undefined; let on = true; kit.current.time = Math.min(kit.current.time, film.length - 0.1); draw(); tell(kit.current.playing || started ? kit.current.time : 0); kit.current.stage.sharpen(film).then(() => on && draw()).catch(() => {}); return () => { on = false; }; // eslint-disable-next-line react-hooks/exhaustive-deps -- a new film, not a new moment
   }, [state, film, draw, tell]);
   useEffect(() => { if (state === "ready") draw(); }, [state, spec.title, axes, stamp, logo, saving, draw]);
@@ -55,7 +59,7 @@ export default function Film() {
     const step = (t) => { const dt = Math.min(0.1, (t - last) / 1000); last = t; k.time += dt; const f = latest.current.film; if (k.time >= f.length) { k.time = f.length; draw(); tell(k.time); setPlaying(false); return; } draw(); tell(k.time); slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 14 && k.cap > 640) { k.cap = k.cap > 960 ? 960 : 640; slow = 0; } id = requestAnimationFrame(step); };
     id = requestAnimationFrame(step); return () => { cancelAnimationFrame(id); k.playing = false; };
   }, [playing, draw, tell]);
-  const toggle = useCallback(() => { const k = kit.current, f = latest.current.film; if (!f || latest.current.saving) return; if (!playing && (!started || k.time >= f.length - 0.05)) k.time = 0; setStarted(true); setPlaying((p) => !p); }, [playing, started]);
+  const toggle = useCallback(() => { const k = kit.current, f = latest.current.film; if (!f || !k.stage || latest.current.saving) return; if (!playing && (!started || k.time >= f.length - 0.05)) k.time = 0; setStarted(true); setPlaying((p) => !p); }, [playing, started]);
   const jump = useCallback((t) => { const k = kit.current; k.time = Math.max(0, Math.min(latest.current.film.length, t)); setStarted(true); draw(); tell(k.time); }, [draw, tell]);
 
   const set = (i, patch) => change({ jobs: spec.jobs.map((j, k) => (k === i ? { ...j, ...patch } : j)) }), move = (i, by) => { const jobs = [...spec.jobs], [j] = jobs.splice(i, 1); jobs.splice(i + by, 0, j); change({ jobs }); };
@@ -68,12 +72,14 @@ export default function Film() {
         <header className="fm-top"><h1>Make a film of your mission <Wip /></h1><p className="lede">Pick the jobs. It finds a real lap where they all fit, turns the spacecraft smoothly from one to the next, and flies the camera for you.</p></header>
         <section className="fm-player" aria-label="The film">
           <div className="fm-screen" ref={box}>
-            <canvas ref={canvas} aria-label={film ? `A film called ${spec.title}. ${film.list.map((l) => `${l.name}, ${l.what}`).join(". ")}.` : "No film yet"} role="img" onClick={toggle} />
+            <canvas key={tries} ref={canvas} hidden={state === "flat"} aria-label={film ? `A film called ${spec.title}. ${film.list.map((l) => `${l.name}, ${l.what}`).join(". ")}.` : "No film yet"} role="img" onClick={toggle} />
             {state === "loading" && <p className="fm-note" role="status">Loading the Earth and 101,156 stars</p>}
-            {state === "failed" && <p className="fm-note" role="alert">The film couldn&apos;t start. It needs 3D graphics, which this browser may have switched off.</p>}
+            {state === "flat" && <video src={madeEarlier} poster={itsStill} controls muted loop playsInline preload="metadata" aria-label="Part of a film made earlier: a CubeSat charges, takes a photo and sends it home" />}
+            {state === "lost" && <div className="fm-note" role="alert"><p>The Earth didn&apos;t load. Check your connection.</p><button type="button" className="btn" onClick={() => { setState("loading"); setTries((n) => n + 1); }}>Try again</button></div>}
             {state === "ready" && !started && !saving && <button type="button" className="fm-start" onClick={toggle}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play</button>}
           </div>
-          {film && <Transport film={film} playing={playing} toggle={toggle} jump={jump} now={now} slider={slider} clock={clock} full={full ? () => box.current.requestFullscreen() : null} busy={!!saving || state !== "ready"} />}
+          {state === "flat" && <p className="fm-flat" role="status">This browser can&apos;t draw 3D, so here&apos;s part of a film made earlier. You can still plan yours. The address holds your jobs, so open it on another device to watch it.</p>}
+          {film && state !== "flat" && <Transport film={film} playing={playing} toggle={toggle} jump={jump} now={now} slider={slider} clock={clock} full={full ? () => box.current.requestFullscreen() : null} busy={!!saving || state !== "ready"} />}
           {!fresh && <p className="fm-bad" role="alert">Those jobs don&apos;t fit on any lap that day. Try another place, or take one out. You&apos;re still seeing the last film that worked.</p>}
         </section>
         <div className="fm-side">

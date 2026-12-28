@@ -5,7 +5,11 @@
 .fm-player { position: sticky; top: 78px; min-width: 0; }
 .fm-screen { position: relative; aspect-ratio: 16 / 9; background: #02040a; border-radius: 10px; overflow: hidden; }
 .fm-screen canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
-.fm-note { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; color: #d9e0ee; font-weight: 600; }
+.fm-screen canvas[hidden] { display: none; }
+.fm-screen video { display: block; width: 100%; height: 100%; }
+.fm-flat { margin: 12px 0 0; color: var(--dim); }
+.fm-note p { margin: 0; }
+.fm-note { position: absolute; inset: 0; display: grid; place-items: center; place-content: center; gap: 14px; margin: 0; padding: 20px; text-align: center; color: #d9e0ee; font-weight: 600; }
 .fm-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 9px; padding: 13px 24px 13px 18px; border: 0; border-radius: 999px; background: #f3f6fc; color: #0a0f1a; font-weight: 700; font-size: 18px; cursor: pointer; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
 .fm-start svg, .fm-play svg { width: 22px; height: 22px; fill: currentColor; }
 .fm-start:hover { background: #fff; }
@@ -35,6 +39,7 @@
 .fm-act button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; cursor: pointer; }
 .fm-act button:hover:not(:disabled) { background: var(--cardHi); }
 .fm-act button:disabled { opacity: .3; cursor: default; }
+.fm-keys button:disabled, .fm-part:disabled { opacity: .45; cursor: default; }
 .fm-act svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .fm-pick { display: flex; gap: 8px; align-items: center; }
 .fm-pick select { min-height: 40px; padding: 0 8px; border: 1.5px solid var(--edge); border-radius: 6px; background: var(--card); min-width: 0; }
