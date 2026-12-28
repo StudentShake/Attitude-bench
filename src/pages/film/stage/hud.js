@@ -65,6 +65,8 @@ export function drawOver(c, W, H, film, f, look) {
   const shade = Math.max(f.words?.scrim || 0, f.turn?.a * 0.6 || 0, (f.title?.a || 0) * 0.55);
   if (shade > 0.01) { const w = W * 0.66, g = c.createLinearGradient(0, 0, w, 0); for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, `rgba(2,4,10,${0.74 * shade * (1 - ease(i / 10))})`); c.fillStyle = g; c.fillRect(0, 0, w, H); }
 
+  if (look.stamp !== false) { const g = c.createRadialGradient(0, H, 0, 0, H, 620 * k); g.addColorStop(0, "rgba(2,4,10,.62)"); g.addColorStop(0.5, "rgba(2,4,10,.42)"); g.addColorStop(1, "rgba(2,4,10,0)"); c.fillStyle = g; c.fillRect(0, H - 620 * k, 620 * k, 620 * k); } // the date reads over snow too
+
   /* job names along the top */
   let x = X; const y = 62 * k;
   for (const p of f.chips) { if (p.a <= 0.01) continue; const col = COLOURS[p.kind], label = `${p.n}  ${p.name}`; c.font = `600 ${20 * k}px ${text}`; const w = c.measureText(label).width + 34 * k, h = 38 * k; c.save(); c.globalAlpha = p.a; c.beginPath(); c.roundRect(x, y - h / 2, w, h, h / 2); c.fillStyle = "rgba(6,10,20,.55)"; c.fill(); if (p.fill > 0.003) { c.save(); c.clip(); c.fillStyle = col; c.fillRect(x, y - h / 2, w * p.fill, h); c.restore(); } c.strokeStyle = p.fill > 0.5 ? col : "rgba(174,185,207,.55)"; c.lineWidth = 1.6 * k; c.beginPath(); c.roundRect(x, y - h / 2, w, h, h / 2); c.stroke();

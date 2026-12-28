@@ -5,13 +5,11 @@
  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { SIZE, WING } from "../../../lib/film/craftSize.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-export const SIZE = { x: 0.3405, y: 0.2263, z: 0.1 }, WING = { panels: 2, w: 0.2, l: 0.326, gap: 0.0075, t: 0.0018 };
 /** Where the pointing parts are, in body axes. */
 export const PARTS = { camera: [0.072, 0, -SIZE.z / 2 - 0.02], antenna: [SIZE.x / 2, 0, 0], cells: [0, 0, SIZE.z / 2] };
-/** Area seen from the thin end and from straight above, in square metres. */
-export const AREA = { thin: SIZE.y * SIZE.z + 2 * WING.panels * WING.w * WING.t, flat: SIZE.x * SIZE.y + 2 * WING.panels * WING.w * WING.l };
 
 const canvas = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -21,7 +19,7 @@ const cellArt = () => canvas(1024, 512, (c, w, h) => {
   const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#101f5c"); g.addColorStop(0.45, "#182c78"); g.addColorStop(1, "#0b174a"); c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${90 + rnd() * 60},${120 + rnd() * 60},255,${rnd() * 0.035})`; const s = 30 + rnd() * 150; c.fillRect(rnd() * w - s / 2, rnd() * h - s / 2, s, s * (0.3 + rnd())); }
   c.fillStyle = "rgba(196,208,235,.085)"; for (let x = 9; x < w; x += 17) c.fillRect(x, 0, 2.2, h);
-  for (const y of [h * 0.26, h * 0.74]) { c.fillStyle = "rgba(20,28,60,.6)"; c.fillRect(0, y - 6, w, 12); c.fillStyle = "#c9d0dc"; c.fillRect(0, y - 4, w, 8); }
+  for (const y of [h * 0.26, h * 0.74]) { c.fillStyle = "rgba(168,180,206,.5)"; c.fillRect(0, y - 2.5, w, 5); }
   c.strokeStyle = "rgba(210,220,240,.5)"; c.lineWidth = 5; c.strokeRect(3, 3, w - 6, h - 6);
 });
 /** The white board the cells sit on: a few traces and pads, so it isn't blank between the cells. */

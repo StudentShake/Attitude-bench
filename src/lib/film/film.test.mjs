@@ -29,7 +29,7 @@ function check(spec, name) {
   turns.forEach((m, i) => {
     const mid = (m.t0 + m.t1) / 2; ok(Math.abs(m.angle - angleBetween(jobs[i].at(mid), jobs[i + 1].at(mid))) < 1e-6 && m.angle <= 180, `${name}: turn ${i + 1} is the short way`);
     for (const t of [m.t0, m.t1]) { const jump = angleBetween(plan.attitude(t - 1e-4), plan.attitude(t + 1e-4)); most("jump in attitude at a join, deg", jump, name); ok(jump < 1e-3, `${name}: no jump in attitude`); const e = 0.05, a = rateAt(plan.attitude, t - e, e), b = rateAt(plan.attitude, t + e, e); most("jump in rate at a join, deg/s", Math.abs(a - b), name); ok(Math.abs(a - b) < 0.01, `${name}: no jump in rate, ${a} to ${b}`); }
-    let top = 0; for (let k = 0; k <= 80; k++) top = Math.max(top, rateAt(plan.attitude, m.t0 + ((m.t1 - m.t0) * k) / 80)); most("fastest real turn, deg/s", top, name); ok(top < 2.2, `${name}: turn ${i + 1} peaks at ${top.toFixed(2)} deg/s`);
+    let top = 0; for (let k = 0; k <= 80; k++) top = Math.max(top, rateAt(plan.attitude, m.t0 + ((m.t1 - m.t0) * k) / 80)); most("fastest real turn, deg/s", top, name); ok(top < 1.52, `${name}: turn ${i + 1} peaks at ${top.toFixed(2)} deg/s`);
     const g = clock.segs.find((q) => q.kind === "turn" && q.turn === i); ok(g.S >= 3.6 - 1e-9, `${name}: turn ${i + 1} is on screen for ${g.S.toFixed(1)} s`); most("shortest turn on screen, s (negative)", -g.S, name);
   });
   /* 3. frame by frame, the way it's watched */

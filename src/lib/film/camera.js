@@ -40,7 +40,9 @@ const toQ = (c) => {
   return q;
 };
 const fromQ = ([w, x, y, z]) => ({ right: [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)], top: [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)], back: [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)] });
-const slerp = (a, b, x) => { let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; const g = d < 0 ? -1 : 1; d = Math.min(1, d * g); const w = Math.acos(d), s = Math.sin(w), p = s < 1e-6 ? 1 - x : Math.sin((1 - x) * w) / s, q = (s < 1e-6 ? x : Math.sin(x * w) / s) * g, r = a.map((v, i) => v * p + b[i] * q), n = Math.hypot(...r); return r.map((v) => v / n); };
+const slerp = (a, b, x) => { const d = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], -1, 1), w = Math.acos(d), s = Math.sin(w), p = s < 1e-6 ? 1 - x : Math.sin((1 - x) * w) / s, q = s < 1e-6 ? x : Math.sin(x * w) / s, r = a.map((v, i) => v * p + b[i] * q), n = Math.hypot(...r); return r.map((v) => v / n); };
+/* q and -q are the same attitude, and which one you pick decides which way round a blend goes. So it's picked once, next to a fixed reference, and kept */
+const like = (q, ref) => (q[0] * ref[0] + q[1] * ref[1] + q[2] * ref[2] + q[3] * ref[3] < 0 ? q.map((v) => -v) : q);
 export const swing = (a, b) => { const p = toQ(a), q = toQ(b); return (2 * Math.acos(Math.min(1, Math.abs(p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3])))) / RAD; };
 
 /** A direction from the spacecraft to the camera, by compass and height above level. */
@@ -53,8 +55,11 @@ const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
  * two places can pass right above the spacecraft, where "level" means nothing and the picture spins: gimbal lock.
  */
 function route(orbit, from, to, t0, t1) {
-  const bend = (t) => { const a = compass(orbit, t, from(t)), b = compass(orbit, t, to(t)); return { a, b, d: wrap(b.az - a.az) }; }, mid = bend((t0 + t1) / 2).d;
-  return (t, x) => { const { a, b, d } = bend(t), way = d - mid > 180 ? d - 360 : d - mid < -180 ? d + 360 : d; return stand(orbit, t, a.az + way * x, mix(a.el, b.el, x)); };
+  const bend = (t) => { const a = compass(orbit, t, from(t)), b = compass(orbit, t, to(t)); return { a, b, d: wrap(b.az - a.az) }; };
+  /* follow the angle between them from the middle of the turn outwards, so it can pass half a turn without flipping sides */
+  const n = 48, pad = (t1 - t0) * 0.35, T = (k) => mix(t0 - pad, t1 + pad, k / n), kept = new Array(n + 1); kept[n / 2] = bend(T(n / 2)).d;
+  for (const dir of [1, -1]) for (let k = n / 2 + dir; k >= 0 && k <= n; k += dir) kept[k] = kept[k - dir] + wrap(bend(T(k)).d - kept[k - dir]);
+  return (t, x) => { const { a, b, d } = bend(t), y = clamp((t - t0 + pad) / (t1 - t0 + 2 * pad)) * n, i = Math.min(n - 1, Math.floor(y)), near = mix(kept[i], kept[i + 1], y - i); return stand(orbit, t, a.az + (near + wrap(d - near)) * x, mix(a.el, b.el, x)); };
 }
 /** Every place the camera could stand for a job. A place is a function of time, because the target moves. */
 function places(orbit, job) {
@@ -134,7 +139,7 @@ function farView(plan, t, next, keep, middle) {
   /* the best one whose flight never dips towards the ground */
   for (const { cam } of all.slice(0, 400)) {
     let low = 1e9;
-    for (let k = 1; k < 20; k++) { const w = k / 20; for (const o of [w, w * w, Math.sqrt(w)]) { const c = fromQ(slerp(toQ(next), toQ(cam), o)); low = Math.min(low, len(farther(c, here, middle, w).pos)); } }
+    for (let k = 1; k < 20; k++) { const w = k / 20; for (const o of [w, w * w, Math.sqrt(w)]) { const a = toQ(next), c = fromQ(slerp(a, like(toQ(cam), a), o)); low = Math.min(low, len(farther(c, here, middle, w).pos)); } }
     if (low > RE + 320) return cam;
   }
   return all[0].cam;
@@ -155,6 +160,7 @@ function farther(cam, here, m, w) {
 export function makeCamera(plan, clock, { list: shots, routes }) {
   const { orbit, jobs } = plan, close = (i, t) => shotCamera(orbit, jobs[i], shots[i], t), n = jobs.length, mid = (i) => MIDDLE[jobs[i].kind];
   const first = clock.segs[0], last = clock.segs[clock.segs.length - 1], open = farView(plan, jobs[0].a, close(0, jobs[0].a), 75, mid(0)), shut = farView(plan, jobs[n - 1].b, close(n - 1, jobs[n - 1].b + 60), 62, mid(n - 1));
+  const startQ = toQ(close(0, jobs[0].a)), openQ = like(toQ(open), startQ), endQ = toQ(close(n - 1, jobs[n - 1].b + 60)), shutQ = like(toQ(shut), endQ);
   /** time that eases to a stop at `stop`, so a view locked to the orbit can let go of it gently */
   const settle = (t, stop, w) => stop - w * Math.log1p(Math.exp(clamp((stop - t) / w, -60, 60)));
 
@@ -167,8 +173,8 @@ export function makeCamera(plan, clock, { list: shots, routes }) {
 
   return { at(s) {
     const g = clock.seg(s), x = s - g.s0, t = clock.time(s);
-    if (g === first) { const w = 1 - ease((x - 3.6) / (g.S - 3.6)), o = 1 - ease((x - 3) / (g.S - 3)); return blend(fromQ(slerp(toQ(close(0, t)), toQ(open), o)), t, 0, w, NEAR[jobs[0].kind]); }
-    if (g === last) { const w = ease((x - 0.4) / 5), o = ease((x - 0.3) / 7.4), q = close(n - 1, settle(t, jobs[n - 1].b + 90, 25)); return blend(fromQ(slerp(toQ(q), toQ(shut), o)), t, n - 1, w, NEAR[jobs[n - 1].kind]); }
+    if (g === first) { const w = 1 - ease((x - 3.6) / (g.S - 3.6)), o = 1 - ease((x - 3) / (g.S - 3)); return blend(fromQ(slerp(like(toQ(close(0, t)), startQ), openQ, o)), t, 0, w, NEAR[jobs[0].kind]); }
+    if (g === last) { const w = ease((x - 0.4) / 5), o = ease((x - 0.3) / 7.4), q = close(n - 1, settle(t, jobs[n - 1].b + 90, 25)); return blend(fromQ(slerp(like(toQ(q), endQ), shutQ, o)), t, n - 1, w, NEAR[jobs[n - 1].kind]); }
     if (g.kind === "turn") {
       const i = g.turn, y = ease((x + 0.5) / (g.S + 1)), b = ease(x / g.S), c = routes[i](t, y), a = MIDDLE[jobs[i].kind], z = MIDDLE[jobs[i + 1].kind], at = [mix(a[0], z[0], b), mix(a[1], z[1], b)];
       return finish(level(scale(c, -1), orbit.up(t), at), t, at, 0.003, mix(NEAR[jobs[i].kind], NEAR[jobs[i + 1].kind], b) + NEAR.turn * 4 * b * (1 - b));
@@ -181,7 +187,7 @@ export function makeCamera(plan, clock, { list: shots, routes }) {
     if (!g.lapse) return finish(cam, t, MIDDLE[jobs[i].kind], 0.003, NEAR[jobs[i].kind]);
     /* a long wait: straight back, let time run, straight in again, turning slowly the whole way */
     const L = g.lapse, y = x - L.s0; if (y <= 0 || y >= L.L) return finish(cam, t, MIDDLE[jobs[i].kind], 0.003, NEAR[jobs[i].kind]);
-    const tA = clock.time(g.s0 + L.s0 + 2), tB = clock.time(g.s0 + L.s0 + L.L - 2), qA = toQ(close(i, settle(t, tA, 18))), qB = toQ(close(i, -settle(-t, -tB, 18)));
+    const tA = clock.time(g.s0 + L.s0 + 2), tB = clock.time(g.s0 + L.s0 + L.L - 2), refA = toQ(close(i, tA)), refB = like(toQ(close(i, tB)), refA), qA = like(toQ(close(i, settle(t, tA, 18))), refA), qB = like(toQ(close(i, -settle(-t, -tB, 18))), refB);
     return blend(fromQ(slerp(qA, qB, ease((y - 0.8) / (L.L - 1.6)))), t, i, ease(y / 3) * (1 - ease((y - L.L + 3) / 3)), NEAR[jobs[i].kind]);
   } };
 }

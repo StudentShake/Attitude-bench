@@ -49,7 +49,7 @@ export async function makeStage(canvas, { samples = 4, sharp = 24, shadow = 2048
 
   /** Draw the moment `sec` of a film. `look` holds the fonts and what to leave out. */
   function render(film, sec, look) {
-    const f = film.at(sec), cam = f.cam, u = space.u; f.fonts = look.fonts;
+    const f = film.at(sec), cam = f.cam, u = space.u; f.fonts = look.fonts; if (f.title && look.title != null) f.title.text = look.title || " ";
     u.R.value.set(...cam.right); u.T.value.set(...cam.top); u.B.value.set(...cam.back); u.P.value.copy(v3(cam.pos, 1 / RE)); u.S.value.set(...f.sun); u.tanV.value = cam.tan; u.aspect.value = W / H; u.spin.value = film.plan.orbit.spin(f.t);
     const J = j2000ToTeme(f.date); u.J.value.set(J[0][0], J[1][0], J[2][0], J[0][1], J[1][1], J[2][1], J[0][2], J[1][2], J[2][2]); space.su.px.value = H / 1080; space.su.bright.value = look.stars ?? 1;
     gl.setRenderTarget(far); gl.setClearColor(0, 1); gl.clear(); gl.render(space.scene, flat);
@@ -62,7 +62,7 @@ export async function makeStage(canvas, { samples = 4, sharp = 24, shadow = 2048
     sun.position.copy(v3(f.sun, 2)); sun.color.setRGB(...light); sun.intensity = 5.4; const lit = Math.max(...light); sun.visible = lit > 0.004;
     fill.position.copy(v3(add(cam.back, add(cam.top, cam.right, -0.7), 0.55), 2)); fill.intensity = 0.42 + 0.75 * (1 - lit); low.position.copy(v3(up)); low.intensity = 0.05 + 0.32 * day; world.environmentIntensity = 0.10 + 0.72 * day;
     world.environmentRotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v3(up)));
-    craft.axes.visible = f.show.axes > 0.01; craft.axisMat.forEach((m) => { m.opacity = f.show.axes; });
+    if (look.axes === false) f.show.axes = 0; craft.axes.visible = f.show.axes > 0.01; craft.axisMat.forEach((m) => { m.opacity = f.show.axes; });
     gl.setRenderTarget(near); gl.setClearColor(0, 0); gl.clear(); if (hid) gl.render(world, lens);
     const eyeB = [0, 1, 2].map((i) => dot(Q[i], eye)); // the camera, in body axes
     f.tips = craft.tips.map((t) => { const p = new THREE.Vector3(...t).applyMatrix4(craft.root.matrix).applyMatrix4(lens.matrixWorldInverse); if (p.z > -0.05) return null; p.applyMatrix4(lens.projectionMatrix); return [((p.x + 1) / 2) * W, ((1 - p.y) / 2) * H, craft.hides(eyeB, t)]; });

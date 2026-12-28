@@ -4,14 +4,14 @@
  * frame before, so any moment can be drawn on its own.
  */
 import { angleBetween, faceOf, JOBS, rateAt } from "./jobs.js";
-import { LOWEST, makePlan } from "./plan.js";
+import { LOWEST, MOST_RATE as RATE_LIMIT, makePlan } from "./plan.js";
 import { makeClock } from "./clock.js";
 import { chooseShots, makeCamera } from "./camera.js";
 import { RE, TAU, clamp, ease, heightFrom, placeAt } from "./world.js";
 import { cross, dot } from "../frames.js";
+import { AREA } from "./craftSize.js";
 
 export const COLOURS = { charge: "#ffc44d", photo: "#ff8272", send: "#4fe08a", edge: "#62a8ff", star: "#c7a6ff" };
-const RATE_LIMIT = 1.5; // degrees per second the example spacecraft can manage in all
 export const DEFAULT = { title: "One lap, four jobs", date: "2027-06-21", jobs: [{ kind: "charge" }, { kind: "photo", place: "manicouagan" }, { kind: "send", place: "daytona" }, { kind: "edge" }] };
 
 const mins = (s) => { const m = Math.floor(s / 60), r = Math.round(s - m * 60); return r === 60 ? `${m + 1} min` : m ? (r ? `${m} min ${r} s` : `${m} min`) : `${r} s`; };
@@ -52,7 +52,8 @@ function wordsFor(plan, job, area) {
   return { lines: [`Camera on ${job.place.name}`], mark: ["Stars stay put, so it ", "holds perfectly still", ""] };
 }
 
-export function makeFilm(spec, { area = { thin: 0.024, flat: 0.338 } } = {}) {
+export function makeFilm(spec) {
+  const area = AREA;
   const day = Date.parse(`${spec.date}T00:00:00Z`), plan = Number.isFinite(day) && spec.jobs.length ? makePlan(spec.jobs, day) : null;
   if (!plan) return null;
   const { orbit, jobs, turns } = plan, shots = chooseShots(plan), clock = makeClock(plan, shots), camera = makeCamera(plan, clock, shots);

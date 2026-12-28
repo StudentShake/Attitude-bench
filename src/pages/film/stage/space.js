@@ -3,7 +3,7 @@
  * Each pixel is a ray from the camera, so the Earth's edge is exact from any height and there's no mesh to show.
  *
  * Pictures: NASA Blue Marble (June, with relief and sea floor), NASA Black Marble 2016, and the glow of the
- * Milky Way from NASA's Deep Star Maps 2020. Stars to magnitude 8 from the Hipparcos catalogue, through d3-celestial.
+ * Milky Way from NASA's Deep Star Maps 2020. Stars to magnitude 9.6 from the Hipparcos catalogue, through d3-celestial.
  */
 import * as THREE from "three";
 
@@ -39,7 +39,7 @@ void main() {
   vec3 col = vec3(0.), through = vec3(1.), add = vec3(0.);
   if (hit < 1.) { /* sky */
     vec3 j = J * rd; vec2 uv = vec2(fract(.5 - atan(j.y, j.x) / (2. * PI)), asin(clamp(j.z, -1., 1.)) / PI + .5);
-    vec3 m = textureLod(milky, uv, 0.).rgb; col = m * m * vec3(.10, .115, .15) + vec3(.0009, .0011, .0017);
+    vec3 m = textureLod(milky, uv, 0.).rgb; m *= m; m = mix(vec3(dot(m, vec3(.33))), m, .45); col = m * vec3(.105, .115, .135) + vec3(.0009, .0011, .0016);
     float a = acos(clamp(dot(rd, S), -1., 1.)); col += vec3(1., .97, .91) * 120. * smoothstep(.0052, .0044, a);
   }
   float ta = -1., tb = -1., d2 = TOP * TOP - near * near;
@@ -73,8 +73,9 @@ void main() {
 const QUAD = /* glsl */ `out vec2 ndc; void main() { ndc = position.xy; gl_Position = vec4(position.xy, 0., 1.); }`;
 export const quad = () => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); return g; };
 
+const LIT = "00010111110011111000111111111111111111111011111111111111111001011110111111111100000011111111111111110100111111111111111111010111001111001111000001100000000001110000001011001111111100001100100000000001"; // which pieces have any city lights
 const COLS = 20, ROWS = 10, SIZE = 1088, NSIZE = 548;
-const base = (import.meta.env?.BASE_URL || "/") + "film/";
+const base = (import.meta.env?.BASE_URL || "/") + "earth/";
 
 function picture(url, srgb, repeat) {
   return new THREE.TextureLoader().loadAsync(url).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = 8; return t; });
@@ -90,7 +91,7 @@ export async function makeSpace({ sharp = 24 } = {}) {
   /* stars, as points a couple of pixels wide so they stay steady when the camera moves */
   const v = new Uint8Array(raw), n = v.length / 6, dir = new Float32Array(n * 3), look = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) {
-    const k = i * 6, ra = ((v[k] | (v[k + 1] << 8)) / 65535) * 2 * Math.PI, de = ((v[k + 2] | (v[k + 3] << 8)) / 65535) * Math.PI - Math.PI / 2, mag = v[k + 4] / 25 - 2, bv = v[k + 5] / 100 - 0.5;
+    const k = i * 6, ra = ((v[k] | (v[k + 1] << 8)) / 65535) * 2 * Math.PI, de = ((v[k + 2] | (v[k + 3] << 8)) / 65535) * Math.PI - Math.PI / 2, mag = v[k + 4] / 21 - 2, bv = v[k + 5] / 100 - 0.5;
     dir.set([Math.cos(de) * Math.cos(ra), Math.cos(de) * Math.sin(ra), Math.sin(de)], i * 3);
     const warm = Math.max(0, Math.min(1, (bv + 0.2) / 1.7)), c = warm < 0.35 ? [0.72 + warm * 0.8, 0.82 + warm * 0.51, 1] : [1, 1 - (warm - 0.35) * 0.42, 1 - (warm - 0.35) * 0.95]; look.set([...c, mag], i * 4);
   }
@@ -99,8 +100,8 @@ export async function makeSpace({ sharp = 24 } = {}) {
   const stars = new THREE.Points(sg, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: su, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */ `in vec4 look; uniform vec3 R, T, B, P; uniform mat3 J; uniform float tanV, aspect, px, bright; out vec3 c; out float s;
       void main() { vec3 d = transpose(J) * position; float z = -dot(d, B), b = dot(P, d), h = sqrt(max(dot(P, P) - b * b, 0.)); float m = look.w;
-        float up = b < 0. ? smoothstep(1.002, 1.013, h) : 1.; float f = pow(10., -.4 * (m - 4.6)); s = (1.55 + 2.3 * clamp((3.2 - m) / 5., 0., 1.) + .35 * clamp((6. - m) / 3., 0., 1.)) * px;
-        c = look.rgb * clamp(pow(f, .52) * .50, .055, 5.) * bright * up; gl_PointSize = s * 2.6;
+        float up = b < 0. ? smoothstep(1.002, 1.013, h) : 1.; float f = pow(10., -.4 * (m - 4.6)); s = (1.5 + 2.9 * clamp((3.6 - m) / 5., 0., 1.) + .55 * clamp((6.2 - m) / 3., 0., 1.)) * px;
+        c = look.rgb * clamp(pow(f, .40) * .66, .085, 5.) * bright * up; gl_PointSize = s * 2.6;
         gl_Position = z > 1e-4 && up > 0. ? vec4(dot(d, R) / tanV / aspect, dot(d, T) / tanV, 0., z) : vec4(9., 9., 9., 1.); }`,
     fragmentShader: /* glsl */ `precision highp float; in vec3 c; in float s; out vec4 o; void main() { vec2 q = (gl_PointCoord - .5) * 2.6; o = vec4(c * exp(-dot(q, q) * 3.1), 1.); }` }));
   stars.frustumCulled = false; stars.renderOrder = 1;
@@ -112,7 +113,7 @@ export async function makeSpace({ sharp = 24 } = {}) {
     const list = cells.slice(0, sharp); if (!list.length) return 0;
     const load = async (dirName, size, one) => {
       const got = [], cv = document.createElement("canvas"); cv.width = cv.height = size; const cx = cv.getContext("2d", { willReadFrequently: true });
-      await Promise.all(list.map(async ([c, r]) => { try { const res = await fetch(`${base}${dirName}/${c}-${r}.webp`); if (!res.ok || !(res.headers.get("content-type") || "").includes("image")) return; got.push({ c, r, img: await createImageBitmap(await res.blob()) }); onStep?.(); } catch { /* the soft picture stays */ } }));
+      await Promise.all(list.filter(([c, r]) => !one || LIT[r * COLS + c] === "1").map(async ([c, r]) => { try { const res = await fetch(`${base}${dirName}/${c}-${r}.webp`); if (!res.ok || !(res.headers.get("content-type") || "").includes("image")) return; got.push({ c, r, img: await createImageBitmap(await res.blob()) }); onStep?.(); } catch { /* the soft picture stays */ } }));
       if (!got.length) return null;
       const each = one ? size * size : size * size * 4, data = new Uint8Array(each * got.length);
       got.forEach((g, k) => { cx.drawImage(g.img, 0, 0); g.img.close?.(); const d = cx.getImageData(0, 0, size, size).data; if (one) for (let i = 0, j = k * each; i < d.length; i += 4) data[j++] = d[i]; else data.set(d, k * each); });

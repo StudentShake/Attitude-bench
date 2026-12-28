@@ -7,11 +7,12 @@
  */
 import { gmst } from "../frames.js";
 import { RAD } from "../attitude.js";
-import { JOBS, aimOf, angleBetween, makeTurn, modeOf, pickHint, starDirection, turnSeconds } from "./jobs.js";
-import { LOOK_AT, ORBIT, RE, SPIN, STATIONS, TARGETS, TAU, clamp, heightFrom, makeOrbit, placeAt } from "./world.js";
+import { JOBS, aimOf, angleBetween, makeTurn, modeOf, pickHint, rateAt, starDirection, turnSeconds } from "./jobs.js";
+import { LOOK_AT, ORBIT, RE, SPIN, STATIONS, TARGETS, TAU, clamp, heightFrom, makeOrbit, mix, placeAt } from "./world.js";
 import { dot } from "../frames.js";
 
 export const LIMIT = 1; // degrees per second a turn may add at its fastest
+export const MOST_RATE = 1.5; // and the most the spacecraft can do in all, following a target included
 export const LOWEST = 10; // degrees above the horizon before a station can hear it
 const WANT = { charge: 260, edge: 240, star: 120 }; // seconds of holding still, when there's room
 const PASS = { photo: { from: 38, to: 32, least: 38, most: 38, on: 45 }, send: { from: 120, to: 10, least: 55, most: 265, on: 0 } }; // seconds before and after the closest moment
@@ -137,8 +138,8 @@ export function makePlan(list, day) {
 
 /** With the lap chosen: pick the rolls, size the turns, and repeat until the times stop moving. */
 function settle(jobs, { orbit, centre, slots: first, c }) {
-  const n = jobs.length; let slots = first, turns = jobs.map(() => 150), chosen = jobs;
-  for (let pass = 0; pass < 5; pass++) {
+  const n = jobs.length; let slots = first, turns = jobs.map(() => 150), chosen = jobs; const stretch = jobs.map(() => 1);
+  for (let pass = 0; pass < 9; pass++) {
     const near = (i) => [slots[i].a - (i ? turns[i - 1] : 0), slots[i].b + (i < n - 1 ? turns[i] : 0)];
     const hinted = jobs.map((j, i) => ({ ...j, hint: pickHint(orbit, j, ...near(i)) }));
     /* the cheapest set of rolls: a big turn costs more than two small ones */
@@ -153,10 +154,11 @@ function settle(jobs, { orbit, centre, slots: first, c }) {
       paths = next;
     }
     const { rolls } = paths.reduce((a, b) => (b.cost < a.cost ? b : a)); chosen = hinted.map((j, i) => ({ ...j, roll: rolls[i] }));
-    turns = chosen.map((j, i) => (i < n - 1 ? turnSeconds(angleBetween(modeOf(orbit, j)((slots[i].b + slots[i + 1].a) / 2), modeOf(orbit, chosen[i + 1])((slots[i].b + slots[i + 1].a) / 2)), LIMIT) : 0));
+    turns = chosen.map((j, i) => (i < n - 1 ? turnSeconds(angleBetween(modeOf(orbit, j)((slots[i].b + slots[i + 1].a) / 2), modeOf(orbit, chosen[i + 1])((slots[i].b + slots[i + 1].a) / 2)), LIMIT) * stretch[i] : 0));
     const again = lay(jobs, centre, turns);
     if (!again) return null;
     slots = again;
+    for (let i = 0; i < n - 1; i++) { const m = makeTurn(modeOf(orbit, chosen[i]), modeOf(orbit, chosen[i + 1]), slots[i].b, slots[i + 1].a); let top = 0; for (let k = 1; k < 24; k++) top = Math.max(top, rateAt(m.at, mix(m.t0, m.t1, k / 24))); if (top > MOST_RATE * 0.965) stretch[i] = Math.min(3, (stretch[i] * top) / (MOST_RATE * 0.9)); }
   }
   const modes = chosen.map((j) => modeOf(orbit, j)), moves = [];
   for (let i = 0; i < n - 1; i++) moves.push({ ...makeTurn(modes[i], modes[i + 1], slots[i].b, slots[i + 1].a), from: i, to: i + 1 });
@@ -167,10 +169,10 @@ function settle(jobs, { orbit, centre, slots: first, c }) {
   return { orbit, cost: c, jobs: chosen.map((j, i) => ({ ...j, ...slots[i], centre: centre[i], at: modes[i] })), turns: moves, attitude };
 }
 
-/** A small push towards rolls that make sense: cells leaning to the Sun, and wings level when it flies edge-on. */
+/** A small push towards rolls that make sense: cells leaning to the Sun, and wings level so the spacecraft is easy to read. */
 function lean(orbit, job, roll, slot) {
   const t = (slot.a + slot.b) / 2, Q = modeOf(orbit, { ...job, roll })(t);
   if (job.kind === "charge") return 0;
-  return orbit.lit(t) ? (job.kind === "edge" ? 0.9 : 0.35) * (1 - dot(Q[2], orbit.sun)) : 0;
+  return (orbit.lit(t) ? (job.kind === "edge" ? 0.9 : 0.3) * (1 - dot(Q[2], orbit.sun)) : 0) + (job.kind === "photo" || job.kind === "send" ? 0.7 * Math.abs(dot(Q[1], orbit.up(t))) : 0);
 }
 export { aimOf };
