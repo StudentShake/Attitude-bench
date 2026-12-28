@@ -53,7 +53,7 @@ npm run dev      # local site
 npm test         # attitude.test.mjs (13,316 checks) + course.test.mjs (course notation, animations, Test Prep)
 npm run test:scenes  # scenes.test.mjs (slews, rates, files, links, number reading)
 npm run test:sky     # sky.test.mjs (frames and satellites against ERFA and Skyfield, the star tracker, photo metadata)
-npm run test:film    # film.test.mjs (80 films: smooth turns, real turn rates, a level camera; takes a few minutes)
+npm run test:film    # film.test.mjs (80 films: smooth turns, real turn rates, a level camera; about 20 seconds)
 npm run test:roadmap # roadmap.test.mjs (the plan, the ticks, the What's next page)
 npm run test:styles  # styles.test.mjs (no page's styles leak into another page)
 npm run build
