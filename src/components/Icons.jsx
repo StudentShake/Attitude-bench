@@ -76,6 +76,10 @@ export const Film = (p) => (
 export const Pencil = (p) => (
   <S {...p}><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z" /><path d="M14.5 6.5l3 3" /></S>
 );
+/** Three stars of a pattern, joined up. */
+export const Stars = (p) => (
+  <S {...p}><path d="M6.2 16.4L10.6 8.8M12.8 8.6l5 3.6" /><circle cx="5" cy="18.5" r="1.9" fill="currentColor" /><circle cx="11.7" cy="7" r="1.9" fill="currentColor" /><circle cx="19.4" cy="13.4" r="1.9" fill="currentColor" /></S>
+);
 export const Undo = (p) => (
   <S {...p}><path d="M8 5L3.5 9.5 8 14" /><path d="M3.5 9.5H14a6 6 0 0 1 0 12h-3" /></S>
 );

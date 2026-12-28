@@ -12,11 +12,12 @@ const Playground = lazy(() => import("./pages/Playground.jsx"));
 const Scenes = lazy(() => import("./pages/Scenes.jsx"));
 const TestPrep = lazy(() => import("./pages/TestPrep.jsx"));
 const Tutorial = lazy(() => import("./pages/tutorial/TutorialLayout.jsx"));
+const Sky = lazy(() => import("./pages/sky/Sky.jsx"));
 const WhatsNext = lazy(() => import("./pages/WhatsNext.jsx"));
 const Admin = lazy(() => import("./pages/Admin.jsx"));
 
 // most pages have a 3D view: fetch its code alongside the page, not after it
-if (!/^\/(test-prep|whats-next|admin|tutorial\/the-math)/.test(window.location.pathname)) import("./components/Viewport.jsx");
+if (!/^\/(sky|test-prep|whats-next|admin|tutorial\/the-math)/.test(window.location.pathname)) import("./components/Viewport.jsx");
 
 /** The animation library, loaded late. With "reduce motion" on, every change is instant. */
 function Moving({ children }) {
@@ -78,6 +79,7 @@ export default function App() {
                 <Route path="/" element={<Landing />} />
                 <Route path="/playground" element={<Playground />} />
                 <Route path="/scenes" element={<Scenes />} />
+                <Route path="/sky" element={<Sky />} />
                 <Route path="/test-prep" element={<TestPrep />} />
                 <Route path="/tutorial/*" element={<Tutorial />} />
                 <Route path="/whats-next" element={<WhatsNext />} />

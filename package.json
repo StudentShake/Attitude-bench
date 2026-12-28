@@ -9,6 +9,7 @@
     "build": "vite build",
     "test": "node src/lib/attitude.test.mjs && node src/lib/course.test.mjs",
     "test:scenes": "node src/lib/scenes.test.mjs",
+    "test:sky": "node src/lib/sky.test.mjs",
     "test:roadmap": "node src/lib/roadmap.test.mjs",
     "test:styles": "node src/lib/styles.test.mjs",
     "lint": "eslint .",
@@ -23,6 +24,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.8",
+    "satellite.js": "^7.2.0",
     "three": "^0.185.1"
   },
   "devDependencies": {

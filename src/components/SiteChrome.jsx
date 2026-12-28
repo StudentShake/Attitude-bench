@@ -4,12 +4,13 @@ import * as m from "motion/react-m";
 import { useThemeControls } from "../lib/theme.js";
 import { motionReady, SLIDE } from "../lib/motion.js";
 import { panelUsedHere } from "../lib/panelHere.js";
-import { Sun, Moon, Mark, Book, Cube, Film, Pencil } from "./Icons.jsx";
+import { Sun, Moon, Mark, Book, Cube, Film, Pencil, Stars } from "./Icons.jsx";
 
 const SECTIONS = [
   { to: "/tutorial", label: "Tutorial", Icon: Book },
   { to: "/playground", label: "Playground", Icon: Cube },
   { to: "/scenes", label: "Scenes", Icon: Film },
+  { to: "/sky", label: "Sky", Icon: Stars },
   { to: "/test-prep", label: "Test Prep", Icon: Pencil },
 ];
 

@@ -5,6 +5,7 @@ Spin a spacecraft and watch its attitude written four ways at once: the directio
 - **Tutorial**: six short chapters in course order, each with drawings and something to play with.
 - **Playground**: drag the spacecraft or type into any card. Play a 3-2-1 sequence one turn at a time, or the same attitude as a single SAR turn. Tap an axis in the corner triad to look down it.
 - **Scenes**: line up to eight slews on a timeline, choose the path and timing of each, drag them into a new order, and see the turn rate against a limit. Save a plan as a `.scene.json` file or share it as a link.
+- **Sky** (WIP): photograph the stars and get your camera's attitude, find where to look for a satellite, and follow every turn between an orbit file and a photo. See `docs/SKY.md`.
 - **Test Prep**: generated conversion problems, graded, with the working and a hint when the slip is a common one. It also checks numbers from your own homework.
 - **What's next**: the roadmap for visitors, with short clips of what just landed and designs of what comes later. Anything marked WIP isn't on the site yet.
 
@@ -26,6 +27,7 @@ Follows the AE 426 course notation.
 - `src/lib/director.js`: animations as pure functions of time, built on the library.
 - `src/lib/practice.js`: Test Prep problem generator, grader and slip detector.
 - `src/lib/scenes.js`: a list of slews as pure functions of time, built on the library.
+- `src/lib/frames.js`: TEME, J2000, ECEF, the horizon and a camera, as [Q]s. `satellites.js` reads orbit files, `startracker.js` finds the attitude in a photo.
 - `src/lib/motion.js`: how the interface around it moves. See `docs/MOTION.md`.
 
 ## The roadmap
@@ -48,12 +50,13 @@ npm install
 npm run dev      # local site
 npm test         # attitude.test.mjs (13,316 checks) + course.test.mjs (course notation, animations, Test Prep)
 npm run test:scenes  # scenes.test.mjs (slews, rates, files, links, number reading)
+npm run test:sky     # sky.test.mjs (frames and satellites against ERFA and Skyfield, the star tracker, photo metadata)
 npm run test:roadmap # roadmap.test.mjs (the plan, the ticks, the What's next page)
 npm run test:styles  # styles.test.mjs (no page's styles leak into another page)
 npm run build
 ```
 
-No accounts, no ads, no trackers. Fonts are bundled, so the site makes no third-party requests.
+No accounts, no ads, no trackers. Fonts are bundled, so the site makes no third-party requests by itself. The Sky page asks CelesTrak for orbits, and only when you press the button. Photos stay on the device.
 
 See `docs/REDESIGN.md` for the design notes, `docs/MOTION.md` for how the interface moves, `docs/RELEASE-2026-12-27.md` for the last big change, `docs/IDEAS.md` for the undated ideas and `docs/persona-run.md` for a scripted walkthrough.
 
