@@ -25,6 +25,8 @@ html:has(.next-bar) { scroll-padding-top: 157px; } /* nothing you jump or tab to
 .next-pics.n6 article { grid-column: span 2; }
 .next-pics.n6 article:nth-child(2), .next-pics.n6 article:nth-child(3) { grid-column: span 3; }
 .next-pics.n6 .wide { grid-column: 1 / -1; }
+/* one across the top, then three, then three */
+.next-pics.n7 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .next-name { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin: 14px 0 5px; }
 .next-name h3 { font-size: 19px; text-wrap: balance; }
 .next-text p { margin: 0 0 6px; font-size: 15.5px; line-height: 1.55; color: var(--dim); max-width: 62ch; }
@@ -51,7 +53,7 @@ html:has(.next-bar) { scroll-padding-top: 157px; } /* nothing you jump or tab to
   .next-bar { top: 51px; }
   .next-bar .wrap { padding: 0 10px; }
   html:has(.next-bar) { scroll-padding-top: 108px; }
-  .next-pics, .next-pics.n4, .next-pics.n5, .next-pics.n6 { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .next-pics, .next-pics.n4, .next-pics.n5, .next-pics.n6, .next-pics.n7 { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .next-pics.n6 article:nth-child(n) { grid-column: auto; }
   .next-pics.n5 .wide { grid-column: auto; }
   /* what's already on the site stays short: a small picture beside the words */

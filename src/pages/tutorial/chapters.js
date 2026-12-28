@@ -8,9 +8,12 @@ export const CHAPTERS = [
   { n: 4, slug: "single-axis-rotation", title: "Single-axis rotation", blurb: "One turn about one axis", color: "sar", ready: true },
   { n: 5, slug: "quaternions", title: "Quaternions", blurb: "Half angles, four numbers", color: "quat", ready: true },
   { n: 6, slug: "converting", title: "Converting between them", blurb: "EA → DCM → SAR → q and back", color: "primary", ready: true },
-  { n: 7, slug: "attitude-determination", title: "Attitude determination", blurb: "Measured vectors to [Q]", color: "faint", ready: false },
+  { n: 7, slug: "attitude-determination", title: "Attitude determination", blurb: "Measured directions to [Q]", color: "faint", ready: false },
   { n: 8, slug: "star-trackers", title: "Star trackers", blurb: "Pixels to RA, Dec and roll", color: "faint", ready: false },
-  { n: 9, slug: "rodrigues", title: "Rodrigues parameters", blurb: "Three numbers from the quaternion", color: "faint", ready: false },
+  { n: 9, slug: "frames", title: "Frames in a chain", blurb: "Body, camera, Earth and star map", color: "faint", ready: false },
+  { n: 10, slug: "motion", title: "Attitude in motion", blurb: "Rates, and vectors in a turning frame", color: "faint", ready: false },
+  { n: 11, slug: "inertia", title: "Inertia and principal axes", blurb: "Where H lines up with ω", color: "faint", ready: false },
+  { n: 12, slug: "rodrigues", title: "Rodrigues parameters", blurb: "Three numbers from the quaternion", color: "faint", ready: false },
   { icon: "∑", slug: "the-math", title: "The math, step by step", blurb: "Where every formula comes from", color: "text", ready: true, math: true },
 ];
 

@@ -102,15 +102,20 @@ export const STAGES = [
       { name: "Shared projects", text: "For teams that already pass plan files around." },
       { name: "Class assignments", text: "For the first instructor who wants to set one." },
       { name: "Reaction wheels", text: "For teams whose turn time depends on their wheels." },
-      { name: "Three more chapters", text: "Attitude determination, star trackers and Rodrigues parameters. They only need a winter break." },
+      { name: "Five more chapters", text: "Attitude determination, star trackers, frames in a chain, inertia and principal axes, and Rodrigues parameters. They only need a winter break." },
     ],
   },
   {
     id: "fun", short: "Fun", bar: "For fun", name: "For the fun of it", when: "Whenever there's a free weekend", tick: "No dates",
-    line: "Nobody asked for these. They're going in anyway, because they're fun to build.",
+    line: "These are here because they're fun to build. The first one already works. It just hasn't seen enough real skies yet.",
     items: [
       {
-        clip: "release", wide: true, name: "Out of the deployer", steps: ["5.1", "5.13", "5.14", "5.15", "5.16"],
+        clip: "sky", wide: true, name: "Point your phone at the stars", to: "/sky", go: "Try it", steps: ["5.29", "5.30", "5.31", "5.32"],
+        text: "Take a photo of the night sky and get your phone's attitude back, the way a spacecraft does. Then ask where a satellite is. It tells you which way to face, how far to look up, and what flew through your photo.",
+        alt: "A drawn photo of the night sky. Rings mark 386 spots of light. Two of them are guessed to be Mirfak and Kabalfird, and 21 of the next 22 land on stars. Constellations and two satellites appear in place, with right ascension 17.56 degrees, declination 72.63 degrees and roll 191.79 degrees. Then a round map of the sky follows a satellite called SEASAT 1 and says which way to face.",
+      },
+      {
+        clip: "release", name: "Out of the deployer", steps: ["5.1", "5.13", "5.14", "5.15", "5.16"],
         text: "You don't get to choose how fast you're let go, or how much you spin. Stop the tumble against Earth's magnetic field, find the Sun, then work your way to your own place in the orbit. There's no thruster. You do it all by turning.",
         alt: "A design for a CubeSat's first hours. A gold CubeSat leaves a rocket tumbling, and slows down among the lines of Earth's magnetic field. It unfolds and faces the Sun. Over 64 days three CubeSats spread out until they are 120 degrees apart, by turning edge-on or face-on to the thin air.",
       },
@@ -139,6 +144,9 @@ export const STAGES = [
         text: "The same spacecraft and the same rules around another world. This one's parked until the Earth version is right.",
         alt: "Earth, the Moon and Mars at the same scale, each with a spacecraft 500 km up that keeps looking down. One lap takes 1 h 35 min, 2 h 38 min and 2 h 3 min.",
       },
+      { name: "A stack of photos", steps: ["5.33"], text: "Many photos of one satellite, laid star on star, with each moment in its own colour." },
+      { name: "Long lenses and raw files", steps: ["5.34"], text: "More stars on the map, so a telescope's small patch of sky works too." },
+      { name: "An arrow to follow", steps: ["5.35"], text: "Hold up your phone and follow the arrow until the satellite's in front of you." },
     ],
   },
   {
