@@ -1,5 +1,7 @@
 # The Sky page
 
+This is an early version. Until it's released, only What's next links to it, it isn't in the menu, and search engines are told to skip it.
+
 `/sky` has three parts that share one chain of frames:
 
 - **Star tracker**: a photo of the night sky in, the camera's attitude out.
@@ -40,8 +42,8 @@ Azimuth and elevation need only the first three. J2000 comes in when you compare
 `npm run test:sky` runs 1,931 checks. The reference numbers in `src/lib/sky.reference.json` come from other people's software.
 
 - Frames against ERFA at eight dates from 2000 to 2045: the matrices agree to the last digit a computer keeps.
-- Vallado's worked example of 6 April 2004: TEME within 2 cm, J2000 within 10 cm.
-- Satellites, directions and distances against Skyfield: positions within half a metre, directions within a tenth of an arcsecond.
+- Vallado's worked example of April 6, 2004: TEME within 2 cm, J2000 within 10 cm.
+- Satellites, directions and distances against Skyfield: positions within half a meter, directions within a tenth of an arcsecond.
 - Rise, highest and set times against Skyfield: within 0.6 s, 1.5 s and 0.6 s.
 - The star tracker on drawn skies: when it answers, it's right. Random dots get no answer.
 - The whole chain on a drawn photo: the attitude within a few arcseconds, and both satellites within two pixels of their streaks.
@@ -50,12 +52,12 @@ By hand, not in the repository: 22 published star photos that another solver (Te
 
 ## The star tracker
 
-1. `findStars` measures the sky's own brightness and noise in tiles, keeps what stands out six times over, and takes the centre of light of each spot. Long thin spots are kept, because a trail's centre is still where the star was halfway through.
-2. `solveAttitude` takes pairs of bright spots and pairs of catalogue stars the same distance apart. Two directions fix an attitude, so it checks whether the other bright spots land on stars. A lens written in the photo is trusted to 12%. Without one it tries everything from an ultra-wide to about 7° across.
+1. `findStars` measures the sky's own brightness and noise in tiles, keeps what stands out six times over, and takes the center of light of each spot. Long thin spots are kept, because a trail's center is still where the star was halfway through.
+2. `solveAttitude` takes pairs of bright spots and pairs of catalog stars the same distance apart. Two directions fix an attitude, so it checks whether the other bright spots land on stars. A lens written in the photo is trusted to 12%. Without one it tries everything from an ultra-wide to about 7° across.
 3. The best guesses are fitted by least squares over all matched stars: three small turns, the focal length and the bow.
 4. An answer needs odds of a hundred million to one against luck, after giving away three stars.
 
-The catalogue is moved to the photo's date (stars drift) and shifted for the Earth's own speed (up to 20.5 arcseconds). Satellites aren't shifted, because they move with us.
+The catalog is moved to the photo's date (stars drift) and shifted for the Earth's own speed (up to 20.5 arcseconds). Satellites aren't shifted, because they move with us.
 
 ## How far off was it?
 
@@ -85,4 +87,4 @@ Measured on one core of a slow server (2.1 GHz): 30,000 made-up orbits at one mo
 
 The page asks celestrak.org for orbits when you press the button, and at no other time. It follows CelesTrak's rules: CSV, and one download every two hours, so the answer is kept in the browser. A photo never leaves the device.
 
-Credits and licences are in `public/assets/third-party.txt`.
+Credits and licenses are in `public/assets/third-party.txt`.

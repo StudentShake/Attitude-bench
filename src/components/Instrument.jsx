@@ -11,7 +11,7 @@ export function StepAxis({ seq, k }) {
 
 /**
  * One representation in the read-out panel. All four share one surface, so
- * they can be compared at a glance, and each keeps its own colour.
+ * they can be compared at a glance, and each keeps its own color.
  */
 export function Instrument({ rep, symbol, name, aside, help, hidden, onHide, resetKey, children }) {
   const [open, setOpen] = useState(false);
@@ -41,7 +41,7 @@ export function Instrument({ rep, symbol, name, aside, help, hidden, onHide, res
   );
 }
 
-/** A labelled number in a read-out. */
+/** A labeled number in a read-out. */
 export function Cell({ label, color, children }) {
   return (
     <div className="cell" style={{ "--c": color }}>

@@ -1,7 +1,7 @@
 /* Opening a photo in the browser. Nothing here talks to a server. */
 import { readExif } from "../../lib/exif.js";
 
-const BIG = 2400; // pixels on the long side: enough for every star the catalogue knows
+const BIG = 2400; // pixels on the long side: enough for every star the catalog knows
 
 /** Newer browsers decode a file directly. Older ones, and Safari with some formats, need an image element. */
 async function decode(file) {

@@ -76,9 +76,9 @@ function ECI() {
   const font = { fontFamily: "var(--sans)", fontSize: 14 };
   const axisFont = { fontFamily: "Times New Roman, serif", fontStyle: "italic", fontWeight: 700, fontSize: 26 };
   return (
-    <Fig caption="The inertial frame used for Earth orbits. Z is Earth's spin axis. X sits where the equatorial plane meets the ecliptic, pointing at the Sun on the first day of spring. Y is 90° east of X, in the equator. J2000 freezes those directions at noon on 1 Jan 2000 (Terrestrial Time, about a minute ahead of UTC).">
+    <Fig caption="The inertial frame used for Earth orbits. Z is Earth's spin axis. X sits where the equatorial plane meets the ecliptic, pointing at the Sun on the first day of spring. Y is 90° east of X, in the equator. J2000 freezes those directions at noon on January 1, 2000 (Terrestrial Time, about a minute ahead of UTC).">
       <div className="panel">
-        <svg viewBox="0 0 680 430" role="img" aria-label="Earth at the centre. The equatorial plane and the ecliptic plane cross along the X axis, which points at the Sun. Y lies in the equatorial plane, Z points to the north pole.">
+        <svg viewBox="0 0 680 430" role="img" aria-label="Earth at the center. The equatorial plane and the ecliptic plane cross along the X axis, which points at the Sun. Y lies in the equatorial plane, Z points to the north pole.">
           <defs>
             <radialGradient id="earthG" cx="38%" cy="32%" r="72%">
               <stop offset="0%" stopColor="#7cc0ff" /><stop offset="65%" stopColor="#2a6fd1" /><stop offset="100%" stopColor="#163f8a" />
@@ -196,10 +196,10 @@ function OrbitVsAttitude() {
           <g fontFamily="var(--sans)">
             <rect x="12" y="232" width="276" height="54" rx="14" fill={T.cardHi} />
             <text x="28" y="255" fill={T.text} fontSize="15" fontWeight="700">Orbit: where it is</text>
-            <text x="28" y="275" fill={T.dim} fontSize="13">moves the centre of mass · forces</text>
+            <text x="28" y="275" fill={T.dim} fontSize="13">moves the center of mass · forces</text>
             <rect x="346" y="232" width="282" height="54" rx="14" fill={T.cardHi} />
             <text x="362" y="255" fill={T.text} fontSize="15" fontWeight="700">Attitude: which way it faces</text>
-            <text x="362" y="275" fill={T.dim} fontSize="13">turns about the centre of mass · torques</text>
+            <text x="362" y="275" fill={T.dim} fontSize="13">turns about the center of mass · torques</text>
           </g>
         </svg>
       </div>
@@ -224,7 +224,7 @@ export default function Ch1() {
       </p>
       <FrameDemo />
       <p>
-        For anything orbiting Earth the usual reference is an inertial frame centred on Earth. It doesn&apos;t
+        For anything orbiting Earth the usual reference is an inertial frame centered on Earth. It doesn&apos;t
         rotate with the planet, so a star that&apos;s along <M>X</M> today is along <M>X</M> next month too.
       </p>
       <ECI />
@@ -240,8 +240,8 @@ export default function Ch1() {
       <H2>Attitude is not orbit</H2>
       <OrbitVsAttitude />
       <p>
-        Orbit is translation: three numbers for where the centre of mass is. Attitude is rotation: three
-        numbers for how the body is turned about that centre. In 1-D it&apos;s just an angle <M>θ</M> with{" "}
+        Orbit is translation: three numbers for where the center of mass is. Attitude is rotation: three
+        numbers for how the body is turned about that center. In 1-D it&apos;s just an angle <M>θ</M> with{" "}
         <M>M = Iα</M>. In 3-D the angle becomes a set of numbers and <M>I</M> becomes a matrix.
       </p>
 

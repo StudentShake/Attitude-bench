@@ -17,7 +17,7 @@ function direction(axis, t) {
 }
 
 const QUESTIONS = [
-  { ask: <>First turn: 90° about <M>Z</M>. Where will <M>y</M><sub>1</sub> point?</>, axis: 1, why: <><M>x</M> swung round to where <M>Y</M> was, so <M>y</M> moved on by the same 90°.</> },
+  { ask: <>First turn: 90° about <M>Z</M>. Where will <M>y</M><sub>1</sub> point?</>, axis: 1, why: <><M>x</M> swung around to where <M>Y</M> was, so <M>y</M> moved on by the same 90°.</> },
   { ask: <>Second turn: 90° about that new <M>y</M><sub>1</sub>. Where will <M>x</M><sub>2</sub> point?</>, axis: 0, why: <>The turn is about <M>y</M><sub>1</sub>, not the old <M>Y</M>. That&apos;s what tips <M>x</M> over.</> },
 ];
 

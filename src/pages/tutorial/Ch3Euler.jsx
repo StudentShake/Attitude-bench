@@ -215,7 +215,7 @@ function QuadrantRules() {
           {box(T.rep.sar, "Q₁₁ = 0", "Can't divide. α is 90° if Q₁₂ > 0, or 270° if Q₁₂ < 0.")}
         </div>
         <div className="rule-end">
-          Or skip all of this: atan2(Q₁₂, Q₁₁) on a calculator or in MATLAB/Python looks at both signs and gives the right quadrant straight away.
+          Or skip all of this: atan2(Q₁₂, Q₁₁) on a calculator or in MATLAB/Python looks at both signs and gives the right quadrant right away.
         </div>
       </div>
     </Fig>
@@ -263,7 +263,7 @@ export default function Ch3() {
         That rule leaves 12 sequences. When the first and third axes match the sequence is <b>symmetric</b>;
         otherwise it&apos;s <b>asymmetric</b>. Tap any of them to watch it in the player above.
       </p>
-      <Fig caption="Digits are coloured by axis: 1 is x, 2 is y, 3 is z. 3-2-1 is the course default.">
+      <Fig caption="Digits are colored by axis: 1 is x, 2 is y, 3 is z. 3-2-1 is the course default.">
         <div className="panel">
           <div className="small dim" style={{ fontWeight: 700, marginBottom: 8 }}>Asymmetric</div>
           <SeqGrid list={ASYM} current={current} onPick={pick} />
@@ -286,7 +286,7 @@ export default function Ch3() {
       <p>Three entries are enough, because each one isolates a single angle:</p>
       <TeX block>{String.raw`\beta = \sin^{-1}(-Q_{13}) \qquad \alpha = \tan^{-1}\!\frac{Q_{12}}{Q_{11}} \qquad \gamma = \tan^{-1}\!\frac{Q_{23}}{Q_{33}}`}</TeX>
       <AngleHunt />
-      <p><Link className="link" to="/tutorial/the-math#q-to-angles">Why these entries? See the cancelling →</Link></p>
+      <p><Link className="link" to="/tutorial/the-math#q-to-angles">Why these entries? See the canceling →</Link></p>
 
       <H2>Why tan⁻¹ can be 180° off</H2>
       <Quadrant />

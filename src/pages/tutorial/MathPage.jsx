@@ -220,7 +220,7 @@ const QANG = [
   },
   {
     rule: "Two things to watch",
-    tex: String.raw`\begin{gathered} \text{The cancelling needs } \cos\beta \ne 0. \\ \text{The signs of the top and bottom pick the quadrant (atan2).} \end{gathered}`,
+    tex: String.raw`\begin{gathered} \text{The canceling needs } \cos\beta \ne 0. \\ \text{The signs of the top and bottom pick the quadrant (atan2).} \end{gathered}`,
   },
 ];
 
@@ -232,7 +232,7 @@ const TRACE = [
     rule: "Add the three. The u² terms share (1 − cos θ); the cos θ terms make three", marks: ["a", "b"],
     tex: String.raw`Q_{11}+Q_{22}+Q_{33} = (${hc("a", "u_x^2+u_y^2+u_z^2")})(1-\cos\theta) + ${hc("b", "3\\cos\\theta")}`,
   },
-  { rule: "û has length 1, so that bracket is 1", marks: ["a"], tex: String.raw`= ${hc("a", "1")}\cdot(1-\cos\theta) + 3\cos\theta = 1 + 2\cos\theta` },
+  { rule: "û has length 1, so the part in parentheses is 1", marks: ["a"], tex: String.raw`= ${hc("a", "1")}\cdot(1-\cos\theta) + 3\cos\theta = 1 + 2\cos\theta` },
   { rule: "Solve for cos θ", tex: String.raw`\cos\theta = \frac{Q_{11}+Q_{22}+Q_{33}-1}{2}` },
 ];
 

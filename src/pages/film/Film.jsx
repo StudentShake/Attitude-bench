@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Page } from "../../components/SiteChrome.jsx";
 import Seg from "../../components/Seg.jsx";
+import Early from "../../components/Early.jsx";
 import Wip from "../../components/Wip.jsx";
 import { useTitle } from "../../lib/hooks.js";
-import { COLOURS, makeFilm } from "../../lib/film/film.js";
+import { COLORS, makeFilm } from "../../lib/film/film.js";
 import { JOBS } from "../../lib/film/jobs.js";
 import { LETTERS, loadLetters } from "./letters.js";
 import { MOST, TITLE, newJob, placesFor, readSpec, sameDay, writeSpec } from "./spec.js";
@@ -69,7 +70,7 @@ export default function Film() {
   return (
     <Page>
       <div className="wrap fm-wrap">
-        <header className="fm-top"><h1>Make a film of your mission <Wip /></h1><p className="lede">Pick the jobs. It finds a real lap where they all fit, turns the spacecraft smoothly from one to the next, and flies the camera for you.</p></header>
+        <header className="fm-top"><Early part="goal" /><h1>Make a film of your mission <Wip /></h1><p className="lede">Pick the jobs. It finds a real lap where they all fit, turns the spacecraft smoothly from one to the next, and flies the camera for you.</p></header>
         <section className="fm-player" aria-label="The film">
           <div className="fm-screen" ref={box}>
             <canvas key={tries} ref={canvas} hidden={state === "flat"} aria-label={film ? `A film called ${spec.title}. ${film.list.map((l) => `${l.name}, ${l.what}`).join(". ")}.` : "No film yet"} role="img" onClick={toggle} />
@@ -85,13 +86,13 @@ export default function Film() {
         <div className="fm-side">
           <section className="fm-card" aria-labelledby="fm-jobs"><h2 id="fm-jobs">Jobs</h2>
             <ol className="fm-jobs">{spec.jobs.map((j, i) => { const places = placesFor(j.kind), name = JOBS[j.kind].name; return (
-              <li key={i} style={{ "--c": COLOURS[j.kind] }}>
+              <li key={i} style={{ "--c": COLORS[j.kind] }}>
                 <div className="fm-job"><span className="fm-n" aria-hidden="true">{i + 1}</span><strong>{name}</strong><span className="fm-when">{times[i]}</span>
                   <span className="fm-act"><button type="button" onClick={() => move(i, -1)} disabled={!i} aria-label={`Move ${name} earlier`}><Arrow /></button><button type="button" onClick={() => move(i, 1)} disabled={i === spec.jobs.length - 1} aria-label={`Move ${name} later`}><Arrow down /></button><button type="button" onClick={() => change({ jobs: spec.jobs.filter((_, k) => k !== i) })} disabled={spec.jobs.length < 2} aria-label={`Take out ${name}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></span></div>
                 <div className="fm-pick">{places && <select value={j.place} onChange={(e) => set(i, { place: e.target.value })} aria-label={`${name}: where`}>{places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}{!places && <span className="fm-what">{JOBS[j.kind].says}</span>}
                   <select value={j.hold} onChange={(e) => set(i, { hold: e.target.value })} aria-label={`${name}: how long it's on screen`}>{HOLD.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
               </li>); })}</ol>
-            {spec.jobs.length < MOST ? <div className="fm-add" role="group" aria-label="Add a job"><span>Add</span>{ADD.map((k) => <button key={k} type="button" onClick={() => change({ jobs: [...spec.jobs, newJob(k)] })} style={{ "--c": COLOURS[k] }}>{JOBS[k].name}</button>)}</div> : <p className="dim small">Six jobs is the most a film can hold.</p>}
+            {spec.jobs.length < MOST ? <div className="fm-add" role="group" aria-label="Add a job"><span>Add</span>{ADD.map((k) => <button key={k} type="button" onClick={() => change({ jobs: [...spec.jobs, newJob(k)] })} style={{ "--c": COLORS[k] }}>{JOBS[k].name}</button>)}</div> : <p className="dim small">Six jobs is the most a film can hold.</p>}
           </section>
           <section className="fm-card" aria-labelledby="fm-look"><h2 id="fm-look">Look</h2>
             <label className="fm-field"><span>Title</span><input type="text" value={spec.title} maxLength={TITLE} onChange={(e) => change({ title: e.target.value })} /></label>
@@ -102,7 +103,7 @@ export default function Film() {
           </section>
           <Save kit={kit} film={film} title={spec.title} stamp={stamp} axes={axes} logo={logo} saving={saving} setSaving={(v) => { if (v) setPlaying(false); setSaving(v); }} ready={state === "ready"} />
         </div>
-        <p className="fm-credits">Earth and city lights: NASA Blue Marble and Black Marble. Milky Way: NASA/Goddard Scientific Visualization Studio, from Gaia data (ESA). Stars: Hipparcos, through <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>. The spacecraft and its orbit are made up. The Sun, the stars, the places and the turns are worked out. <a href="/assets/third-party.txt">Licences</a>. Want to line up turns by hand? <Link to="/scenes">Open Scenes</Link>.</p>
+        <p className="fm-credits">Earth and city lights: NASA Blue Marble and Black Marble. Milky Way: NASA/Goddard Scientific Visualization Studio, from Gaia data (ESA). Stars: Hipparcos, through <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>. The spacecraft and its orbit are made up. The Sun, the stars, the places and the turns are worked out. <a href="/assets/third-party.txt">Licenses</a>. Want to line up turns by hand? <Link to="/scenes">Open Scenes</Link>.</p>
       </div>
     </Page>
   );
@@ -116,7 +117,7 @@ const where = (film, t) => { const g = film.clock.segs.find((q) => t < q.s1) || 
 function Transport({ film, playing, toggle, jump, now, slider, clock, full, busy }) {
   return (
     <div className="fm-bar">
-      <div className="fm-parts">{film.clock.segs.map((g, i) => <button key={i} type="button" className={`fm-part fm-${g.kind}`} aria-current={i === now ? "true" : undefined} aria-label={g.kind === "turn" ? `Go to the turn of ${nameOf(film, g)}` : numberOf(film, g) ? `Go to job ${numberOf(film, g)}, ${nameOf(film, g)}` : `Go to ${nameOf(film, g)}`} style={{ flexGrow: g.S, "--c": g.job != null ? COLOURS[film.plan.jobs[g.job].kind] : undefined }} disabled={busy} onClick={() => jump(g.s0 + (g.kind === "hold" ? 0.02 : 0))}><span className="fm-all">{nameOf(film, g)}</span><span className="fm-few" aria-hidden="true">{numberOf(film, g)}</span></button>)}</div>
+      <div className="fm-parts">{film.clock.segs.map((g, i) => <button key={i} type="button" className={`fm-part fm-${g.kind}`} aria-current={i === now ? "true" : undefined} aria-label={g.kind === "turn" ? `Go to the turn of ${nameOf(film, g)}` : numberOf(film, g) ? `Go to job ${numberOf(film, g)}, ${nameOf(film, g)}` : `Go to ${nameOf(film, g)}`} style={{ flexGrow: g.S, "--c": g.job != null ? COLORS[film.plan.jobs[g.job].kind] : undefined }} disabled={busy} onClick={() => jump(g.s0 + (g.kind === "hold" ? 0.02 : 0))}><span className="fm-all">{nameOf(film, g)}</span><span className="fm-few" aria-hidden="true">{numberOf(film, g)}</span></button>)}</div>
       <input ref={slider} className="fm-slide" type="range" min="0" max={film.length} step="0.05" defaultValue="0" aria-label="Moment in the film" disabled={busy} onChange={(e) => jump(+e.target.value)} />
       <div className="fm-keys"><button type="button" className="fm-play" onClick={toggle} disabled={busy}>{playing ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>}{playing ? "Pause" : "Play"}</button><span className="fm-time num" ref={clock}>0:00 / {clockText(film.length)}</span>{full && <button type="button" className="fm-full" onClick={full}>Full screen</button>}</div>
     </div>

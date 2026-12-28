@@ -4,7 +4,7 @@
  * lettering is as sharp in a 4K export as it is in the preview. All measures are for a frame 1080 high.
  */
 import { onScreen } from "../../../lib/film/camera.js";
-import { COLOURS } from "../../../lib/film/film.js";
+import { COLORS } from "../../../lib/film/film.js";
 import { RE, TAU, add, clamp, clear, ease, len, mix, placeAt, scale } from "../../../lib/film/world.js";
 import { cross, dot, unit } from "../../../lib/frames.js";
 import { RAD } from "../../../lib/attitude.js";
@@ -17,33 +17,33 @@ export function drawUnder(c, W, H, film, f) {
   const k = H / 1080, cam = f.cam, { orbit } = film.plan, sc = orbit.pos(f.t);
   c.clearRect(0, 0, W, H); c.lineCap = "round"; c.lineJoin = "round";
   const px = (p) => p && [((p[0] + 1) / 2) * W, ((1 - p[1]) / 2) * H], see = (p) => px(onScreen(cam, add(p, cam.pos, -1)));
-  const line = (pts, colour, w, a) => { if (a <= 0.004 || pts.length < 2) return; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.strokeStyle = rgba(colour, a); c.lineWidth = w * k; c.stroke(); };
+  const line = (pts, color, w, a) => { if (a <= 0.004 || pts.length < 2) return; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.strokeStyle = rgba(color, a); c.lineWidth = w * k; c.stroke(); };
   /* a curve in space, broken wherever the Earth is in front of it */
-  const curve = (points, colour, w, a) => { let run = []; for (const p of points) { const q = clear(cam.pos, p) ? see(p) : null; if (q && Math.abs(q[0] - W / 2) < W * 2 && Math.abs(q[1] - H / 2) < H * 3) run.push(q); else { line(run, colour, w, a); run = []; } } line(run, colour, w, a); };
+  const curve = (points, color, w, a) => { let run = []; for (const p of points) { const q = clear(cam.pos, p) ? see(p) : null; if (q && Math.abs(q[0] - W / 2) < W * 2 && Math.abs(q[1] - H / 2) < H * 3) run.push(q); else { line(run, color, w, a); run = []; } } line(run, color, w, a); };
 
-  /* the lap itself, in the colour of the job done there. Close to the spacecraft it thins out, so it doesn't cut the picture in two */
+  /* the lap itself, in the color of the job done there. Close to the spacecraft it thins out, so it doesn't cut the picture in two */
   if (f.path > 0.01) {
     const P = film.period, t0 = f.t, off = []; for (let e = 0; e <= 1.0001; e += 1 / 90) off.push((P / 2) * e ** 2.4); const ts = [...off.slice(1).reverse().map((d) => t0 - d), ...off.map((d) => t0 + d)], first = film.plan.jobs[0].a - 0.02 * P;
-    let run = [], kind = null; const flush = () => { if (run.length > 1) for (let i = 1; i < run.length; i++) { const [p, near] = run[i], [q] = run[i - 1]; line([q, p], kind ? COLOURS[kind] : "#8fa2c8", kind ? mix(2, 3.6, f.wide) : 1.6, f.path * (kind ? 0.95 : 0.42) * near); } run = []; };
+    let run = [], kind = null; const flush = () => { if (run.length > 1) for (let i = 1; i < run.length; i++) { const [p, near] = run[i], [q] = run[i - 1]; line([q, p], kind ? COLORS[kind] : "#8fa2c8", kind ? mix(2, 3.6, f.wide) : 1.6, f.path * (kind ? 0.95 : 0.42) * near); } run = []; };
     for (const t of ts) { const inLap = first + ((((t - first) % P) + P) % P), kd = film.kindAt(inLap), p = orbit.pos(t), ok = clear(cam.pos, p), q = ok ? see(p) : null, near = mix(clamp((len(add(p, sc, -1)) - 6) / 160), 1, f.wide); if (kd !== kind) { const last = run[run.length - 1]; flush(); kind = kd; if (last) run.push(last); } if (!q || Math.abs(q[0] - W / 2) > W * 2 || Math.abs(q[1] - H / 2) > H * 3) { flush(); continue; } run.push([q, near]); }
     flush();
   }
 
-  const at = [((cam.at[0] + 1) / 2) * W, ((1 - cam.at[1]) / 2) * H], text = (s, x, y, colour, a, size = 22, align = "left") => { c.font = `600 ${size * k}px ${f.fonts.text}`; c.textAlign = align; c.textBaseline = "middle"; c.shadowColor = "rgba(0,0,0,.9)"; c.shadowBlur = 9 * k; c.fillStyle = rgba(colour, a); c.fillText(s, x, y); c.shadowBlur = 0; };
+  const at = [((cam.at[0] + 1) / 2) * W, ((1 - cam.at[1]) / 2) * H], text = (s, x, y, color, a, size = 22, align = "left") => { c.font = `600 ${size * k}px ${f.fonts.text}`; c.textAlign = align; c.textBaseline = "middle"; c.shadowColor = "rgba(0,0,0,.9)"; c.shadowBlur = 9 * k; c.fillStyle = rgba(color, a); c.fillText(s, x, y); c.shadowBlur = 0; };
   /* a direction from the spacecraft, drawn as a thin line with a head on it */
   const nearPoint = (v) => { const o = scale(add(add(scale(cam.right, cam.at[0] * cam.tan * cam.aspect), cam.top, cam.at[1] * cam.tan), cam.back, -1), cam.near / Math.hypot(cam.at[0] * cam.tan * cam.aspect, cam.at[1] * cam.tan, 1)); return px(onScreen(cam, add(o, v))); };
-  const pointer = (dir, metres, colour, a, name, from = 0) => { if (a <= 0.01) return; const p = nearPoint(scale(dir, metres)), o = nearPoint(scale(dir, from)); if (!p || !o) return; const d = Math.hypot(p[0] - o[0], p[1] - o[1]); if (d < 8 * k) return; const ux = (p[0] - o[0]) / d, uy = (p[1] - o[1]) / d; line([o, p], colour, 2.4, a); line([[p[0] - ux * 15 * k - uy * 6.5 * k, p[1] - uy * 15 * k + ux * 6.5 * k], p, [p[0] - ux * 15 * k + uy * 6.5 * k, p[1] - uy * 15 * k - ux * 6.5 * k]], colour, 2.4, a); text(name, p[0] + ux * 16 * k, p[1] + uy * 20 * k - 2 * k, colour, a, 23, ux < -0.35 ? "right" : ux > 0.35 ? "left" : "center"); };
-  if (f.show.sun > 0.01) pointer(f.sun, 0.8, COLOURS.charge, f.show.sun, "to Sun");
+  const pointer = (dir, meters, color, a, name, from = 0) => { if (a <= 0.01) return; const p = nearPoint(scale(dir, meters)), o = nearPoint(scale(dir, from)); if (!p || !o) return; const d = Math.hypot(p[0] - o[0], p[1] - o[1]); if (d < 8 * k) return; const ux = (p[0] - o[0]) / d, uy = (p[1] - o[1]) / d; line([o, p], color, 2.4, a); line([[p[0] - ux * 15 * k - uy * 6.5 * k, p[1] - uy * 15 * k + ux * 6.5 * k], p, [p[0] - ux * 15 * k + uy * 6.5 * k, p[1] - uy * 15 * k - ux * 6.5 * k]], color, 2.4, a); text(name, p[0] + ux * 16 * k, p[1] + uy * 20 * k - 2 * k, color, a, 23, ux < -0.35 ? "right" : ux > 0.35 ? "left" : "center"); };
+  if (f.show.sun > 0.01) pointer(f.sun, 0.8, COLORS.charge, f.show.sun, "to Sun");
   if (f.show.velocity > 0.01) pointer(orbit.ahead(f.t), 0.62, "#ffffff", f.show.velocity, "velocity");
 
   const body = (v) => [0, 1, 2].map((j) => f.Q[0][j] * v[0] + f.Q[1][j] * v[1] + f.Q[2][j] * v[2]); // body axes to space
   if (f.target && f.show.beam > 0.01) { /* the camera's square of ground */
-    const p = f.target, g = placeAt(orbit, p, f.t), up = unit(g), away = unit(add(sc, g, -1)), side = unit(cross(away, up)), fwd = cross(up, side), h = 95, a = f.show.beam, from = nearPoint(body(PARTS.camera)) || at, col = COLOURS.photo;
+    const p = f.target, g = placeAt(orbit, p, f.t), up = unit(g), away = unit(add(sc, g, -1)), side = unit(cross(away, up)), fwd = cross(up, side), h = 95, a = f.show.beam, from = nearPoint(body(PARTS.camera)) || at, col = COLORS.photo;
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => scale(unit(add(add(g, side, x * h), fwd, y * h)), RE)), q = corners.map((v) => (clear(cam.pos, v) ? see(v) : null));
     if (q.every(Boolean)) { c.beginPath(); q.forEach((v, i) => (i ? c.lineTo(...v) : c.moveTo(...v))); c.closePath(); c.fillStyle = rgba(col, 0.1 * a); c.fill(); line([...q, q[0]], col, 2.6, a); q.forEach((v) => { const gr = c.createLinearGradient(from[0], from[1], v[0], v[1]); gr.addColorStop(0, rgba(col, 0.75 * a)); gr.addColorStop(1, rgba(col, 0.28 * a)); c.strokeStyle = gr; c.lineWidth = 1.7 * k; c.beginPath(); c.moveTo(...from); c.lineTo(...v); c.stroke(); }); const low = Math.max(...q.map((v) => v[1])), high = Math.min(...q.map((v) => v[1])), mx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4; text(p.name, mx, low + 60 * k < H ? low + 27 * k : high - 25 * k, "#ffffff", a, 23, "center"); }
   }
   if (f.station && f.show.link > 0.01) { /* the station, with rings out to where it stops hearing you */
-    const p = f.station, g = placeAt(orbit, p, f.t), up = unit(g), e1 = unit(cross(up, Math.abs(up[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), e2 = cross(up, e1), a = f.show.link, col = COLOURS.send, reach = Math.acos((RE * Math.cos(10 * RAD)) / (RE + 500)) - 10 * RAD;
+    const p = f.station, g = placeAt(orbit, p, f.t), up = unit(g), e1 = unit(cross(up, Math.abs(up[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), e2 = cross(up, e1), a = f.show.link, col = COLORS.send, reach = Math.acos((RE * Math.cos(10 * RAD)) / (RE + 500)) - 10 * RAD;
     const ring = (psi) => { const out = []; for (let i = 0; i <= 120; i++) { const b = (i / 120) * TAU; out.push(scale(add(scale(up, Math.cos(psi)), add(scale(e1, Math.cos(b)), e2, Math.sin(b)), Math.sin(psi)), RE * 1.0005)); } return out; };
     for (const r of [0.2, 0.4, 0.6, 0.8]) curve(ring(reach * r), col, 1.8, a * mix(0.75, 0.4, r)); curve(ring(reach), col, 2.4, a * 0.8); const beat = ((f.s * 0.45) % 1); curve(ring(reach * beat), col, 2.6, a * 0.55 * (1 - beat));
     if (clear(cam.pos, scale(up, RE * 1.0004))) { const q = see(scale(up, RE)), from = nearPoint(body(PARTS.antenna)) || at; if (q) {
@@ -51,7 +51,7 @@ export function drawUnder(c, W, H, film, f) {
       if (high) for (let i = 0; i < 7; i++) { const x = (i / 7 + f.s * 0.42) % 1; c.beginPath(); c.arc(mix(from[0], q[0], x), mix(from[1], q[1], x), 4.4 * k * (1 - 0.35 * x), 0, 7); c.fillStyle = rgba("#ffffff", a * Math.min(1, x * 6, (1 - x) * 6)); c.fill(); }
       c.beginPath(); c.arc(...q, 6.5 * k, 0, 7); c.fillStyle = rgba(col, a); c.fill(); c.strokeStyle = rgba("#06110a", a); c.lineWidth = 2 * k; c.stroke(); text(p.name, q[0], q[1] + 30 * k, "#ffffff", a, 23, "center"); } }
   }
-  if (f.star && f.show.star > 0.01) { const q = px(onScreen(cam, f.star.dir)), a = f.show.star, col = COLOURS.star, from = nearPoint(body(PARTS.camera)) || at; if (q) { const d = Math.hypot(q[0] - from[0], q[1] - from[1]), r = 24 * k, e = [q[0] - ((q[0] - from[0]) / d) * r, q[1] - ((q[1] - from[1]) / d) * r]; line([from, e], col, 1.9, 0.7 * a); c.beginPath(); c.arc(...q, r, 0, 7); c.strokeStyle = rgba(col, a); c.lineWidth = 2.6 * k; c.stroke(); text(f.star.place.name, q[0] + 36 * k, q[1], "#ffffff", a, 24); } }
+  if (f.star && f.show.star > 0.01) { const q = px(onScreen(cam, f.star.dir)), a = f.show.star, col = COLORS.star, from = nearPoint(body(PARTS.camera)) || at; if (q) { const d = Math.hypot(q[0] - from[0], q[1] - from[1]), r = 24 * k, e = [q[0] - ((q[0] - from[0]) / d) * r, q[1] - ((q[1] - from[1]) / d) * r]; line([from, e], col, 1.9, 0.7 * a); c.beginPath(); c.arc(...q, r, 0, 7); c.strokeStyle = rgba(col, a); c.lineWidth = 2.6 * k; c.stroke(); text(f.star.place.name, q[0] + 36 * k, q[1], "#ffffff", a, 24); } }
 }
 
 const pad = (n) => String(n).padStart(2, "0"), MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -59,7 +59,7 @@ const pad = (n) => String(n).padStart(2, "0"), MON = ["Jan", "Feb", "Mar", "Apr"
 export function drawOver(c, W, H, film, f, look) {
   const k = H / 1080, X = 72 * k, { display, text, mono } = f.fonts, cam = f.cam;
   c.clearRect(0, 0, W, H); c.textBaseline = "alphabetic"; c.textAlign = "left"; c.lineJoin = "round";
-  const word = (s, x, y, size, colour, a, font = text, weight = 500, align = "left") => { if (a <= 0.004) return 0; c.font = `${weight} ${size * k}px ${font}`; c.textAlign = align; c.fillStyle = rgba(colour, a); c.shadowColor = `rgba(0,0,0,${0.85 * a})`; c.shadowBlur = 12 * k; c.fillText(s, x, y); c.shadowBlur = 0; return c.measureText(s).width; };
+  const word = (s, x, y, size, color, a, font = text, weight = 500, align = "left") => { if (a <= 0.004) return 0; c.font = `${weight} ${size * k}px ${font}`; c.textAlign = align; c.fillStyle = rgba(color, a); c.shadowColor = `rgba(0,0,0,${0.85 * a})`; c.shadowBlur = 12 * k; c.fillText(s, x, y); c.shadowBlur = 0; return c.measureText(s).width; };
 
   /* a soft shade down the left, never a box: it comes and goes with the words */
   const shade = Math.max(f.words?.scrim || 0, f.turn?.a * 0.6 || 0, (f.title?.a || 0) * 0.55);
@@ -69,16 +69,16 @@ export function drawOver(c, W, H, film, f, look) {
 
   /* job names along the top */
   let x = X; const y = 62 * k;
-  for (const p of f.chips) { if (p.a <= 0.01) continue; const col = COLOURS[p.kind], label = `${p.n}  ${p.name}`; c.font = `600 ${20 * k}px ${text}`; const w = c.measureText(label).width + 34 * k, h = 38 * k; c.save(); c.globalAlpha = p.a; c.beginPath(); c.roundRect(x, y - h / 2, w, h, h / 2); c.fillStyle = "rgba(6,10,20,.55)"; c.fill(); if (p.fill > 0.003) { c.save(); c.clip(); c.fillStyle = col; c.fillRect(x, y - h / 2, w * p.fill, h); c.restore(); } c.strokeStyle = p.fill > 0.5 ? col : "rgba(174,185,207,.55)"; c.lineWidth = 1.6 * k; c.beginPath(); c.roundRect(x, y - h / 2, w, h, h / 2); c.stroke();
+  for (const p of f.chips) { if (p.a <= 0.01) continue; const col = COLORS[p.kind], label = `${p.n}  ${p.name}`; c.font = `600 ${20 * k}px ${text}`; const w = c.measureText(label).width + 34 * k, h = 38 * k; c.save(); c.globalAlpha = p.a; c.beginPath(); c.roundRect(x, y - h / 2, w, h, h / 2); c.fillStyle = "rgba(6,10,20,.55)"; c.fill(); if (p.fill > 0.003) { c.save(); c.clip(); c.fillStyle = col; c.fillRect(x, y - h / 2, w * p.fill, h); c.restore(); } c.strokeStyle = p.fill > 0.5 ? col : "rgba(174,185,207,.55)"; c.lineWidth = 1.6 * k; c.beginPath(); c.roundRect(x, y - h / 2, w, h, h / 2); c.stroke();
     c.textBaseline = "middle"; c.fillStyle = "#d9e0ee"; c.fillText(label, x + 17 * k, y + 1 * k); if (p.fill > 0.003) { c.save(); c.beginPath(); c.rect(x, y - h, w * p.fill, h * 2); c.clip(); c.fillStyle = "#0a0f1a"; c.fillText(label, x + 17 * k, y + 1 * k); c.restore(); } c.textBaseline = "alphabetic"; c.restore(); x += w + 11 * k; }
 
   const rise = (a) => (1 - a) * 10 * k;
-  if (f.words) { const w = f.words, col = COLOURS[w.kind]; let yy = 172 * k; word(w.head, X - 2 * k, yy + rise(w.headA), 62, col, w.headA, display, 700); yy += 58 * k; for (const l of w.lines) { word(l.text, X, yy + rise(l.a), 29, INK, l.a); yy += 43 * k; }
+  if (f.words) { const w = f.words, col = COLORS[w.kind]; let yy = 172 * k; word(w.head, X - 2 * k, yy + rise(w.headA), 62, col, w.headA, display, 700); yy += 58 * k; for (const l of w.lines) { word(l.text, X, yy + rise(l.a), 29, INK, l.a); yy += 43 * k; }
     if (w.mark) { const m = w.mark; yy += 9 * k; if (m.a > 0.01) { c.fillStyle = rgba(col, m.a); c.fillRect(X, yy - 25 * k, 4 * k, 33 * k); let mx = X + 19 * k; m.parts.forEach((p, i) => { if (p) mx += word(p, mx, yy, 29, i === 1 ? col : INK, m.a, text, i === 1 ? 650 : 500); }); } }
     if (w.chart && w.chart.a > 0.01) drawChart(c, k, X, 640 * k, w.chart, col, f, word); }
   if (f.turn && f.turn.a > 0.01) { word(f.turn.text, X - 2 * k, 172 * k, 54, INK, f.turn.a, display, 700); word(f.turn.sub, X, 222 * k, 27, DIM, f.turn.a); }
 
-  if (f.title) { const T = f.title, size = clamp(1560 / Math.max(12, T.text.length), 58, 104); word(T.text, X - 3 * k, 300 * k + rise(T.a), size, "#ffffff", T.a, display, 750); word(T.sub, X, 364 * k + rise(T.subA), 31, DIM, T.subA); T.list.forEach((l, i) => { const yy = (452 + i * 66) * k; if (l.a <= 0.01) return; c.beginPath(); c.arc(X + 19 * k, yy - 10 * k, 20 * k, 0, 7); c.fillStyle = rgba(COLOURS[l.kind], l.a); c.fill(); c.shadowBlur = 0; c.font = `700 ${23 * k}px ${text}`; c.textAlign = "center"; c.fillStyle = rgba("#0a0f1a", l.a); c.fillText(String(l.n), X + 19 * k, yy - 2 * k); const w = word(l.name, X + 58 * k, yy, 33, COLOURS[l.kind], l.a, text, 650); word(l.when ? `${l.what}, ${l.when === "start" ? "at the start" : l.when}` : l.what, X + 58 * k + w + 18 * k, yy, 25, DIM, l.a); }); }
+  if (f.title) { const T = f.title, size = clamp(1560 / Math.max(12, T.text.length), 58, 104); word(T.text, X - 3 * k, 300 * k + rise(T.a), size, "#ffffff", T.a, display, 750); word(T.sub, X, 364 * k + rise(T.subA), 31, DIM, T.subA); T.list.forEach((l, i) => { const yy = (452 + i * 66) * k; if (l.a <= 0.01) return; c.beginPath(); c.arc(X + 19 * k, yy - 10 * k, 20 * k, 0, 7); c.fillStyle = rgba(COLORS[l.kind], l.a); c.fill(); c.shadowBlur = 0; c.font = `700 ${23 * k}px ${text}`; c.textAlign = "center"; c.fillStyle = rgba("#0a0f1a", l.a); c.fillText(String(l.n), X + 19 * k, yy - 2 * k); const w = word(l.name, X + 58 * k, yy, 33, COLORS[l.kind], l.a, text, 650); word(l.when ? `${l.what}, ${l.when === "start" ? "at the start" : l.when}` : l.what, X + 58 * k + w + 18 * k, yy, 25, DIM, l.a); }); }
 
   /* names on the body axes */
   if (f.show.axes > 0.02 && f.tips) for (let i = 0; i < 3; i++) { const p = f.tips[i]; if (p) word(["+X", "+Y", "+Z"][i], p[0], p[1] + 7 * k, 22, ["#ff7b7b", "#5fe690", "#7fb2ff"][i], f.show.axes * (p[2] ? 0 : 1), text, 650, "center"); }

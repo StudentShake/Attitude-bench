@@ -101,7 +101,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-4. The Bright Star Catalogue, 5th revised edition (preliminary), D. Hoffleit and W. H. Warren Jr, 1991,
+4. The Bright Star Catalog, 5th revised edition (preliminary), D. Hoffleit and W. H. Warren Jr, 1991,
    for how fast the nearer stars drift.
 
 5. CelesTrak (https://celestrak.org), T. S. Kelso, for the 56 sample orbits in src/data/orbits.js, read on
@@ -113,7 +113,7 @@ The film maker, /film
 
 6. Mediabunny 1.66.8, which writes the MP4 in the browser
    https://github.com/Vanilagy/mediabunny
-   Used unchanged under the Mozilla Public License 2.0. The source is at the address above, and the licence is at
+   Used unchanged under the Mozilla Public License 2.0. The source is at the address above, and the license is at
    https://mozilla.org/MPL/2.0/
 
 
@@ -121,11 +121,11 @@ The film maker, /film
    Blue Marble Next Generation, June 2004, with topography and bathymetry: Reto Stockli, NASA Earth Observatory
    Black Marble 2016: NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Roman, NASA GSFC
    Deep Star Maps 2020 (the Milky Way): NASA/Goddard Space Flight Center Scientific Visualization Studio, from Gaia DR2
-   (ESA/Gaia/DPAC) and other catalogues
+   (ESA/Gaia/DPAC) and other catalogs
 
 
-8. Stars down to magnitude 9.6 in public/earth/stars.bin: the Hipparcos catalogue (ESA, 1997), through d3-celestial 0.7.35,
-   under the licence in section 2
+8. Stars down to magnitude 9.6 in public/earth/stars.bin: the Hipparcos catalog (ESA, 1997), through d3-celestial 0.7.35,
+   under the license in section 2
 
 
 9. Lettering, under the SIL Open Font License 1.1

@@ -23,12 +23,19 @@ export function smallAngle(rad) {
 
 const two = (n) => String(n).padStart(2, "0");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** 27 Dec 2026, 18:30:20, in this browser's time zone or in UTC. */
-export function moment(ms, utc = false, seconds = true) {
-  const d = new Date(ms), g = (k) => d[`get${utc ? "UTC" : ""}${k}`]();
-  return `${g("Date")} ${MONTHS[g("Month")]} ${g("FullYear")}, ${two(g("Hours"))}:${two(g("Minutes"))}${seconds ? `:${two(g("Seconds"))}` : ""}${utc ? " UTC" : ""}`;
+const part = (ms, utc) => { const d = new Date(ms); return (k) => d[`get${utc ? "UTC" : ""}${k}`](); };
+/** 18:30:20, in this browser's time zone or in UTC. */
+export function timeOnly(ms, utc = false, seconds = true) {
+  const g = part(ms, utc);
+  return `${two(g("Hours"))}:${two(g("Minutes"))}${seconds ? `:${two(g("Seconds"))}` : ""}${utc ? " UTC" : ""}`;
 }
-export const timeOnly = (ms, utc = false) => moment(ms, utc).split(", ")[1];
+/** Dec 27, 2026 */
+export function dayOf(ms, utc = false) {
+  const g = part(ms, utc);
+  return `${MONTHS[g("Month")]} ${g("Date")}, ${g("FullYear")}`;
+}
+/** Dec 27, 2026, 18:30:20 */
+export const moment = (ms, utc = false, seconds = true) => `${dayOf(ms, utc)}, ${timeOnly(ms, utc, seconds)}`;
 
 /** 95 -> "1 min 35 s", 7400 -> "2 h 3 min" */
 export function howLong(s) {

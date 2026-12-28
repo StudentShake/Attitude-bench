@@ -2,12 +2,12 @@
  * stars.js: the stars you can see without a telescope, for the star tracker.
  *
  * Made by a script from d3-celestial (Olaf Frohn, BSD 3-Clause), which takes its
- * positions from the Hipparcos catalogue: 5,044 stars to magnitude 6, brightest
+ * positions from the Hipparcos catalog: 5,044 stars to magnitude 6, brightest
  * first, for the year 2000. How fast the quicker ones drift is from the Bright
- * Star Catalogue, 5th edition (Hoffleit and Warren, 1991).
+ * Star Catalog, 5th edition (Hoffleit and Warren, 1991).
  */
 
-// right ascension and declination in 0.0001 degrees, magnitude x 100, colour (B - V) x 10
+// right ascension and declination in 0.0001 degrees, magnitude x 100, color (B - V) x 10
 const STARS = (
   "1012872 -167161 -144 0,959880 -526957 -62 2,2139153 191824 -5 12,2199021 -608340 -1 7,2792347 387837 3 0," +
   "791723 459980 8 8,786345 -82016 18 0,1148255 52250 40 4,244285 -572368 45 -2,887929 74071 45 15," +

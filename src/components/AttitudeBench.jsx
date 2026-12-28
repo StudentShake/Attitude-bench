@@ -150,7 +150,7 @@ export default function AttitudeBench() {
   }, [turning]);
 
   const randomize = () => {
-    // uniform over all attitudes: a Gaussian 4-vector, normalised
+    // uniform over all attitudes: a Gaussian 4-vector, normalized
     const g = () => { let s = 0; for (let i = 0; i < 6; i++) s += Math.random(); return s - 3; };
     glideTo([g(), g(), g(), g()]);
   };
@@ -162,7 +162,7 @@ export default function AttitudeBench() {
 
   /* Typing keeps what you typed on screen (a draft) until the attitude changes
      some other way. Without this, entering q₁…q₄ one at a time would
-     renormalise after every box and fight you. */
+     renormalize after every box and fight you. */
   const [draft, setDraft] = useState(null);
   const commitDraft = (kind, values, toQuat) => setDraft({ kind, values, forQuat: setQuat(toQuat(values)) });
   const draftFor = (kind) => (draft && draft.kind === kind && draft.forQuat === quat && !frame ? draft.values : null);

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Routes, Route, Navigate, NavLink, Link, useParams, useLocation } from "react-router-dom";
 import { Page } from "../../components/SiteChrome.jsx";
 import { Arrow, Back } from "../../components/Icons.jsx";
-import { CHAPTERS, chapterBySlug, neighbours } from "./chapters.js";
+import { CHAPTERS, chapterBySlug, neighbors } from "./chapters.js";
 import Ch1 from "./Ch1Attitude.jsx";
 import Ch2 from "./Ch2DCM.jsx";
 import Ch3 from "./Ch3Euler.jsx";
@@ -57,7 +57,7 @@ function Chapter() {
   const { slug } = useParams();
   const c = chapterBySlug(slug);
   const Body = BODY[slug];
-  const { prev, next } = neighbours(slug);
+  const { prev, next } = neighbors(slug);
   const { hash } = useLocation();
   // open at the top, or at a linked section (#its-heading)
   useEffect(() => {

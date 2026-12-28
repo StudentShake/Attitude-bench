@@ -242,7 +242,7 @@ function ChainCost() {
       <div className="cost-row head"><span /><span style={{ color: T.rep.dcm }}>[Q]</span><span style={{ color: T.rep.quat }}>q</span></div>
       {row("numbers stored", "9", "4")}
       {row("multiplications to chain two", "27", "16")}
-      {row("fixing round-off drift", "re-orthogonalise 3 rows", "divide by its length")}
+      {row("fixing round-off drift", "re-orthogonalize 3 rows", "divide by its length")}
       {row("chain without converting first", "yes", "yes")}
     </div>
   );

@@ -11,7 +11,7 @@ import { RE, TAU, clamp, ease, heightFrom, placeAt } from "./world.js";
 import { cross, dot } from "../frames.js";
 import { AREA } from "./craftSize.js";
 
-export const COLOURS = { charge: "#ffc44d", photo: "#ff8272", send: "#4fe08a", edge: "#62a8ff", star: "#c7a6ff" };
+export const COLORS = { charge: "#ffc44d", photo: "#ff8272", send: "#4fe08a", edge: "#62a8ff", star: "#c7a6ff" };
 export const DEFAULT = { title: "One lap, four jobs", date: "2027-06-21", jobs: [{ kind: "charge" }, { kind: "photo", place: "manicouagan" }, { kind: "send", place: "daytona" }, { kind: "edge" }] };
 
 const mins = (s) => { const m = Math.floor(s / 60), r = Math.round(s - m * 60); return r === 60 ? `${m + 1} min` : m ? (r ? `${m} min ${r} s` : `${m} min`) : `${r} s`; };
@@ -34,7 +34,7 @@ function chartFor(plan, job, turns, area) {
     return { title: "Turn rate", unit: "°/s", xs, ys, top: RATE_LIMIT * 1.22, ticks: [0, 0.5, 1], xt: Array.from({ length: Math.floor(long / step) + 1 }, (_, i) => i * step), xu: "min", limit: { y: RATE_LIMIT, name: "limit 1.5°/s" }, x: (t) => (t - a) / 60 };
   }
   if (job.kind === "send") {
-    let a = job.centre, b = job.centre; while (heightFrom(orbit, job.place, a).el > 0) a -= 5; while (heightFrom(orbit, job.place, b).el > 0) b += 5;
+    let a = job.center, b = job.center; while (heightFrom(orbit, job.place, a).el > 0) a -= 5; while (heightFrom(orbit, job.place, b).el > 0) b += 5;
     const xs = [], ys = []; for (let k = 0; k <= 160; k++) { const t = a + ((b - a) * k) / 160; xs.push((t - a) / 60); ys.push(heightFrom(orbit, job.place, t).el); }
     return { title: "Height in their sky", unit: "°", xs, ys, top: Math.max(40, Math.ceil((Math.max(...ys) + 6) / 10) * 10), ticks: [0, 30, 60, 90], xt: [0, 2, 4, 6, 8, 10], xu: "min", limit: { y: LOWEST, name: `too low under ${LOWEST}°` }, x: (t) => (t - a) / 60 };
   }
@@ -46,8 +46,8 @@ function wordsFor(plan, job, area) {
   const { orbit } = plan;
   if (job.quiet) return { head: "Waiting", lines: ["Back to charging until the next one's in reach"] };
   if (job.kind === "charge") { let n = 0; for (let k = 0; k < 400; k++) n += orbit.lit((orbit.period * k) / 400) ? 1 : 0; return { lines: ["Solar cells square to the Sun"], mark: ["", `${Math.round((orbit.period * n) / 400 / 60)} of every ${Math.round(orbit.period / 60)} minutes`, " are in sunlight"] }; }
-  if (job.kind === "photo") return { lines: [`Camera on ${job.place.name}`, `${Math.round(heightFrom(orbit, job.place, job.centre).range / 10) * 10} km away at the closest`], mark: ["It keeps turning, so the ground ", "stays still", ""] };
-  if (job.kind === "send") { let a = job.centre, b = job.centre; while (heightFrom(orbit, job.place, a).el > LOWEST) a -= 2; while (heightFrom(orbit, job.place, b).el > LOWEST) b += 2; return { lines: [`Antenna on ${job.place.name}`, `Up to ${Math.round(heightFrom(orbit, job.place, job.centre).el)}° above their horizon`], mark: ["In reach for ", mins(b - a), ""] }; }
+  if (job.kind === "photo") return { lines: [`Camera on ${job.place.name}`, `${Math.round(heightFrom(orbit, job.place, job.center).range / 10) * 10} km away at the closest`], mark: ["It keeps turning, so the ground ", "stays still", ""] };
+  if (job.kind === "send") { let a = job.center, b = job.center; while (heightFrom(orbit, job.place, a).el > LOWEST) a -= 2; while (heightFrom(orbit, job.place, b).el > LOWEST) b += 2; return { lines: [`Antenna on ${job.place.name}`, `Up to ${Math.round(heightFrom(orbit, job.place, job.center).el)}° above their horizon`], mark: ["In reach for ", mins(b - a), ""] }; }
   if (job.kind === "edge") return { lines: ["Thin side to the air", "There's still a little of it at 500 km"], mark: ["", `${Math.round(area.flat / area.thin)} times less area`, " than face-on"] };
   return { lines: [`Camera on ${job.place.name}`], mark: ["Stars stay put, so it ", "holds perfectly still", ""] };
 }
@@ -77,7 +77,7 @@ export function makeFilm(spec) {
 
     if (g.kind === "turn" && !(jobs[g.turn].quiet && false)) { const m = turns[g.turn]; f.turn = { angle: m.angle, seconds: m.t1 - m.t0, peak: quickest[g.turn], to: jobs[g.turn + 1].kind, a: show(x, 0.35, g.S - 0.15, 0.5, 0.45), text: `Turn ${Math.round(m.angle)}°`, sub: `${mins(m.t1 - m.t0)}, never faster than ${quickest[g.turn].toFixed(1)}°/s`, done: ease(x / g.S) }; }
 
-    /* the job names along the top: the next one fills up while the spacecraft turns towards it */
+    /* the job names along the top: the next one fills up while the spacecraft turns toward it */
     const chipsA = g.kind === "intro" ? show(x, 7.2, 99, 0.7) : g.kind === "outro" ? 1 - ease((x - 0.2) / 0.8) : 1;
     f.chips = named.map((k, m) => ({ n: m + 1, name: words[k].head, kind: jobs[k].kind, a: chipsA, fill: g.kind === "hold" || g.kind === "intro" || g.kind === "outro" ? (k === i ? 1 : 0) : k === g.turn + 1 ? ease(x / g.S) : k === g.turn ? 1 - ease(x / g.S) : 0 }));
 
@@ -95,7 +95,7 @@ export function makeFilm(spec) {
     return f;
   }
 
-  /* the lap, coloured by whatever the spacecraft is doing there */
+  /* the lap, colored by whatever the spacecraft is doing there */
   const kindAt = (t) => { for (let k = 0; k < jobs.length; k++) { const j = jobs[k], a = k ? (turns[k - 1].t0 + turns[k - 1].t1) / 2 : j.a, b = k < jobs.length - 1 ? (turns[k].t0 + turns[k].t1) / 2 : j.b; if (t >= a && t <= b) return j.quiet ? null : j.kind; } return null; };
   /* the ground the camera sees up close, for the sharp pictures */
   const cells = [];

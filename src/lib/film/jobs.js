@@ -63,7 +63,7 @@ export const angleBetween = (A, B) => QToSAR(mul(B, transpose(A))).theta;
 export function makeTurn(from, to, t0, t1) {
   const rel = (t) => { const { u, theta } = QToSAR(mul(to(t), transpose(from(t)))); return u ? scale(u, theta) : [0, 0, 0]; };
   const mid = rel((t0 + t1) / 2), size = Math.hypot(...mid);
-  /* 170 degrees one way is 190 the other. Stay on the side we started, or the spacecraft would snap round. */
+  /* 170 degrees one way is 190 the other. Stay on the side we started, or the spacecraft would snap around. */
   const same = (t) => { const v = rel(t), n = Math.hypot(...v); if (n < 1e-9) return v; const w = scale(v, (n - 360) / n); return Math.hypot(...add(v, mid, -1)) <= Math.hypot(...add(w, mid, -1)) ? v : w; };
   const at = (t) => {
     if (t <= t0) return from(t);

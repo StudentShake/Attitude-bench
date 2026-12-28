@@ -24,7 +24,7 @@ export function ortho(az, el, s, cx, cy) {
 export const path = (pts, close = false) =>
   pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ") + (close ? " Z" : "");
 
-/** Points of a circle of radius r around centre c, in the plane spanned by unit vectors u, v, from angle t0 to t1 (rad). */
+/** Points of a circle of radius r around center c, in the plane spanned by unit vectors u, v, from angle t0 to t1 (rad). */
 export function arc3(c, u, v, r, t0, t1, n = 48) {
   return Array.from({ length: n + 1 }, (_, i) => {
     const t = t0 + ((t1 - t0) * i) / n;

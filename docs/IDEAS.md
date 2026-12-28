@@ -1,16 +1,16 @@
 # Notes for the undated ideas
 
-These are steps 5.1 to 5.35 in `src/data/plan.js`. The films on `/whats-next#fun` and `/whats-next#goal` are designs: each one shows a small model running, not a feature you can use. Two are real: the sky and the mission film each have a working page. This page says what their numbers rest on and what a first version needs. Facts were looked up on 27 December 2026.
+These are steps 5.1 to 5.35 in `src/data/plan.js`. The films on `/whats-next#fun` and `/whats-next#goal` are designs: each one shows a small model running, not a feature you can use. Two are real: the sky and the mission film each have a working page. This page says what their numbers rest on and what a first version needs. Facts were looked up on December 27, 2026.
 
 ## The sky (5.29 to 5.35)
 
-A first version is on `/sky`, and `docs/SKY.md` says how it works, how it was checked and where it stops. The film runs the page's own code on a drawn photo: 386 spots, 382 of them matched to stars, and an attitude 1.9″ from the real one. The two satellites are real orbits of 27 December 2026.
+A first version is on `/sky`, and `docs/SKY.md` says how it works, how it was checked and where it stops. The film runs the page's own code on a drawn photo: 386 spots, 382 of them matched to stars, and an attitude 1.9″ from the real one. The two satellites are real orbits of December 27, 2026.
 
 What's left:
 
 - **Real photos (5.29, 5.32).** Everything so far is drawn photos, and star pictures that other projects publish. Phones process night photos heavily: they stack frames, sharpen, and smooth noise into blotches. Only real ones will show whether that matters. A phone's main camera sees about 70° along its long side, and one term may not be enough for how the corners bend on every model.
 - **Outside, with your eyes (5.30).** The finder agrees with other software to a tenth of an arcsecond. That says nothing about whether you can see the satellite, because brightness isn't worked out.
-- **Stacks (5.33).** With the attitude of every photo known, each one can be turned onto the first and coloured by its time. Stars stay put and satellites draw rainbow lines.
+- **Stacks (5.33).** With the attitude of every photo known, each one can be turned onto the first and colored by its time. Stars stay put and satellites draw rainbow lines.
 - **Long lenses (5.34).** Under about 10° the 5,044 stars run out. The next step down is magnitude 8 or 9, which means 40,000 to 120,000 stars. That's too many to load with the page, so it would come in tiles.
 - **An arrow (5.35).** The weak part is the phone's compass, which can be well off, above all near metal. One photo of the stars would correct it for that spot.
 
@@ -33,7 +33,7 @@ What the model does:
 
 - Earth's field is a dipole tilted by 9.7° that turns with the Earth. The coils follow the B-dot rule: once a second, measure how the field changed in body axes and push against the change. Torque is `m × B`, so there is never any along the field line. The line's direction changes round the orbit, which is what lets three coils stop all three axes.
 - It never reaches zero. B-dot ends up following the field, which turns about twice per lap, so roughly 0.12°/s is left over. Stopping it fully takes a second controller.
-- A push forwards leaves you behind. After one lap the CubeSat is 22 km behind the rocket, because the push also raises its orbit. The Clohessy-Wiltshire equations give this directly, and it makes a good question for a student.
+- A push forward leaves you behind. After one lap the CubeSat is 22 km behind the rocket, because the push also raises its orbit. The Clohessy-Wiltshire equations give this directly, and it makes a good question for a student.
 
 Taking a place in the orbit with drag alone is how Planet spreads its Dove satellites, which have no thrusters [13]. Face-on to the air you sink, a lower orbit is faster, and you pull ahead. Edge-on you stay up and drop behind. In the design all three CubeSats take the same total drag in a different order, so they end at the same height.
 
@@ -56,12 +56,12 @@ Two burns take the spacecraft from 500 to 1,400 km, and one brings it down years
 | Burn 1, burn 2, burn 3 | 230, 223 and 350 m/s |
 | Orbit after burn 2 | 1,399 by 1,401 km |
 | Turn between burns 1 and 2 | 170° |
-| Pointing error while burning | 0.8° at worst, with the engine 3 mm off the centre of mass |
+| Pointing error while burning | 0.8° at worst, with the engine 3 mm off the center of mass |
 
 - **Why the turn matters.** At the far side of a transfer you travel in the opposite direction in space. If you hold the attitude from burn 1, burn 2 slows you down. Here the low point drops to 273 km under the ground, and you get there 36 minutes later.
 - **Small aiming errors matter less than people expect.** At 5° off you lose 0.4 % of the push, 20 m/s goes sideways, and the orbit tops out at 1,397 km instead of 1,400. At 20° off it's 1,350 km. The turn is what you can't skip.
 - **Coming down.** In the United States, the FCC wants the satellites it licenses out of orbit within five years, if they finish their work below 2,000 km [15]. The design aims for Point Nemo, 2,688 km from the nearest land, where old spacecraft are sent [16].
-- **Going up instead.** A geostationary satellite retires upwards. Its lowest point has to be at least 235 km + 1,000 × Cr × A/m above the geostationary height [17]. With Cr = 1.5 and 0.02 m² per kilogram, that's 265 km.
+- **Going up instead.** A geostationary satellite retires upward. Its lowest point has to be at least 235 km + 1,000 × Cr × A/m above the geostationary height [17]. With Cr = 1.5 and 0.02 m² per kilogram, that's 265 km.
 
 What a first version needs: orbit and time from Phase 3, a two-body step that includes thrust, and three checks that need no reference data. Energy can't change while the engine is off, the two burns have to match the formula for a Hohmann transfer when they're made very short, and a very short burn has to be undone by the same burn with the attitude reversed.
 
@@ -75,7 +75,7 @@ What a film of a whole mission needs, and what's there now:
 |---|---|---|---|
 | Shots with their own stretch of time | 5.22 | Jobs in a list, each with a place and a length | Open a mission timeline (3.6) |
 | A camera that goes from the whole orbit to a close-up | 5.23 | Picks its own places and flies between them | Let the user choose |
-| The orbit in the colour of each job | 5.24 | Done for the five jobs | Pointing modes from a plan (3.5) |
+| The orbit in the color of each job | 5.24 | Done for the five jobs | Pointing modes from a plan (3.5) |
 | Words on cue | 5.25 | Written by the page | Your own words |
 | Charts with a limit and a moving dot | 5.26 | Turn rate, sunlight, height in the sky | The rule checks (3.6), and battery |
 | Beams, a Sun line and places on the ground | 5.27 | 9 targets, 8 stations and 4 stars | Any place you type |

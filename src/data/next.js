@@ -107,10 +107,10 @@ export const STAGES = [
   },
   {
     id: "fun", short: "Fun", bar: "For fun", name: "For the fun of it", when: "Whenever there's a free weekend", tick: "No dates",
-    line: "These are here because they're fun to build. The first one already works. It just hasn't seen enough real skies yet.",
+    line: "These are here because they're fun to build. The first one has an early version you can try. It needs a lot more polish before it joins the menu.",
     items: [
       {
-        clip: "sky", wide: true, name: "Point your phone at the stars", to: "/sky", go: "Try it", steps: ["5.29", "5.30", "5.31", "5.32"],
+        clip: "sky", wide: true, name: "Point your phone at the stars", to: "/sky", go: "Try the early version", steps: ["5.29", "5.30", "5.31", "5.32"],
         text: "Take a photo of the night sky and get your phone's attitude back, the way a spacecraft does. Then ask where a satellite is. It tells you which way to face, how far to look up, and what flew through your photo.",
         alt: "A drawn photo of the night sky. Rings mark 386 spots of light. Two of them are guessed to be Mirfak and Kabalfird, and 21 of the next 22 land on stars. Constellations and two satellites appear in place, with right ascension 17.56 degrees, declination 72.63 degrees and roll 191.79 degrees. Then a round map of the sky follows a satellite called SEASAT 1 and says which way to face.",
       },
@@ -121,8 +121,8 @@ export const STAGES = [
       },
       {
         clip: "transfer", name: "Turn, then burn", steps: ["5.17", "5.18", "5.19", "5.20", "5.21"],
-        text: "An engine only pushes the way it's pointing. Burn, coast, turn right round, burn again. Skip that turn and you hit the Earth. Years later, turn once more and come back down.",
-        alt: "A design for changing orbits. A spacecraft lines up its engine and burns. It holds still while it climbs from 500 to 1,400 km, turns around and burns again. A switch shows the path into the ground if it skips the turn. At the end it burns backwards and comes down in the South Pacific.",
+        text: "An engine only pushes the way it's pointing. Burn, coast, turn all the way around, burn again. Skip that turn and you hit the Earth. Years later, turn once more and come back down.",
+        alt: "A design for changing orbits. A spacecraft lines up its engine and burns. It holds still while it climbs from 500 to 1,400 km, turns around and burns again. A switch shows the path into the ground if it skips the turn. At the end it burns backward and comes down in the South Pacific.",
       },
       {
         clip: "dock", name: "Inspect it, then dock", steps: ["5.2", "5.3", "5.4", "5.5"],
@@ -144,17 +144,17 @@ export const STAGES = [
         text: "The same spacecraft and the same rules around another world. This one's parked until the Earth version is right.",
         alt: "Earth, the Moon and Mars at the same scale, each with a spacecraft 500 km up that keeps looking down. One lap takes 1 h 35 min, 2 h 38 min and 2 h 3 min.",
       },
-      { name: "A stack of photos", steps: ["5.33"], text: "Many photos of one satellite, laid star on star, with each moment in its own colour." },
+      { name: "A stack of photos", steps: ["5.33"], text: "Many photos of one satellite, laid star on star, with each moment in its own color." },
       { name: "Long lenses and raw files", steps: ["5.34"], text: "More stars on the map, so a telescope's small patch of sky works too." },
       { name: "An arrow to follow", steps: ["5.35"], text: "Hold up your phone and follow the arrow until the satellite's in front of you." },
     ],
   },
   {
     id: "goal", short: "Goal", bar: "End goal", name: "Where it's all heading", when: "No date, but it's started", tick: "No dates",
-    line: "Every part above adds something this needs. The first version already films one lap. Later it'll film the mission you planned here.",
+    line: "Every part above adds something this needs. There's an early version that films one lap. The release comes much later, once it films the mission you planned here.",
     items: [
       {
-        clip: "mission-film", wide: true, name: "Make a film of your whole mission", to: "/film", go: "Make one", steps: ["5.22", "5.24", "5.27"],
+        clip: "mission-film", wide: true, name: "Make a film of your whole mission", to: "/film", go: "Try the early version", steps: ["5.22", "5.24", "5.27"],
         text: "Pick the jobs and a date. It finds the lap, turns the spacecraft from one job to the next and films it with real stars, then saves an MP4 on your own computer. Next, it learns to film your plans.",
         alt: "Part of a film called One lap, four jobs, made on the site. A silver CubeSat with blue solar cells flies over a photographic Earth under a sky full of stars. It charges in the sunlight, turns to photograph Manicouagan Crater in Canada, sends the picture down to Daytona Beach and flies edge-on through the thin air. The camera follows every turn, and words and charts fade in one at a time.",
       },

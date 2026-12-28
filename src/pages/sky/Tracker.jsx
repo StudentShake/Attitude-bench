@@ -24,9 +24,9 @@ import { KSC, siteOf } from "./places.js";
 /* The practice photo: a real place, a real minute, real orbits. Only the grain is made up. */
 const PRACTICE = { w: 1200, h: 1600, f: 1109, k1: -0.012, look: { az: 2 * RAD, el: 45 * RAD, lean: -4 * RAD }, open: Date.UTC(2026, 11, 27, 23, 30, 18), seconds: 5, glow: 9, limit: 6 };
 const TIPS = [
-  ["Go somewhere dark", "Eight or so stars are enough, so a back garden can work. Away from the city is better."],
+  ["Go somewhere dark", "Eight or so stars are enough, so a backyard can work. Away from the city is better."],
   ["Use night mode and hold still", "Lean the phone on something. Three seconds or more is good."],
-  ["Fill the picture with sky", "Don't zoom. Keep trees, windows and street lights out if you can."],
+  ["Fill the picture with sky", "Don't zoom. Keep trees, windows and streetlights out if you can."],
   ["Use the original photo", "A screenshot, or a copy from a chat app, has lost the time, the place and the lens."],
 ];
 
@@ -49,7 +49,7 @@ function why(r) {
   if (r.why === "stopped") return ["Something went wrong while it was looking.", "Try the photo again."];
   if (r.sky > 95) return ["This doesn't look like a night sky.", "It's too bright to see stars in."];
   if (r.why === "few") { const n = r.spots.filter((p) => p.peak >= 6).length; return [n ? `Only ${n} ${n === 1 ? "spot stands" : "spots stand"} out clearly.` : "Nothing stands out from the background.", "It needs about eight stars. Try a longer exposure, or somewhere darker."]; }
-  return [`${r.count} spots found, but no attitude puts them on known stars.`, "Leaves, windows and street lights look like stars to a tracker. So does a photo that's been cropped or straightened. Fill the picture with sky and try again."];
+  return [`${r.count} spots found, but no attitude puts them on known stars.`, "Leaves, windows and streetlights look like stars to a tracker. So does a photo that's been cropped or straightened. Fill the picture with sky and try again."];
 }
 
 export default function Tracker({ worker, orbits, place, onNumbers, openFinder }) {
@@ -148,7 +148,7 @@ const Trouble = ({ lines }) => <div className="sky-trouble" role="alert"><b>{lin
 function Start({ practice }) {
   return (
     <>
-      {practice && <p className="sky-about">This practice photo is drawn, not taken. The stars, the place and the two satellites are real: Kennedy Space Center, 27 December 2026, half past six in the evening. Only the grain is made up, so you can check the answer.</p>}
+      {practice && <p className="sky-about">This practice photo is drawn, not taken. The stars, the place and the two satellites are real: Kennedy Space Center, December 27, 2026, half past six in the evening. Only the grain is made up, so you can check the answer.</p>}
       <h2>Taking your own</h2>
       <ol className="sky-tips">{TIPS.map(([a, b]) => <li key={a}><b>{a}.</b> {b}</li>)}</ol>
     </>
@@ -164,7 +164,7 @@ function Answer({ answer, photo, stage, run, sats, show, setShow, orbits, place,
   return (
     <>
       <h2 className="sky-head">You were pointing at {at}</h2>
-      {stage === 1 && <p className="sky-step"><b>{run.count} spots</b> stand out from the sky around them. It doesn&apos;t know which are stars yet. For each one it finds the centre of the light, to a fraction of a pixel.</p>}
+      {stage === 1 && <p className="sky-step"><b>{run.count} spots</b> stand out from the sky around them. It doesn&apos;t know which are stars yet. For each one it finds the center of the light, to a fraction of a pixel.</p>}
       {stage === 2 && g && <p className="sky-step">Say these two are <b>{starName(g.stars[0].star)}</b> and <b>{starName(g.stars[1].star)}</b>. Two directions fix an attitude, so now every other star has a place it must be. <b>{missed ? `${g.hits} of the next ${g.of}` : `All ${g.of} of the next`}</b> brightest spots are on one.{photo.practice && missed === 2 ? " The other two are the satellites." : ""} It got here by trying {answer.tried.toLocaleString("en-GB")} pairs.</p>}
       {stage === 3 && <p className="sky-step">All <b>{answer.matches.length} matched stars</b> together pin it down. They land {fmt(answer.rms, 2)} of a pixel from where they should be.</p>}
       {stage === 3 && <div className="sky-shows" role="group" aria-label="Draw on the photo">{toggle("names", "Names")}{toggle("figures", "Constellations")}{sats.length > 0 && toggle("sats", "Satellites")}{toggle("axes", "Camera axes")}</div>}
@@ -174,7 +174,7 @@ function Answer({ answer, photo, stage, run, sats, show, setShow, orbits, place,
         <div><dt>Declination</dt><dd>{fmt(p.dec / RAD, 2)}°</dd></div>
         <div><dt>Roll</dt><dd>{f(p.roll / RAD)}°</dd></div>
       </dl>
-      <p className="sky-hush">Roll goes from celestial north to the top of the picture, towards east.</p>
+      <p className="sky-hush">Roll goes from celestial north to the top of the picture, toward east.</p>
       <p className="sky-sure">Sure to <b>{smallAngle(answer.sigma.across)}</b> across the picture and <b>{smallAngle(answer.sigma.roll)}</b> in roll. {answer.sigma.roll > 1.6 * answer.sigma.across ? "Roll is the weak one, so spacecraft often carry two trackers pointing different ways." : ""}</p>
       {photo.practice && <Truth Q={Q} truth={photo.truth.Q} />}
       <Compass photo={photo} Q={Q} place={place} />

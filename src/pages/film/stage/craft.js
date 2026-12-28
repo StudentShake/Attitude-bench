@@ -1,5 +1,5 @@
 /**
- * craft.js: the example spacecraft, a 6U CubeSat built from its parts. Metres, body axes: x along the long side, y along
+ * craft.js: the example spacecraft, a 6U CubeSat built from its parts. Meters, body axes: x along the long side, y along
  * the wings, z out of the solar cells. Sizes follow the usual parts: 8.5 mm rails, 80 by 40 mm cells, 1.6 mm boards.
  * It's an invented design. It isn't anyone's mission.
  */

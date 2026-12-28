@@ -19,7 +19,7 @@ export const CHAPTERS = [
 
 export const chapterBySlug = (slug) => CHAPTERS.find((c) => c.slug === slug) || null;
 
-export function neighbours(slug) {
+export function neighbors(slug) {
   const ready = CHAPTERS.filter((c) => c.ready);
   const i = ready.findIndex((c) => c.slug === slug);
   return { prev: i > 0 ? ready[i - 1] : null, next: i >= 0 && i < ready.length - 1 ? ready[i + 1] : null };

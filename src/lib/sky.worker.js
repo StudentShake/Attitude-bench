@@ -1,6 +1,6 @@
 /** The slow parts of the Sky page, off the main thread so the page never freezes: drawing the practice photo and finding stars. */
 import { asSeen, findStars, solveAttitude } from "./startracker.js";
-import { takePhoto, toGrey } from "./skyphoto.js";
+import { takePhoto, toGray } from "./skyphoto.js";
 import { readOrbits } from "./satellites.js";
 
 self.onmessage = ({ data: m }) => {
@@ -11,7 +11,7 @@ self.onmessage = ({ data: m }) => {
       self.postMessage({ id: m.id, done: { w: p.w, h: p.h, data: p.data, truth } }, [p.data.buffer]);
     }
     if (m.job === "solve") {
-      const { spots, count, sky, noise } = findStars(toGrey(m.data, m.w, m.h), m.w, m.h);
+      const { spots, count, sky, noise } = findStars(toGray(m.data, m.w, m.h), m.w, m.h);
       self.postMessage({ id: m.id, spots, count });
       const cat = asSeen(m.stars, m.ms), say = (part) => self.postMessage({ id: m.id, tried: part });
       let answer = solveAttitude(spots, m.w, m.h, cat, { f: m.f, onTry: say });

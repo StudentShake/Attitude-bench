@@ -10,7 +10,7 @@ import Wip from "../../components/Wip.jsx";
 
 const serif = { fontFamily: "Times New Roman, serif", fontStyle: "italic", fontWeight: 700 };
 const sans = { fontFamily: "var(--sans)" };
-/* text with a halo in the card colour, so a label stays readable if a line runs behind it */
+/* text with a halo in the card color, so a label stays readable if a line runs behind it */
 const halo = (T) => ({ paintOrder: "stroke", stroke: T.card, strokeWidth: 5, strokeLinejoin: "round" });
 /* angle (radians) for a new-axis label: pushed clear of the old axis labels at 0° and 90° */
 const clearOf = (t, olds = [0, Math.PI / 2], gap = 0.24) => {
@@ -42,7 +42,7 @@ function Shadow() {
   const q12h = right > 0 ? Math.max((Math.abs(s) * L) / 2, 20) : Math.max(Math.abs(s) * L, 80);
   const q12 = { x: O[0] - 14 * right, y: O[1] - up * q12h + 5, anchor: right > 0 ? "end" : "start" };
   return (
-    <Fig caption="Drop a line from the tip of the new axis straight down onto an old axis, meeting it at a right angle. The length of that shadow is the number in [Q]. It's the cosine of the angle between them, so it runs from −1 to 1 and goes negative when the new axis points backwards.">
+    <Fig caption="Drop a line from the tip of the new axis straight down onto an old axis, meeting it at a right angle. The length of that shadow is the number in [Q]. It's the cosine of the angle between them, so it runs from −1 to 1 and goes negative when the new axis points backward.">
       <div className="panel">
         <svg viewBox="0 0 600 350" role="img" aria-label={`A unit-length new axis at ${deg} degrees from the old x axis, with its shadows on the old x and y axes`}>
           <line x1={P(-1.2, 0)[0]} y1={O[1]} x2={P(1.25, 0)[0]} y2={O[1]} stroke={T.axis[0]} strokeWidth="2.5" strokeDasharray="7 5" />
@@ -100,7 +100,7 @@ function Cosines() {
   return (
     <Fig caption="In 3-D you get three shadows, one on each old axis. For the new z axis those three numbers are row 3 of [Q]. Do the same for the new x and y axes and you have all nine.">
       <div className="panel">
-        <svg viewBox="0 0 600 290" role="img" aria-label="The new z axis with its three shadows on the old x, y and z axes, labelled Q31, Q32 and Q33">
+        <svg viewBox="0 0 600 290" role="img" aria-label="The new z axis with its three shadows on the old x, y and z axes, labeled Q31, Q32 and Q33">
           {/* the box the shadows make, faint */}
           {[[P(k[0], k[1], 0), feet[0]], [P(k[0], k[1], 0), feet[1]], [P(k[0], k[1], 0), kp]].map(([a, b], i) =>
             <g key={i}>{line(a, b, { stroke: T.line, strokeWidth: 1.5 })}</g>)}
@@ -156,7 +156,7 @@ function StarTracker() {
   const star = [330, 52];
   const sc = [150, 210];
   return (
-    <Fig caption="The tracker sees the star in its own (body) frame. Multiply by [Q]ᵀ and you get the same direction in the inertial frame, where the catalogue can check it.">
+    <Fig caption="The tracker sees the star in its own (body) frame. Multiply by [Q]ᵀ and you get the same direction in the inertial frame, where the catalog can check it.">
       <div className="panel">
         <svg viewBox="0 0 600 300" role="img" aria-label="A spacecraft star tracker looking at a star, with the star's direction written in body coordinates and in inertial coordinates">
           <rect x="0" y="0" width="600" height="300" rx="14" fill={T.mode === "dark" ? "#0a1124" : "#1b2340"} />
@@ -185,7 +185,7 @@ function StarTracker() {
             <text x="386" y="172" fill="#1b2133" fontSize="13" fontWeight="700">Tracker measures (body)</text>
             <text x="384" y="194" fill="#1b2133" fontSize="12.5" style={{ fontFamily: "var(--mono)" }}>s|B = (0.31, 0.12, 0.94)</text>
             <rect x="372" y="232" width="210" height="58" rx="12" fill="#ffd45e" />
-            <text x="386" y="254" fill="#1b2133" fontSize="13" fontWeight="700">Catalogue lists (inertial)</text>
+            <text x="386" y="254" fill="#1b2133" fontSize="13" fontWeight="700">Catalog lists (inertial)</text>
             <text x="386" y="276" fill="#1b2133" fontSize="14" style={{ fontFamily: "var(--mono)" }}>s|I = [Q]ᵀ s|B</text>
             <path d="M350 180 C 330 200, 330 240, 366 258" fill="none" stroke="#ffd45e" strokeWidth="2.5" />
             <polygon points="0,-6 11,0 0,6" fill="#ffd45e" transform="translate(366 258) rotate(30)" />
@@ -399,9 +399,9 @@ export default function Ch2() {
 
       <H2>Where the numbers in R₁, R₂ and R₃ come from</H2>
       <p>
-        You don&apos;t have to memorise them. Use the rule from the top of the page: each row is a new axis written in
+        You don&apos;t have to memorize them. Use the rule from the top of the page: each row is a new axis written in
         the old frame. Take <M>R</M><sub>3</sub>, a turn of <M>φ</M> about <M>z</M>, and read the shadows off the picture above.
-        Hover the grey notes between the boxes to see which pieces they mean.
+        Hover the gray notes between the boxes to see which pieces they mean.
       </p>
       <MathFlow tone="dcm" steps={R3_STEPS} />
       <p>The same three moves give the other two. Only the pair of axes that turns changes:</p>
@@ -422,7 +422,7 @@ export default function Ch2() {
       <TeX block>{String.raw`[Q]^{-1} = [Q]^T \qquad\Longrightarrow\qquad \bar v\,|_1 = [Q]^T\,\bar v\,|_2`}</TeX>
       <p>
         Here&apos;s where that matters. A star tracker is a camera bolted to the spacecraft, so it measures a star&apos;s
-        direction in body coordinates. The star catalogue lists the same star in inertial coordinates.
+        direction in body coordinates. The star catalog lists the same star in inertial coordinates.
         <M>[Q]</M><sup>T</sup> moves you from one to the other with no matrix inversion.
       </p>
       <StarTracker />

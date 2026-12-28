@@ -1,7 +1,7 @@
 /**
  * world.js: the orbit, the places and the Sun behind a film. Everything is in one inertial frame, the mean
- * equator and equinox of date (TEME), in kilometres and milliseconds UTC. The Earth is a sphere here, because
- * the picture wrapped round it is.
+ * equator and equinox of date (TEME), in kilometers and milliseconds UTC. The Earth is a sphere here, because
+ * the picture wrapped around it is.
  */
 import { cross, dot, gmst, sunDirection, unit } from "../frames.js";
 import { RAD } from "../attitude.js";

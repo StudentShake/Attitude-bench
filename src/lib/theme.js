@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
    (set by ThemeProvider); Three.js and inline SVG read them from useTheme(). */
 
 const shared = {
-  // one colour per representation, used in 3D, cards, tutorial and practice
+  // one color per representation, used in 3D, cards, tutorial and practice
   rep: null,
   axis: null,
 };
@@ -27,7 +27,7 @@ export const DARK = {
   primary: "#EEF2FA",
   onPrimary: "#0D1322",
   brand: "#FFC53D", brandInk: "#FFC53D", // for shapes and big type; for small text
-  badgeInk: "#12121A", // text on a representation's colour
+  badgeInk: "#12121A", // text on a representation's color
   axis: ["#FF6B6B", "#4ADE80", "#5FA8FF"],
   // intermediate frames (x1, y2…) get their own set so they never read as the body axes
   inter: ["#FDBA74", "#BEF264", "#7DD3FC"],
@@ -54,7 +54,7 @@ export const LIGHT = {
   primary: "#1B2133",
   onPrimary: "#FFFFFF",
   brand: "#AD7400", brandInk: "#855904",
-  // every colour below reads as text (4.5:1) on white, on the page and on a light tint of itself
+  // every color below reads as text (4.5:1) on white, on the page and on a light tint of itself
   badgeInk: "#FFFFFF",
   axis: ["#BD1A2C", "#02713C", "#1A59D3"],
   inter: ["#9C4C01", "#506B02", "#046A8C"],
@@ -92,7 +92,7 @@ export const REPS = [
   { key: "quat", name: "Quaternion", symbol: "q", long: "Quaternion", count: 4 },
 ];
 
-/** Step 1 of a sequence turns about an inertial axis (axis colours); steps 2 and 3 about intermediate ones. */
+/** Step 1 of a sequence turns about an inertial axis (axis colors); steps 2 and 3 about intermediate ones. */
 export function stepColor(T, seq, k) {
   const a = seq[k] - 1;
   return k === 0 ? T.axis[a] : T.inter[a];

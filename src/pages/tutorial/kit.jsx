@@ -67,7 +67,7 @@ function useFit(ref, src) {
   return scrolls;
 }
 
-/** KaTeX. Pass a TeX string as the child. `block` centres it on its own line. */
+/** KaTeX. Pass a TeX string as the child. `block` centers it on its own line. */
 export function TeX({ children, block }) {
   const src = Array.isArray(children) ? children.join("") : String(children);
   const html = useMemo(
@@ -130,7 +130,7 @@ export function MathFlow({ steps, tone = "primary", reveal = true }) {
   );
 }
 
-/** A small colour key drawn inside an SVG, for pictures where labels on the lines would crowd. */
+/** A small color key drawn inside an SVG, for pictures where labels on the lines would crowd. */
 export function SvgKey({ x = 10, y = 18, items, text }) {
   return (
     <g fontFamily="var(--sans)" fontSize="13" fontWeight="800">

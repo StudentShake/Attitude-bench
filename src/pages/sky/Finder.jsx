@@ -8,7 +8,7 @@ import { raDec, apply } from "../../lib/frames.js";
 import { above, nextPass, readOrbits, seen, sightline, sunHeight } from "../../lib/satellites.js";
 import { GROUPS, fetchOrbits } from "./celestrak.js";
 import { KSC, siteOf } from "./places.js";
-import { age, compass, compassShort, hms, howLong, moment, timeOnly } from "./say.js";
+import { age, compass, compassShort, hms, howLong, dayOf, moment, timeOnly } from "./say.js";
 
 const count = (n) => n.toLocaleString("en-GB");
 
@@ -55,7 +55,7 @@ export default function Finder({ orbits, setOrbits, place, setPlace, picked, set
   // look for the next pass from the minute you're in, so it isn't redone every second
   const minute = Math.floor(ms / 60000) * 60000, { pass, path } = useMemo(() => passOf(orbits.sats, picked, minute, site), [orbits, picked, minute, site]);
   const old = Math.abs(ms - (sat?.epoch ?? ms)) / 1000;
-  // satellites that go round as fast as the Earth turns, over the equator
+  // satellites that go around as fast as the Earth turns, over the equator
   const belt = useMemo(() => up.filter((a) => a.range > 35500 && Math.abs(a.v[2]) < 0.15).length, [up]);
 
   return (
@@ -67,7 +67,7 @@ export default function Finder({ orbits, setOrbits, place, setPlace, picked, set
           <span className="num">{timeOnly(ms)}</span>
           <input id="sky-ahead" className="slider" type="range" min="0" max="1800" step="10" value={ahead} onChange={(e) => setAhead(+e.target.value)} aria-valuetext={ahead ? `${howLong(ahead)} from now` : "now"} />
         </div>
-        <p className="sky-hush">{sun > -6 * RAD ? "The Sun is up or only just down, so you won't see any of these." : `Filled dots are in sunlight, so you might see them. Hollow ones are in the Earth's shadow.`}{belt > 25 ? " The line of dots is the geostationary belt: they go round as fast as the Earth turns, so they never leave your sky." : ""}</p>
+        <p className="sky-hush">{sun > -6 * RAD ? "The Sun is up or only just down, so you won't see any of these." : `Filled dots are in sunlight, so you might see them. Hollow ones are in the Earth's shadow.`}{belt > 25 ? " The line of dots is the geostationary belt: they go around as fast as the Earth turns, so they never leave your sky." : ""}</p>
       </div>
 
       <div className="sky-right">
@@ -82,7 +82,7 @@ export default function Finder({ orbits, setOrbits, place, setPlace, picked, set
               </dl>
             )}
             <Pass pass={pass} ms={ms} up={visible} go={(t) => { setAhead(0); setWhen(t); }} />
-            {old > 3 * 86400 && <p className="sky-warn">This orbit is {age(old)} old. A low satellite can be tens of kilometres from here by now, so get fresh ones below.</p>}
+            {old > 3 * 86400 && <p className="sky-warn">This orbit is {age(old)} old. A low satellite can be tens of kilometers from here by now, so get fresh ones below.</p>}
           </section>
         )}
         <section className="sky-up" aria-labelledby="sky-up">
@@ -126,10 +126,10 @@ function Star({ u }) {
 function Pass({ pass, ms, up, go }) {
   if (!pass) return <p className="sky-step">It doesn&apos;t climb 10° above your horizon in the next two days.</p>;
   const { rise, peak, set, atRise, atPeak, atSet, visible, dark } = pass, later = rise > ms + 1000, day = new Date(rise).toDateString() !== new Date(ms).toDateString();
-  if (set === null && !later) return <p className="sky-step">It stays up. It goes round as fast as the Earth turns, or nearly.</p>;
+  if (set === null && !later) return <p className="sky-step">It stays up. It goes around as fast as the Earth turns, or nearly.</p>;
   return (
     <div className="sky-pass">
-      {!up && later && <p className="sky-step">Next chance in <b>{howLong((rise - ms) / 1000)}</b>{day ? `, on ${moment(rise).split(",")[0]}` : ""}. {visible ? "You could see it: it'll be in sunlight and your sky will be dark." : dark ? "It'll be in the Earth's shadow, so you won't see it." : "Your sky will be too bright to see it."}</p>}
+      {!up && later && <p className="sky-step">Next chance in <b>{howLong((rise - ms) / 1000)}</b>{day ? `, on ${dayOf(rise)}` : ""}. {visible ? "You could see it: it'll be in sunlight and your sky will be dark." : dark ? "It'll be in the Earth's shadow, so you won't see it." : "Your sky will be too bright to see it."}</p>}
       <ol>
         <li><span>{later ? "Climbs past 10°" : "Went past 10°"}</span><b className="num">{timeOnly(rise)}</b><span>{compassShort(atRise.az)}</span></li>
         <li><span>Highest</span><b className="num">{timeOnly(peak)}</b><span>{compassShort(atPeak.az)}, {fmt(atPeak.el / RAD, 0)}° up</span></li>
@@ -145,7 +145,7 @@ function Search({ sats, onPick }) {
   const hits = t.length < 2 ? [] : sats.filter((s) => s.name.toLowerCase().includes(t) || String(s.id).startsWith(t)).slice(0, 6);
   return (
     <div className="sky-search">
-      <input className="field" type="search" placeholder="Name or number, like ISS or 25544" aria-label="Find a satellite by name or catalogue number" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="field" type="search" placeholder="Name or number, like ISS or 25544" aria-label="Find a satellite by name or catalog number" value={q} onChange={(e) => setQ(e.target.value)} />
       {t.length >= 2 && <ul>{hits.map((s) => <li key={s.id}><button type="button" onClick={() => { onPick(s.id); setQ(""); }}><b>{s.name}</b><span>{s.id}</span></button></li>)}{!hits.length && <li className="dim">Nothing here by that name.</li>}</ul>}
     </div>
   );
@@ -198,7 +198,7 @@ function Data({ orbits, setOrbits, took }) {
   return (
     <section className="sky-data" aria-labelledby="sky-d">
       <h3 id="sky-d">Orbits</h3>
-      <p><b>{count(orbits.sats.length)} satellites</b>, {orbits.sample ? `a sample from ${moment(orbits.from).split(",")[0]}` : orbits.source === "CelesTrak" ? `from CelesTrak, ${moment(orbits.from, false, false)}` : `from ${orbits.source}, most of them from about ${moment(orbits.from).split(",")[0]}`}. Working out where they all are took {took < 1 ? "under a millisecond" : `${fmt(took, 0)} ms`}.</p>
+      <p><b>{count(orbits.sats.length)} satellites</b>, {orbits.sample ? `a sample from ${dayOf(orbits.from)}` : orbits.source === "CelesTrak" ? `from CelesTrak, ${moment(orbits.from, false, false)}` : `from ${orbits.source}, most of them from about ${dayOf(orbits.from)}`}. Working out where they all are took {took < 1 ? "under a millisecond" : `${fmt(took, 0)} ms`}.</p>
       <div className="sky-get">
         <select className="field" aria-label="Which satellites" value={group} onChange={(e) => setGroup(e.target.value)}>{GROUPS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
         <button type="button" className="btn sm" disabled={busy} onClick={get}>{busy ? "Getting them" : "Get today's from CelesTrak"}</button>

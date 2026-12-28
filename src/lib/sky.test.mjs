@@ -6,7 +6,7 @@ import * as F from "./frames.js";
 import * as S from "./satellites.js";
 import { toCsv } from "./skyreport.js";
 import { asSeen, findStars, solveAttitude } from "./startracker.js";
-import { takePhoto, toGrey } from "./skyphoto.js";
+import { takePhoto, toGray } from "./skyphoto.js";
 import { focalPixels, readExif } from "./exif.js";
 import { constellation, figures, starName, starTable } from "../data/stars.js";
 import { SAMPLE } from "../data/orbits.js";
@@ -33,7 +33,7 @@ for (const r of REF.frames) {
   const steps = F.temeSteps(r.ms);
   ok(steps.length === 7 && steps.filter((s) => s.why === "precession").length === 3 && steps.filter((s) => s.why === "nutation").length === 3, "seven turns");
 }
-for (const p of REF.places) ok(dist(F.siteEcef({ lat: p.lat * RAD, lon: p.lon * RAD, h: p.h }), p.ecef) < 1e-6, `place ${p.lat}, ${p.lon} is within a millimetre`);
+for (const p of REF.places) ok(dist(F.siteEcef({ lat: p.lat * RAD, lon: p.lon * RAD, h: p.h }), p.ecef) < 1e-6, `place ${p.lat}, ${p.lon} is within a millimeter`);
 
 /* Vallado's worked example (AIAA 2006-6753, appendix C): one satellite at one moment, in three frames */
 {
@@ -51,7 +51,7 @@ ok(sats.length === 56 && skipped === 0 && format === "TLE", `the sample: ${sats.
 ok(by.get(25544).name === "ISS (ZARYA)", "names come from the line above");
 for (const [id, ms, dut1, x, y, z, az, el, range, ra, dec] of REF.satellites.rows) {
   const s = S.stateAt(by.get(id), ms), l = F.lookAt(s.r, ms, KSC, { dut1 }), v = S.seen(by.get(id), S.sightline(ms, KSC, { dut1 }), -Math.PI / 2);
-  ok(dist(s.r, [x, y, z]) < 0.0005, `${id}: SGP4 within half a metre`);
+  ok(dist(s.r, [x, y, z]) < 0.0005, `${id}: SGP4 within half a meter`);
   ok(F.between(F.fromAzEl(l.az, l.el), F.fromAzEl(az, el)) < 0.1 * SEC, `${id}: where to look, within a tenth of an arcsecond`);
   near(l.range, range, 0.0005, `${id}: distance`);
   ok(F.between(l.j2000, F.fromRaDec(ra, dec)) < 0.1 * SEC, `${id}: among the stars, within a tenth of an arcsecond`);
@@ -94,10 +94,10 @@ for (let i = 0; i < 300; i++) {
   const ra = rnd() * 2 * Math.PI, dec = Math.asin(2 * rnd() - 1), roll = rnd() * 2 * Math.PI, Q = F.cameraQ(ra, dec, roll), p = F.pointingOf(Q);
   // the same thing from the camera to the stars: R3(180° − ra) R2(90° − dec) R3(roll − 90°)
   const back3 = mul(M3(Math.PI - ra), mul(M2(Math.PI / 2 - dec), M3(roll - Math.PI / 2)));
-  ok(Q.every((r, a) => r.every((v, b) => Math.abs(v - transpose(back3)[a][b]) < 1e-12)), "a plate solution, turned round");
-  // step a little from the lens direction towards the top of the picture: that is `roll` from north, towards east
+  ok(Q.every((r, a) => r.every((v, b) => Math.abs(v - transpose(back3)[a][b]) < 1e-12)), "a plate solution, turned around");
+  // step a little from the lens direction toward the top of the picture: that is `roll` from north, toward east
   const up = F.raDec(F.unit(Q[2].map((v, k) => v - 1e-6 * Q[1][k]))), e = Math.atan2(Math.sin(up.ra - ra) * Math.cos(dec), up.dec - dec);
-  ok(Math.abs(Math.sin((e - roll) / 2)) < 1e-3 || Math.abs(dec) > 1.5, "roll is measured from north towards east");
+  ok(Math.abs(Math.sin((e - roll) / 2)) < 1e-3 || Math.abs(dec) > 1.5, "roll is measured from north toward east");
   ok(F.between(Q[2], F.fromRaDec(ra, dec)) < 1e-12 && Math.abs(Math.sin((p.roll - roll) / 2)) < 1e-7 && Math.abs(p.dec - dec) < 1e-9, "pointing there and back");
   const lens = { f: 900 + 3000 * rnd(), k1: 0.1 * (rnd() - 0.5), cx: 600, cy: 800 }, x = rnd() * 1200, y = rnd() * 1600, back = F.project(lens, F.rayOf(lens, x, y));
   ok(Math.hypot(back[0] - x, back[1] - y) < 1e-4, "a pixel to a direction and back");
@@ -137,7 +137,7 @@ ok(solveAttitude([], 100, 100, cat).why === "few" && !solveAttitude(sky({ ...pho
 {
   const open = Date.UTC(2026, 11, 27, 23, 30, 18), seconds = 5, stars = starTable(open), w = 900, h = 1200;
   const p = takePhoto({ w, h, f: 832, k1: -0.012, look: { az: 2 * RAD, el: 45 * RAD, lean: -4 * RAD }, site: KSC, open, seconds, stars, sats, glow: 12 });
-  const found = findStars(toGrey(p.data, w, h), w, h), r = solveAttitude(found.spots, w, h, asSeen(stars, open), { f: 832 * 1.04 });
+  const found = findStars(toGray(p.data, w, h), w, h), r = solveAttitude(found.spots, w, h, asSeen(stars, open), { f: 832 * 1.04 });
   ok(r.ok && r.matches.length > 150, `finds the stars: ${r.matches?.length}`);
   ok(F.between(r.Q[2], p.truth.Q[2]) < 8 * SEC && F.between(r.Q[0], p.truth.Q[0]) < 25 * SEC, "and the attitude, within a few arcseconds");
   ok(r.sigma.roll > r.sigma.across, "roll is the less certain direction");
@@ -168,7 +168,7 @@ ok(solveAttitude([], 100, 100, cat).why === "few" && !solveAttitude(sky({ ...pho
   ok(rows.length === 3 && rows[1].startsWith('"a ""dark"", photo.jpg",900,1200,2026-12-27T23:30:20.500Z,5.000,28.57280,-80.64900'), `numbers to save: ${rows[1].slice(0, 90)}`);
   ok(rows.slice(1).every((row) => row.replace(/"(?:[^"]|"")*"/, "x").split(",").length === head.length), "a value for every column");
   const col = (row, name) => Number(rows[row].replace(/"(?:[^"]|"")*"/, "x").split(",")[head.indexOf(name)]);
-  near(col(1, "dec_deg"), F.pointingOf(r.Q).dec / RAD, 1e-5, "declination in the file"); near(col(1, "along_s"), good[0].time, 1e-3, "time in the file"); near(col(2, "catalogue_number"), crossing[1].sat.id, 0, "and the catalogue number");
+  near(col(1, "dec_deg"), F.pointingOf(r.Q).dec / RAD, 1e-5, "declination in the file"); near(col(1, "along_s"), good[0].time, 1e-3, "time in the file"); near(col(2, "catalog_number"), crossing[1].sat.id, 0, "and the catalog number");
   ok(toCsv({ name: "x", w, h, open: null, seconds, place: null }, r, []).trimEnd().split("\r\n")[1].split(",").length === head.length, "a photo with no time, place or satellite still gives a row");
   // without the last change of frame the satellites land in the wrong place
   const skip = S.sightline(open + 2500, KSC), s = S.seen(by.get(10967), skip), px = F.project(r.lens, F.apply(r.Q, s.teme)), right = crossing.find((c) => c.sat.id === 10967).path[8];

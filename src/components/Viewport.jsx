@@ -16,7 +16,7 @@ import { meshQuat } from "../lib/course.js";
      two fingers               look around
      Ctrl + wheel / pinch      zoom. A plain wheel or a vertical swipe scrolls
                                the page, unless the page has nothing to scroll
-     corner triad              tap an axis to look down it, centre for iso
+     corner triad              tap an axis to look down it, center for iso
      keyboard                  see onKey in Stage.jsx
    ========================================================================== */
 
@@ -328,7 +328,7 @@ function buildGizmo(container, onPick) {
 /**
  * @param quat      library quaternion (scalar first, inertial -> body)
  * @param onDrag    (dq: THREE.Quaternion) => void, world-frame increment
- * @param highlight body axis index to emphasise, or null
+ * @param highlight body axis index to emphasize, or null
  * @param sar       { axis:[3], angle (rad) } to draw the Euler axis and θ arc
  * @param ghosts    [{ quat, mark }] intermediate frames, drawn dashed
  * @param spin      { axis:[3] world, color, arcFrom:[3] world, angle (rad) } active step
@@ -729,7 +729,7 @@ export default function Viewport({
   useEffect(() => { Object.assign(S.current, { onDrag, onInteract, onTurn, onTurnEnd, onBlocked, pinned }); }, [onDrag, onInteract, onTurn, onTurnEnd, onBlocked, pinned]);
   useEffect(() => { S.current.autoSpin = autoSpin; S.current.invalidate && S.current.invalidate(); }, [autoSpin]);
 
-  /* colours */
+  /* colors */
   useEffect(() => {
     const s = S.current;
     if (!s.themed) return;

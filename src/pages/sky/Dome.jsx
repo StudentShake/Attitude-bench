@@ -4,7 +4,7 @@ import { RAD } from "../../lib/attitude.js";
 import { figures, starTable } from "../../data/stars.js";
 
 const R = 100;
-/** The whole sky as a circle: straight up in the middle, the horizon round the edge, north at the top and east on the left. */
+/** The whole sky as a circle: straight up in the middle, the horizon around the edge, north at the top and east on the left. */
 const spot = (az, el) => { const r = R * (1 - el / (Math.PI / 2)); return [-r * Math.sin(az), -r * Math.cos(az)]; };
 const FIGS = figures();
 

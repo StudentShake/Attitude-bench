@@ -1,4 +1,4 @@
-/** How far along something is, as a shape, so it never depends on colour. */
+/** How far along something is, as a shape, so it never depends on color. */
 export default function StateMark({ state, size = 16 }) {
   return (
     <svg className="state-mark" width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

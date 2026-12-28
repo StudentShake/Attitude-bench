@@ -201,7 +201,7 @@ function SameInBoth() {
         <div className="legend" style={{ margin: "8px 0 4px" }}>
           <span><i className="swatch-line" style={{ "--c": T.axis[0] }} /><i className="swatch-line" style={{ "--c": T.axis[1], marginLeft: -4 }} /><i className="swatch-line" style={{ "--c": T.axis[2], marginLeft: -4 }} /> û&apos;s shadows on the body axes</span>
           <button type="button" className="toggle" aria-pressed={showI} style={{ "--c": T.inertial }} onClick={() => setShowI((v) => !v)}>
-            <span className="sw" /> û&apos;s shadows on X, Y, Z (grey)
+            <span className="sw" /> û&apos;s shadows on X, Y, Z (gray)
           </button>
           <button type="button" className="toggle" aria-pressed={showX} style={{ "--c": T.rep.dcm }} onClick={() => setShowX((v) => !v)}>
             <span className="sw" /> X&apos;s shadows on the body axes

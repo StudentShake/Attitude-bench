@@ -20,14 +20,14 @@ The feeling to aim for: "oh, so *that's* what β does." It gets shared when a st
 |---|---|---|
 | Four themes | Dark and light, one toggle | Nobody needs Sepia |
 | Mono caps labels on everything | Plain sentence-case headings | Eyebrow labels read as AI boilerplate |
-| Square, 2–3 px radius, gray panels | Rounded cards, one colour per representation | It looked like a tax form |
+| Square, 2–3 px radius, gray panels | Rounded cards, one color per representation | It looked like a tax form |
 | Identity / Gimbal lock / 180° about y buttons | Reset and Random, both animated | Reset is what people mean; one-axis presets were arbitrary |
-| Middle-drag to orbit, nothing on touch | Corner axis triad (Fluent style): tap an axis to look down it, tap the centre for the iso view. Right-drag or two fingers to orbit | Works on a phone, matches what students already use in Fluent |
+| Middle-drag to orbit, nothing on touch | Corner axis triad (Fluent style): tap an axis to look down it, tap the center for the iso view. Right-drag or two fingers to orbit | Works on a phone, matches what students already use in Fluent |
 | Gimbal-lock meter, scalar-first toggle, body→inertial toggle, MRP shadow toggle | Removed | Not needed to learn the course material |
 | One tutorial chapter | Six chapters, each with drawings and a live demo | Pictures carry the explanation |
 | Test Prep "coming soon" | Working practice problems with worked solutions | The exam-week loop |
 
-## Colour code (used everywhere: 3D, cards, tutorial, practice)
+## Color code (used everywhere: 3D, cards, tutorial, practice)
 
 - Axes: x red, y green, z blue. Body frame solid, inertial frame dashed and faint, intermediate frames dashed.
 - Representations: **[Q] violet**, **α β γ cyan**, **SAR amber**, **q pink**. The SAR axis and its θ arc in 3D are amber too.

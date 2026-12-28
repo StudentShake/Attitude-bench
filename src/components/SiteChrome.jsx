@@ -4,15 +4,17 @@ import * as m from "motion/react-m";
 import { useThemeControls } from "../lib/theme.js";
 import { motionReady, SLIDE } from "../lib/motion.js";
 import { panelUsedHere } from "../lib/panelHere.js";
-import { Sun, Moon, Mark, Book, Cube, Film, Pencil, Stars } from "./Icons.jsx";
+import { Sun, Moon, Mark, Book, Cube, Film, Pencil } from "./Icons.jsx";
 
 const SECTIONS = [
   { to: "/tutorial", label: "Tutorial", Icon: Book },
   { to: "/playground", label: "Playground", Icon: Cube },
   { to: "/scenes", label: "Scenes", Icon: Film },
-  { to: "/sky", label: "Sky", Icon: Stars },
   { to: "/test-prep", label: "Test Prep", Icon: Pencil },
 ];
+
+/** Early versions. Only What's next links to them until they're released. */
+const EARLY = ["/sky", "/film"];
 
 export function ThemeToggle() {
   const { mode, toggle } = useThemeControls();
@@ -64,7 +66,7 @@ export function SiteNav() {
             </NavLink>
           ))}
         </nav>
-        <NavLink to="/whats-next" className={({ isActive }) => `nav-next${isActive ? " active" : ""}`}>What&apos;s next</NavLink>
+        <NavLink to="/whats-next" className={({ isActive }) => `nav-next${isActive || EARLY.includes(pathname) ? " active" : ""}`}>What&apos;s next</NavLink>
         <ThemeToggle />
       </div>
     </header>

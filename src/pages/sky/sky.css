@@ -48,7 +48,7 @@
 .sky-sat { animation: appear .4s .3s both; }
 .sky-sat path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
 .sky-sat.is-dark path { stroke-dasharray: 9 9; opacity: .7; }
-/* on a photo it's always night, so these are the dark theme's axis colours */
+/* on a photo it's always night, so these are the dark theme's axis colors */
 .sky-axes path, .sky-axes circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .sky-axes path.is-x { stroke: #FF6B6B; } .sky-axes path.is-y { stroke: #4ADE80; } .sky-axes circle.is-z, .sky-axes path.is-z { stroke: #5FA8FF; }
 .sky-axes text.is-x { fill: #FF6B6B; } .sky-axes text.is-y { fill: #4ADE80; } .sky-axes text.is-z { fill: #5FA8FF; }

@@ -84,7 +84,7 @@ export function readNumber(input) {
     if (!isFinite(value)) return no("That works out to something that isn't a finite number.");
     return { ok: true, value };
   } catch {
-    return no("Something is missing. Check the brackets and signs.");
+    return no("Something is missing. Check the parentheses and signs.");
   }
 }
 

@@ -17,7 +17,7 @@ const add = (a, b) => a.map((c, i) => c + b[i]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
-/* the craft as flat faces: [points, colour key, normal] in body axes */
+/* the craft as flat faces: [points, color key, normal] in body axes */
 const box = (c, h) => {
   const f = [];
   for (let i = 0; i < 3; i++) for (const s of [1, -1]) {

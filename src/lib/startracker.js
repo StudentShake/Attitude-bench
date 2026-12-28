@@ -2,7 +2,7 @@
  * startracker.js: a photo of stars in, the camera's attitude out.
  *
  *   1. findStars    what stands out from the sky around it, and exactly where
- *   2. guess        say two dots are these two catalogue stars. Two directions fix
+ *   2. guess        say two dots are these two catalog stars. Two directions fix
  *                   an attitude, so check it: do the other dots land on stars too?
  *   3. fit          least squares over every matched star: the attitude, the focal
  *                   length, and how much the lens bows straight lines
@@ -18,17 +18,17 @@ const RAD = Math.PI / 180;
 /* ---------- 1. find the stars ---------- */
 
 /**
- * Spots of light in a grey picture (numbers from 0 to 255, row by row).
+ * Spots of light in a gray picture (numbers from 0 to 255, row by row).
  * The sky's own brightness and noise are measured in small tiles, so a street
- * light's glow or a dark tree doesn't fool it. A spot's place is its centre of
+ * light's glow or a dark tree doesn't fool it. A spot's place is its center of
  * light, which is finer than one pixel.
  */
-export function findStars(grey, w, h, { sigma = 6, max = 400 } = {}) {
+export function findStars(gray, w, h, { sigma = 6, max = 400 } = {}) {
   // smooth a little: a star covers a few pixels, noise only one
   const s = new Float32Array(w * h), t = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
     const o = y * w;
-    for (let x = 0; x < w; x++) t[o + x] = (grey[o + (x ? x - 1 : 0)] + 2 * grey[o + x] + grey[o + (x < w - 1 ? x + 1 : x)]) / 4;
+    for (let x = 0; x < w; x++) t[o + x] = (gray[o + (x ? x - 1 : 0)] + 2 * gray[o + x] + gray[o + (x < w - 1 ? x + 1 : x)]) / 4;
   }
   for (let y = 0; y < h; y++) {
     const o = y * w, up = (y ? y - 1 : 0) * w, dn = (y < h - 1 ? y + 1 : y) * w;
@@ -49,14 +49,14 @@ export function findStars(grey, w, h, { sigma = 6, max = 400 } = {}) {
   }
   const noise = Float32Array.from(jitter).sort()[jitter.length >> 1];
   const floor = Math.max(0.4, noise * 0.6);
-  const skyAt = (x, y) => { // between tile centres, blend
+  const skyAt = (x, y) => { // between tile centers, blend
     const fx = Math.min(tw - 1, Math.max(0, x / tile - 0.5)), fy = Math.min(th - 1, Math.max(0, y / tile - 0.5));
     const i = Math.min(tw - 1, fx | 0), j = Math.min(th - 1, fy | 0), i1 = Math.min(tw - 1, i + 1), j1 = Math.min(th - 1, j + 1), a = fx - i, b = fy - j;
     const mix = (m) => (m[j * tw + i] * (1 - a) + m[j * tw + i1] * a) * (1 - b) + (m[j1 * tw + i] * (1 - a) + m[j1 * tw + i1] * a) * b;
     return [mix(sky), Math.max(floor, mix(jitter))];
   };
 
-  // every pixel above the threshold, joined to its neighbours
+  // every pixel above the threshold, joined to its neighbors
   const over = new Float32Array(w * h);
   for (let j = 0; j < h; j += 4) for (let i = 0; i < w; i += 4) {
     const [b, n] = skyAt(i + 2, j + 2), cut = b + sigma * n;
@@ -94,8 +94,8 @@ export function findStars(grey, w, h, { sigma = 6, max = 400 } = {}) {
 }
 
 /**
- * The catalogue as a moving camera sees it on that date. The Earth's own speed
- * shifts every star by up to 20.5 arcseconds, towards where we're heading.
+ * The catalog as a moving camera sees it on that date. The Earth's own speed
+ * shifts every star by up to 20.5 arcseconds, toward where we're heading.
  */
 export function asSeen(stars, ms) {
   const wind = earthVelocity(ms), v = new Float64Array(stars.v.length);
@@ -138,7 +138,7 @@ function sphereMap(v, n, tol) {
 
 /* ---------- 2. guess two, check the rest ---------- */
 
-/** Pairs of catalogue stars up to `far` apart, sorted by how far apart they are. */
+/** Pairs of catalog stars up to `far` apart, sorted by how far apart they are. */
 function pairsOf(v, n, far) {
   const cosFar = Math.cos(far), a = [], b = [], s = [];
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
@@ -158,12 +158,12 @@ function triad(a, b) {
 
 /**
  * Try one focal length. Returns the most convincing guesses: attitudes that put
- * many of the picture's brightest spots on catalogue stars.
+ * many of the picture's brightest spots on catalog stars.
  */
 function guessAt(f, spots, w, h, cat, keep, [from, to]) {
   const cx = w / 2, cy = h / 2, half = Math.atan(Math.hypot(cx, cy) / f), field = (4 * Math.atan(w / (2 * f)) * Math.atan(h / (2 * f))) / (4 * Math.PI) * 1.15;
-  // how deep to look: about 26 catalogue stars per picture to guess with, twice that to check with.
-  // In steps of a quarter, so that neighbouring lenses share one list of pairs
+  // how deep to look: about 26 catalog stars per picture to guess with, twice that to check with.
+  // In steps of a quarter, so that neighboring lenses share one list of pairs
   const nPair = Math.min(cat.n, Math.round(60 * 1.25 ** Math.max(0, Math.round(Math.log(26 / field / 60) / Math.log(1.25))))), nCheck = Math.min(cat.n, nPair * 2);
   const tol = Math.max(0.018 * half, 4 / f), far = Math.min(1.9, 2 * half * 1.03);
   let pairs = cat.pairs.get(nPair);
@@ -221,8 +221,8 @@ function solve(A, b) {
   return { x: inv.map((r) => r.reduce((s, v, j) => s + v * b[j], 0)), inv };
 }
 
-/** Catalogue stars that fall in the picture for this attitude and lens, brightest first. */
-function catalogueIn(Q, lens, w, h, cat, limit) {
+/** Catalog stars that fall in the picture for this attitude and lens, brightest first. */
+function catalogIn(Q, lens, w, h, cat, limit) {
   const out = [], { f, k1, cx, cy } = lens, rr = Math.hypot(w, h) / 2 / f;
   const back = Math.cos(Math.min(1.5, Math.atan(rr) * 1.12)), v = cat.v;
   for (let i = 0; i < cat.n && out.length < limit; i++) {
@@ -235,7 +235,7 @@ function catalogueIn(Q, lens, w, h, cat, limit) {
   return out;
 }
 
-/** Pair up catalogue stars and spots that are each other's nearest, within `tol` pixels. */
+/** Pair up catalog stars and spots that are each other's nearest, within `tol` pixels. */
 function pairUp(stars, spots, tol) {
   const near = new Int32Array(spots.length).fill(-1), dist = new Float64Array(spots.length).fill(Infinity), out = [];
   const mine = stars.map((s, a) => {
@@ -292,7 +292,7 @@ function refine(guess, spots, w, h, cat) {
   const some = spots.slice(0, 40);
   for (let round = 0; round < 14; round++) {
     const wide = round < 4, list = wide ? some : spots;
-    const stars = catalogueIn(Q, lens, w, h, cat, wide ? 60 : Math.round(spots.length * 1.4) + 20);
+    const stars = catalogIn(Q, lens, w, h, cat, wide ? 60 : Math.round(spots.length * 1.4) + 20);
     pairs = pairUp(stars, list, tol);
     if (pairs.length < 4) return null;
     const free = { f: pairs.length >= 5, k: round > 2 && pairs.length >= 10 };
@@ -303,7 +303,7 @@ function refine(guess, spots, w, h, cat) {
     tol = round < 2 ? Math.max(aim, tol * 0.7) : Math.max(aim, tol * 0.45);
   }
   // how likely is this many matches by luck? Judge on the stars that should be easiest to see
-  const stars = catalogueIn(Q, lens, w, h, cat, Math.min(40, spots.length)), hit = pairUp(stars, spots, tol).length;
+  const stars = catalogIn(Q, lens, w, h, cat, Math.min(40, spots.length)), hit = pairUp(stars, spots, tol).length;
   const p = Math.min(0.9, (spots.length * Math.PI * tol * tol) / (w * h));
   return { Q, lens, pairs, tol, rms: last.rms, inv: last.inv, free: last.free, luck: luck(stars.length, Math.max(0, hit - 3), p), looked: stars.length, hit };
 }

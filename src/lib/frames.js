@@ -13,7 +13,7 @@
  *   ENU    east, north, up at one place.
  *   CAM    x to the right of the picture, y down, z out through the lens.
  *
- * Angles are radians, distances kilometres, times are milliseconds of UTC since
+ * Angles are radians, distances kilometers, times are milliseconds of UTC since
  * 1970 (what Date gives you), and may carry a fraction.
  */
 import { M1, M2, M3, mul, transpose, RAD } from "./attitude.js";
@@ -150,7 +150,7 @@ export const j2000ToEnu = (ms, site, opts) => mul(ecefToEnu(site), mul(temeToEce
 
 /* ---------- directions ---------- */
 
-/** Azimuth from north towards east, and elevation above the horizon, of an ENU direction. */
+/** Azimuth from north toward east, and elevation above the horizon, of an ENU direction. */
 export const azEl = (v) => ({ az: wrap(Math.atan2(v[0], v[1])), el: Math.atan2(v[2], Math.hypot(v[0], v[1])) });
 export const fromAzEl = (az, el) => [Math.cos(el) * Math.sin(az), Math.cos(el) * Math.cos(az), Math.sin(el)];
 
@@ -206,7 +206,7 @@ export const aberrate = (u, v) => unit([u[0] + v[0], u[1] + v[1], u[2] + v[2]]);
 
 /**
  * J2000 to camera, from where the lens points (ra, dec) and which way up it is.
- * `roll` runs from celestial north to the top of the picture, towards east: what
+ * `roll` runs from celestial north to the top of the picture, toward east: what
  * plate solvers call "up is so many degrees east of north". Looking out at the
  * sky with north up, east is on the left, so a positive roll leans the camera
  * left. It is a 3-2-3 sequence: ra, 90° − dec, −90° − roll.
@@ -216,12 +216,12 @@ export const cameraQ = (ra, dec, roll) => mul(M3(-Math.PI / 2 - roll), mul(M2(Ma
 /** The other way: where a camera attitude points, and its roll. */
 export function pointingOf(Q) {
   const { ra, dec } = raDec(Q[2]);
-  // the top of the picture is −y; measure it from north, towards east
+  // the top of the picture is −y; measure it from north, toward east
   const north = [-Math.sin(dec) * Math.cos(ra), -Math.sin(dec) * Math.sin(ra), Math.cos(dec)], east = [-Math.sin(ra), Math.cos(ra), 0];
   return { ra, dec, roll: wrap(Math.atan2(-dot(Q[1], east), -dot(Q[1], north))) };
 }
 
-/** A lens: focal length f and centre (cx, cy) in pixels, and k1, how much the edges bow. */
+/** A lens: focal length f and center (cx, cy) in pixels, and k1, how much the edges bow. */
 export function project(lens, c) {
   if (c[2] <= 1e-6) return null; // behind the camera
   const x = c[0] / c[2], y = c[1] / c[2], bow = 1 + (lens.k1 || 0) * (x * x + y * y);

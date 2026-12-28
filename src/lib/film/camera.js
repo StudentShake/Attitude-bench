@@ -13,7 +13,7 @@ import { RE, add, clamp, ease, len, mix, placeAt, scale, spin } from "./world.js
 
 export const LENS = { fov: 32, aspect: 16 / 9 }; // degrees from top to bottom
 const TAN = Math.tan((LENS.fov / 2) * RAD);
-export const NEAR = { charge: 2.8, photo: 3.35, send: 3.35, edge: 2.7, star: 3.1, turn: 0.4, far: 17 }; // metres from the spacecraft. From far away it's drawn bigger than life, or it would be a dot
+export const NEAR = { charge: 2.8, photo: 3.35, send: 3.35, edge: 2.7, star: 3.1, turn: 0.4, far: 17 }; // meters from the spacecraft. From far away it's drawn bigger than life, or it would be a dot
 const WIDE = 46000, EARTH = [0.36, -0.03], MIDDLE = { charge: [0.3, 0.06], photo: [0.3, 0.36], send: [0.3, 0.36], edge: [0.3, 0.08], star: [0.32, -0.12] };
 
 const ray = (ax, ay) => unit([ax * TAN * LENS.aspect, ay * TAN, -1]);
@@ -41,7 +41,7 @@ const toQ = (c) => {
 };
 const fromQ = ([w, x, y, z]) => ({ right: [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)], top: [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)], back: [2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)] });
 const slerp = (a, b, x) => { const d = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], -1, 1), w = Math.acos(d), s = Math.sin(w), p = s < 1e-6 ? 1 - x : Math.sin((1 - x) * w) / s, q = s < 1e-6 ? x : Math.sin(x * w) / s, r = a.map((v, i) => v * p + b[i] * q), n = Math.hypot(...r); return r.map((v) => v / n); };
-/* q and -q are the same attitude, and which one you pick decides which way round a blend goes. So it's picked once, next to a fixed reference, and kept */
+/* q and -q are the same attitude, and which one you pick decides which way around a blend goes. So it's picked once, next to a fixed reference, and kept */
 const like = (q, ref) => (q[0] * ref[0] + q[1] * ref[1] + q[2] * ref[2] + q[3] * ref[3] < 0 ? q.map((v) => -v) : q);
 export const swing = (a, b) => { const p = toQ(a), q = toQ(b); return (2 * Math.acos(Math.min(1, Math.abs(p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3])))) / RAD; };
 
@@ -68,7 +68,7 @@ function places(orbit, job) {
     for (let az = 0; az < 360; az += 12) for (const el of [7, 12, 18]) out.push({ az, el, from: (t) => stand(orbit, t, az, el) });
   } else {
     /* over its shoulder: behind the pointing line, and off to one side so the target isn't hidden. The camera follows
-       the target's bearing averaged over a third of the hold, so it glides past the closest moment instead of whipping round. */
+       the target's bearing averaged over a third of the hold, so it glides past the closest moment instead of whipping around. */
     const low = job.kind === "star" ? -62 : 5, n = 60, len0 = job.b - job.a, raw = Array.from({ length: n + 1 }, (_, k) => { const t = mix(job.a, job.b, k / n); return compass(orbit, t, scale(aimOf(orbit, job, t), -1)); });
     for (const side of [-34, -26, -18, -10, 10, 18, 26, 34]) for (const lift of job.kind === "star" ? [-12, 12, 18] : [-10, -14, -18]) {
       const dir = raw.map((b) => { const el = clamp(b.el + lift, low, 52) * RAD, az = (b.az + side) * RAD; return [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)]; });
@@ -136,7 +136,7 @@ function farView(plan, t, next, keep, middle) {
     all.push({ cost, cam });
   }
   all.sort((a, b) => a.cost - b.cost);
-  /* the best one whose flight never dips towards the ground */
+  /* the best one whose flight never dips toward the ground */
   for (const { cam } of all.slice(0, 400)) {
     let low = 1e9;
     for (let k = 1; k < 20; k++) { const w = k / 20; for (const o of [w, w * w, Math.sqrt(w)]) { const a = toQ(next), c = fromQ(slerp(a, like(toQ(cam), a), o)); low = Math.min(low, len(farther(c, here, middle, w).pos)); } }
@@ -145,7 +145,7 @@ function farView(plan, t, next, keep, middle) {
   return all[0].cam;
 }
 
-const LOG = 420, far = (a, b, x) => Math.exp(mix(Math.log(a + LOG), Math.log(b + LOG), x)) - LOG; // even steps to the eye, from metres to the whole orbit
+const LOG = 420, far = (a, b, x) => Math.exp(mix(Math.log(a + LOG), Math.log(b + LOG), x)) - LOG; // even steps to the eye, from meters to the whole orbit
 /** The camera's place when it looks at the whole Earth. */
 const farPos = (cam) => scale(world(cam, ray(...EARTH)), -WIDE);
 

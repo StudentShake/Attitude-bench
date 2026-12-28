@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Page } from "../../components/SiteChrome.jsx";
 import Seg from "../../components/Seg.jsx";
+import Early from "../../components/Early.jsx";
 import Wip from "../../components/Wip.jsx";
 import { usePref, useTitle } from "../../lib/hooks.js";
 import { readOrbits } from "../../lib/satellites.js";
@@ -38,6 +39,7 @@ export default function Sky() {
       <div className="wrap sky-wrap">
         <div className="sky-top">
           <div>
+            <Early part="fun" />
             <h1>{HEAD[tab][0]} <Wip /></h1>
             <p className="lede">{HEAD[tab][1]}</p>
           </div>
@@ -47,7 +49,7 @@ export default function Sky() {
         <div hidden={tab !== "tracker"}><Tracker worker={worker} orbits={orbits} place={place} onNumbers={setCamera} openFinder={openFinder} /></div>
         {tab === "find" && <Finder active orbits={orbits} setOrbits={setOrbits} place={place} setPlace={setPlace} picked={picked} setPicked={setPicked} when={when} setWhen={setWhen} />}
         {tab === "frames" && <Frames orbits={orbits} place={place} picked={picked} when={when} camera={camera} example={example} />}
-        <p className="sky-credits">Star map: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>, from Hipparcos. Orbits: <a href="https://celestrak.org">CelesTrak</a>. SGP4: <a href="https://github.com/shashwatak/satellite-js">satellite.js</a>. <a href="/assets/third-party.txt">Licences</a>.</p>
+        <p className="sky-credits">Star map: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>, from Hipparcos. Orbits: <a href="https://celestrak.org">CelesTrak</a>. SGP4: <a href="https://github.com/shashwatak/satellite-js">satellite.js</a>. <a href="/assets/third-party.txt">Licenses</a>.</p>
       </div>
     </Page>
   );

@@ -15,13 +15,13 @@ function dice(seed) {
   return { next, bell: () => (next() + next() + next() + next() + next() + next() - 3) * 1.414 };
 }
 
-/** A star's tint from its B − V colour: blue-white through yellow to orange. */
+/** A star's tint from its B − V color: blue-white through yellow to orange. */
 function tint(bv) {
   const t = Math.max(-0.3, Math.min(1.9, bv));
   return [Math.min(1, 0.72 + 0.3 * (t + 0.3)), Math.min(1, 0.86 + 0.12 * (t < 0.5 ? t + 0.3 : 1.3 - t)), Math.max(0.5, 1.02 - 0.3 * Math.max(0, t))];
 }
 
-// the galaxy's north pole and its centre, in J2000
+// the galaxy's north pole and its center, in J2000
 const GALAXY = { pole: fromRaDec(192.8595 * RAD, 27.1284 * RAD), heart: fromRaDec(266.405 * RAD, -28.936 * RAD) };
 
 /** East, north, up to camera: azimuth and elevation of the lens, and how far the picture leans. */
@@ -38,12 +38,12 @@ export function takePhoto({ w = 1600, h = 1200, f = 1100, k1 = 0, look, site, op
   const steps = Math.max(3, Math.ceil(seconds * 2)), at = (i) => open + (seconds * 1000 * (i + 0.5)) / steps, wind = earthVelocity(open);
   const qAt = (ms) => mul(body, j2000ToEnu(ms, site, opts));
 
-  const drop = (px, py, amount, colour, soft = 1.15) => {
+  const drop = (px, py, amount, color, soft = 1.15) => {
     const r = Math.min(26, Math.ceil(soft * 3 + Math.sqrt(Math.max(0, Math.log(1 + amount / 3))) * soft)), x0 = Math.floor(px), y0 = Math.floor(py), k = -1 / (2 * soft * soft);
     for (let y = Math.max(0, y0 - r); y <= Math.min(h - 1, y0 + r); y++) for (let x = Math.max(0, x0 - r); x <= Math.min(w - 1, x0 + r); x++) {
       const d2 = (x + 0.5 - px) ** 2 + (y + 0.5 - py) ** 2, v = amount * (Math.exp(k * d2) + 0.012 / (1 + (d2 / 9) ** 1.5)); // a sharp core and a faint halo
       if (v < 0.02) continue;
-      const o = 3 * (y * w + x); light[o] += v * colour[0]; light[o + 1] += v * colour[1]; light[o + 2] += v * colour[2];
+      const o = 3 * (y * w + x); light[o] += v * color[0]; light[o + 1] += v * color[1]; light[o + 2] += v * color[2];
     }
   };
 
@@ -75,7 +75,7 @@ export function takePhoto({ w = 1600, h = 1200, f = 1100, k1 = 0, look, site, op
   const mid = open + seconds * 500, pole = apply(qAt(mid), GALAXY.pole), heart = apply(qAt(mid), GALAXY.heart);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const X = (x - lens.cx) / f, Y = (y - lens.cy) / f, n = Math.sqrt(1 + X * X + Y * Y), out = (pole[0] * X + pole[1] * Y + pole[2]) / n, near = (heart[0] * X + heart[1] * Y + heart[2]) / n;
-    // the Milky Way: a soft band along the galaxy's plane, brighter towards its middle, with a few dark clouds
+    // the Milky Way: a soft band along the galaxy's plane, brighter toward its middle, with a few dark clouds
     const cloud = 0.75 + 0.25 * Math.sin(9 * near + 14 * out) * Math.sin(23 * near - 11 * out + 1.3), way = milky * (0.55 + 0.45 * near) * cloud * Math.exp(-((out / 0.13) ** 2));
     const up = Math.max(0, upAt(x, y)), low = haze * (13 + 34 * Math.exp(-up * 3.4)), o = y * w + x, g = rnd.bell() * noise;
     data[4 * o] = low * 0.72 + way + light[3 * o] + g + rnd.bell() * 0.8;
@@ -86,8 +86,8 @@ export function takePhoto({ w = 1600, h = 1200, f = 1100, k1 = 0, look, site, op
   return { w, h, data, truth: { Q: qAt(mid), lens, mid, sats: drawn } };
 }
 
-/** Colour pixels to the grey picture the tracker wants. */
-export function toGrey(data, w, h) {
+/** Color pixels to the gray picture the tracker wants. */
+export function toGray(data, w, h) {
   const g = new Float32Array(w * h);
   for (let i = 0; i < g.length; i++) g[i] = (data[4 * i] + data[4 * i + 1] + data[4 * i + 2]) / 3;
   return g;

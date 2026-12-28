@@ -93,7 +93,6 @@ const PLACES = [
   { to: "/tutorial", Pic: Pages, name: "Tutorial", line: "Six short chapters in the order the course teaches them, each with something to turn." },
   { to: "/playground", Pic: Craft, name: "Playground", line: "Drag, type, or replay any attitude as three turns or one." },
   { to: "/scenes", Pic: Strip, name: "Scenes", line: "Line up slews on a timeline and see how fast the spacecraft has to turn." },
-  { to: "/sky", Pic: Night, name: "Sky", wip: true, line: "Photograph the stars and get your phone's attitude. Or ask where a satellite is." },
   { to: "/test-prep", Pic: Ticks, name: "Test Prep", line: "Fresh conversion problems, or check the numbers from your own homework." },
 ];
 
@@ -123,10 +122,10 @@ export default function Landing() {
 
       <section className="wrap" style={{ marginTop: 60 }}>
         <div className="places">
-          {PLACES.map(({ to, Pic, name, line, wip }) => (
+          {PLACES.map(({ to, Pic, name, line }) => (
             <Link key={to} to={to} className="place">
               <Pic />
-              <h2>{name}{wip && <> <Wip /></>}</h2>
+              <h2>{name}</h2>
               <p>{line}</p>
             </Link>
           ))}
@@ -136,7 +135,7 @@ export default function Landing() {
       <section className="wrap" style={{ marginTop: 60 }}>
         <h2>Four ways to write one attitude</h2>
         <p className="dim" style={{ maxWidth: 640, margin: "10px 0 18px" }}>
-          They all carry the same information, and each is handy for a different job. Each keeps its colour everywhere on the site.
+          They all carry the same information, and each is handy for a different job. Each keeps its color everywhere on the site.
         </p>
         <div className="reps">
           {FOUR.map((r) => {
@@ -192,17 +191,6 @@ function Pages() {
           <rect x="28" y={15.5 + i * 10} width={18 - (i % 2) * 6} height="5" rx="2.5" fill="var(--line)" />
         </g>
       ))}
-    </svg>
-  );
-}
-
-function Night() {
-  return (
-    <svg width="74" height="64" viewBox="0 0 74 64" aria-hidden="true">
-      <rect x="19" y="4" width="36" height="56" rx="7" fill="#0D1322" stroke="var(--edge)" strokeWidth="2.4" />
-      <path d="M26 42L33 27L42 31L48 16" fill="none" stroke="#7FA6F5" strokeWidth="1.8" strokeLinejoin="round" />
-      {[[26, 42, 2.6], [33, 27, 2.2], [42, 31, 2], [48, 16, 2.9], [28, 14, 1.1], [45, 47, 1.3], [36, 51, 1], [25, 32, 0.9], [39, 19, 1]].map(([x, y, r]) => <circle key={`${x},${y}`} cx={x} cy={y} r={r} fill="#fff" />)}
-      <circle cx="48" cy="16" r="6.4" fill="none" stroke="#fff" strokeWidth="1.5" />
     </svg>
   );
 }

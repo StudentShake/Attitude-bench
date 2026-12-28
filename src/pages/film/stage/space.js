@@ -3,7 +3,7 @@
  * Each pixel is a ray from the camera, so the Earth's edge is exact from any height and there's no mesh to show.
  *
  * Pictures: NASA Blue Marble (June, with relief and sea floor), NASA Black Marble 2016, and the glow of the
- * Milky Way from NASA's Deep Star Maps 2020. Stars to magnitude 9.6 from the Hipparcos catalogue, through d3-celestial.
+ * Milky Way from NASA's Deep Star Maps 2020. Stars to magnitude 9.6 from the Hipparcos catalog, through d3-celestial.
  */
 import * as THREE from "three";
 
@@ -55,7 +55,7 @@ void main() {
     if (id.r > 0.) { vec2 q = (f * 1080. + 4.) / 1088.; vec2 sc = vec2(20., -10.) * 1080. / 1088.; c = textureGrad(tiles, vec3(q, floor(id.r * 255. + .5) - 1.), dx * sc, dy * sc).rgb; }
     if (id.g > 0.) { vec2 q = (f * 540. + 4.) / 548.; vec2 sc = vec2(20., -10.) * 540. / 548.; city = textureGrad(nights, vec3(q, floor(id.g * 255. + .5) - 1.), dx * sc, dy * sc).r; }
     float w = smoothstep(1.25, 1.75, (c.b + .0004) / (max(c.r, c.g) + .0004)); /* only the sea is this much bluer than it is green */
-    float lum = dot(c, vec3(.3, .55, .15)); c = mix(mix(vec3(lum), c, 1.12), mix(vec3(lum * .9), c, .82) * vec3(.34, .47, .56), w); /* a little more colour on land, a darker sea */
+    float lum = dot(c, vec3(.3, .55, .15)); c = mix(mix(vec3(lum), c, 1.12), mix(vec3(lum * .9), c, .82) * vec3(.34, .47, .56), w); /* a little more color on land, a darker sea */
     float fine = noise(uv * vec2(43200., 21600.) * .5) * .6 + noise(uv * vec2(43200., 21600.) * 1.3) * .4; c *= 1. + (fine - .5) * mix(.30, .05, w) * smoothstep(.0016, .0002, length(dx) * 2.); /* grain below what the picture can show */
     vec3 sun = sunThrough(p * 1.00002); float day1 = max(mu, 0.);
     vec3 light = 5.6 * sun * day1 / PI * 1.35 + vec3(.10, .15, .26) * smoothstep(-.12, .35, mu) * .55; c = c / (1. + .55 * dot(c, vec3(.33))); /* snow stays readable */

@@ -3,16 +3,16 @@
 Two kinds of movement live on this site, and they never share code.
 
 - **The spacecraft.** Every turn is a pure function of time in `src/lib/director.js` and `src/lib/scenes.js`, built on the verified library. No animation library touches it, so the picture and the numbers cannot drift apart.
-- **The interface.** Highlights, panels, blocks and ticks. These use [Motion](https://motion.dev) 15 (MIT licence), through the few helpers in `src/lib/motion.js`.
+- **The interface.** Highlights, panels, blocks and ticks. These use [Motion](https://motion.dev) 15 (MIT license), through the few helpers in `src/lib/motion.js`.
 
 ## Why Motion
 
-Compared on 27 December 2026. Sizes are compressed (gzip). Those of the first five were measured with the same bundler settings.
+Compared on December 27, 2026. Sizes are compressed (gzip). Those of the first five were measured with the same bundler settings.
 
-| Option | Size | Licence | Fit for this site |
+| Option | Size | License | Fit for this site |
 |---|---|---|---|
 | **Motion 15.0.3** | 6.6 kB with the page, 41 kB after it is idle | MIT | Everything needed in one place: dragging blocks into a new order while the others make room, things that animate as they leave, highlights that slide, one switch for reduced motion |
-| GSAP 3.15.1 | 27 kB | Own licence, free of charge | Strong for long choreographed timelines, which the site's own engine already does. The licence excludes tools that compete with its owner, Webflow |
+| GSAP 3.15.1 | 27 kB | Own license, free of charge | Strong for long choreographed timelines, which the site's own engine already does. The license excludes tools that compete with its owner, Webflow |
 | anime.js 5.1.0 | 17.5 kB | MIT | Works outside React, so every use needs an effect and a clean-up |
 | React Spring 10.1.2 | 16.9 kB | MIT | Good springs. No layout animation and no reordering |
 | AutoAnimate 0.11 | 4.1 kB | MIT | Small and simple for lists. No dragging and little control |

@@ -9,7 +9,7 @@ import { RAD } from "./attitude.js";
 const COLUMNS = [
   "photo", "width_px", "height_px", "middle_utc", "exposure_s", "latitude_deg", "longitude_deg", "height_km",
   "ra_deg", "dec_deg", "roll_deg", "focal_px", "bow_k1", "stars_matched", "fit_px",
-  "satellite", "catalogue_number", "orbit_epoch_utc", "range_km", "sunlit", "orbit_x_px", "orbit_y_px",
+  "satellite", "catalog_number", "orbit_epoch_utc", "range_km", "sunlit", "orbit_x_px", "orbit_y_px",
   "streak_x_px", "streak_y_px", "streak_ra_deg", "streak_dec_deg", "side_arcsec", "along_s",
 ];
 const cell = (v) => { const s = v === null || v === undefined ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };

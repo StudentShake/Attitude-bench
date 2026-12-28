@@ -5,8 +5,8 @@ Spin a spacecraft and watch its attitude written four ways at once: the directio
 - **Tutorial**: six short chapters in course order, each with drawings and something to play with.
 - **Playground**: drag the spacecraft or type into any card. Play a 3-2-1 sequence one turn at a time, or the same attitude as a single SAR turn. Tap an axis in the corner triad to look down it.
 - **Scenes**: line up to eight slews on a timeline, choose the path and timing of each, drag them into a new order, and see the turn rate against a limit. Save a plan as a `.scene.json` file or share it as a link.
-- **Sky** (WIP): photograph the stars and get your camera's attitude, find where to look for a satellite, and follow every turn between an orbit file and a photo. See `docs/SKY.md`.
-- **Film** (WIP): pick a few jobs and a date, and it films a CubeSat doing them in one lap, then saves an MP4. See `docs/FILM.md`.
+- **Sky** (early version, linked only from What's next): photograph the stars and get your camera's attitude, find where to look for a satellite, and follow every turn between an orbit file and a photo. See `docs/SKY.md`.
+- **Film** (early version, linked only from What's next): pick a few jobs and a date, and it films a CubeSat doing them in one lap, then saves an MP4. See `docs/FILM.md`.
 - **Test Prep**: generated conversion problems, graded, with the working and a hint when the slip is a common one. It also checks numbers from your own homework.
 - **What's next**: the roadmap for visitors, with short clips of what just landed and designs of what comes later. Anything marked WIP isn't finished yet.
 

@@ -22,8 +22,8 @@ function check(spec, name) {
   for (const j of jobs) {
     const at = Math.abs(dot([0, 1, 2].map((k) => faceOf(j)[0] * j.at(j.a)[0][k] + faceOf(j)[1] * j.at(j.a)[1][k] + faceOf(j)[2] * j.at(j.a)[2][k]), j.kind === "charge" ? orbit.sun : j.kind === "edge" ? orbit.ahead(j.a) : j.kind === "star" ? j.dir : (() => { const v = add(placeAt(orbit, j.place, j.a), orbit.pos(j.a), -1), r = len(v); return v.map((c) => c / r); })()) - 1);
     ok(at < 1e-9, `${name}: ${j.kind} points where it says`); ok(orthogonalityError(j.at(j.b)) < 1e-12, `${name}: ${j.kind} is a proper rotation`);
-    if (j.kind === "send") ok(heightFrom(orbit, j.place, j.centre).el > 15, `${name}: the station can hear it`);
-    if (j.kind === "photo") ok(dot(placeAt(orbit, j.place, j.centre), orbit.sun) > 0, `${name}: the photo is taken in daylight`);
+    if (j.kind === "send") ok(heightFrom(orbit, j.place, j.center).el > 15, `${name}: the station can hear it`);
+    if (j.kind === "photo") ok(dot(placeAt(orbit, j.place, j.center), orbit.sun) > 0, `${name}: the photo is taken in daylight`);
   }
   /* 2. every turn goes the short way, joins up at both ends, and stays inside the limit */
   turns.forEach((m, i) => {

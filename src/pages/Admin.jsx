@@ -135,7 +135,7 @@ export default function Admin() {
               <Fold title="Measures"><Rows head={["Measure", "Today", "Target"]} rows={MEASURES} /></Fold>
               <Fold title="Risks"><Rows head={["Risk", "Likelihood", "Response"]} rows={RISKS} /></Fold>
               <Fold title="Parked ideas"><Rows head={["Idea", "Why it waits"]} rows={PARKED} /></Fold>
-              <Fold title="What changed since 15 December"><Rows head={["Subject", "Before", "Now", "Reason"]} rows={CHANGES} /></Fold>
+              <Fold title="What changed since December 15"><Rows head={["Subject", "Before", "Now", "Reason"]} rows={CHANGES} /></Fold>
               <p className="rm-edition">Edition of {EDITION}. The plan lives in <code>src/data/plan.js</code>.{LAST_TICK && ` Last tick published ${LAST_TICK.slice(0, 10)}.`}</p>
             </div>
           </div>

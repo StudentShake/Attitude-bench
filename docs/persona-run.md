@@ -32,6 +32,6 @@ Page errors during the run: none
 
 ## Stuck points found and fixed
 
-- **Task 2 failed on the first run.** Typing q₁ to q₄ one box at a time renormalised the quaternion after every box, so the other three numbers changed under the student's fingers and the result was α β γ = 89.23°, 5.81°, 78.40°. The cards now keep what you typed on screen until the attitude changes some other way, and say so when the typed vector isn't unit length. Same fix for the DCM and SAR cards. Second run: 90°, 0°, 90°, as above.
+- **Task 2 failed on the first run.** Typing q₁ to q₄ one box at a time renormalized the quaternion after every box, so the other three numbers changed under the student's fingers and the result was α β γ = 89.23°, 5.81°, 78.40°. The cards now keep what you typed on screen until the attitude changes some other way, and say so when the typed vector isn't unit length. Same fix for the DCM and SAR cards. Second run: 90°, 0°, 90°, as above.
 - **Test Prep counted an empty check as a wrong attempt.** Checking with nothing typed now asks for an answer first and doesn't touch the score.
 - **The scene caption covered the Random button** on laptop widths. It now sits top-right on wide screens and under the buttons on phones.

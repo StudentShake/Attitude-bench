@@ -55,7 +55,7 @@ function fromTle(name, a, b) {
 
 /**
  * Read an orbit file: TLE, TLE with names (3LE), or the newer OMM data as CSV or
- * JSON. TLEs hold five characters of catalogue number, so objects numbered above
+ * JSON. TLEs hold five characters of catalog number, so objects numbered above
  * 99999 are only complete in CSV and JSON.
  */
 export function readOrbits(text) {
@@ -160,7 +160,7 @@ export function nextPass(sat, from, site, { minEl = 10 * RAD, hours = 24, step =
 
 /**
  * Which satellites cross a picture, and where. `Q` is J2000 to camera and `lens`
- * the camera's, both from the star tracker. The whole catalogue is checked once,
+ * the camera's, both from the star tracker. The whole catalog is checked once,
  * at the middle of the exposure; only what is near the picture is followed from
  * the shutter opening to it closing.
  */

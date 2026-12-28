@@ -4,7 +4,7 @@ import { SLIDE } from "../lib/motion.js";
 
 /**
  * One choice out of a few. The highlight slides to the one you pick.
- * @param options  [[value, text, colour?], …]
+ * @param options  [[value, text, color?], …]
  * @param skip     a value that can't be picked right now
  */
 export default function Seg({ label, labelledBy, value, onChange, options, className = "", skip, as: Box = "div", style }) {

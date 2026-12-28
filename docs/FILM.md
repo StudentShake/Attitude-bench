@@ -2,6 +2,8 @@
 
 `/film` makes a short film of one spacecraft, one lap and a few jobs. You pick the jobs. It finds when each one can happen, turns the spacecraft from one to the next, flies the camera, writes the words and saves an MP4. Everything runs in the browser, and nothing is uploaded.
 
+This is an early version. Until it's released, only What's next links to it, it isn't in the menu, and search engines are told to skip it.
+
 It says WIP because it only flies its own invented CubeSat on one orbit. It can't open your Scenes plan yet, and it hasn't been tried on many phones.
 
 ## The standard
@@ -11,7 +13,7 @@ A film from here should look like it came out of mission software. These are the
 **What you see**
 
 1. **The sky is full.** 101,156 real stars and a real Milky Way, all where they belong on the film's date.
-2. **The Earth is a photograph.** NASA's map at 21,600 pixels round the middle, with the sharp pieces loaded first where the film flies over. City lights come on at night.
+2. **The Earth is a photograph.** NASA's map at 21,600 pixels around the middle, with the sharp pieces loaded first where the film flies over. City lights come on at night.
 3. **One Sun.** It lights the Earth and the spacecraft from the same place, turns red at the edge and goes out in the shadow.
 4. **The spacecraft survives a close-up.** Cells, bolts, hinges, lens and antenna are all built as parts, so 4K shows more, not blur.
 
@@ -21,7 +23,7 @@ A film from here should look like it came out of mission software. These are the
 6. **Turns are real turns.** The spacecraft speeds up, turns and slows down again. It never passes 1.5°/s, and the date in the corner says how fast time is running.
 7. **You see every turn.** Each one gets at least 3.6 seconds, bigger ones get more, and the camera stays with the spacecraft.
 8. **No cuts.** A long wait is sped up instead.
-9. **The camera stays level** and never swings faster than 40°/s. It follows the spacecraft the whole way round.
+9. **The camera stays level** and never swings faster than 40°/s. It follows the spacecraft the whole way around.
 
 **What it says**
 
@@ -82,8 +84,8 @@ The other half is choosing well. A CubeSat can point its camera at the ground wi
 ## Where the pictures come from
 
 - Earth by day: NASA Blue Marble, June 2004, with relief and sea floor. City lights: NASA Black Marble 2016. Milky Way: NASA Deep Star Maps 2020. NASA doesn't endorse this site.
-- Stars: the Hipparcos catalogue, through d3-celestial 0.7.35.
+- Stars: the Hipparcos catalog, through d3-celestial 0.7.35.
 - MP4 writing: Mediabunny 1.66.8.
 - Lettering: B612, DINish, Jost, Michroma, Titillium Web, Share Tech Mono and STIX Two, all under the SIL Open Font License.
 
-Every licence is in `public/assets/third-party.txt`.
+Every license is in `public/assets/third-party.txt`.

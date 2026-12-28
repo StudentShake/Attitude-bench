@@ -54,7 +54,7 @@ export default function Frames({ orbits, place, picked, when, camera, example })
 
       <div className="sky-chain">
         <Stop n="1" name="TEME" sub="True equator, mean equinox" top>
-          <p>SGP4 turns the orbit file into a place in this frame. The Earth is at the centre, and the axes don&apos;t turn with it.</p>
+          <p>SGP4 turns the orbit file into a place in this frame. The Earth is at the center, and the axes don&apos;t turn with it.</p>
           <Row label="Satellite" v={km(s.r)} unit="km" />
         </Stop>
 
@@ -100,7 +100,7 @@ export default function Frames({ orbits, place, picked, when, camera, example })
             </li>
           ))}
         </ul>
-        <p className="sky-lead">The top one looks harmless, because the two frames are only {fmt(all.theta, 2)}° apart. But you&apos;re standing {Math.round(Math.hypot(...me)).toLocaleString("en-GB")} km from the centre, so that small turn moves you {fmt(moved, 0)} km. From {fmt(range, 0)} km away, that&apos;s a lot. Do the subtraction in one frame, then change frames.</p>
+        <p className="sky-lead">The top one looks harmless, because the two frames are only {fmt(all.theta, 2)}° apart. But you&apos;re standing {Math.round(Math.hypot(...me)).toLocaleString("en-GB")} km from the center, so that small turn moves you {fmt(moved, 0)} km. From {fmt(range, 0)} km away, that&apos;s a lot. Do the subtraction in one frame, then change frames.</p>
       </section>
     </div>
   );
