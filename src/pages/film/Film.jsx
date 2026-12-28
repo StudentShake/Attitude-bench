@@ -104,12 +104,13 @@ export default function Film() {
 
 const Arrow = ({ down }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={down ? "M12 5v14M6 13l6 6 6-6" : "M12 19V5M6 11l6-6 6 6"} /></svg>;
 const nameOf = (film, g) => (g.kind === "intro" ? "Opening" : g.kind === "outro" ? "Closing" : g.kind === "turn" ? `${Math.round(film.plan.turns[g.turn].angle)}°` : film.plan.jobs[g.job].quiet ? "Waiting" : JOBS[film.plan.jobs[g.job].kind].name);
+const numberOf = (film, g) => (g.job != null && !film.plan.jobs[g.job].quiet ? 1 + film.plan.jobs.slice(0, g.job).filter((j) => !j.quiet).length : "");
 const where = (film, t) => { const g = film.clock.segs.find((q) => t < q.s1) || film.outro, n = nameOf(film, g); return g.kind === "turn" ? `turning ${n}` : n; };
 
 function Transport({ film, playing, toggle, jump, now, slider, clock, full, busy }) {
   return (
     <div className="fm-bar">
-      <div className="fm-parts">{film.clock.segs.map((g, i) => <button key={i} type="button" className={`fm-part fm-${g.kind}`} aria-current={i === now ? "true" : undefined} aria-label={g.kind === "turn" ? `Go to the turn of ${nameOf(film, g)}` : `Go to ${nameOf(film, g)}`} style={{ flexGrow: g.S, "--c": g.job != null ? COLOURS[film.plan.jobs[g.job].kind] : undefined }} disabled={busy} onClick={() => jump(g.s0 + (g.kind === "hold" ? 0.02 : 0))}><span className="fm-all">{nameOf(film, g)}</span><span className="fm-few" aria-hidden="true">{g.job != null && !film.plan.jobs[g.job].quiet ? 1 + film.plan.jobs.slice(0, g.job).filter((j) => !j.quiet).length : ""}</span></button>)}</div>
+      <div className="fm-parts">{film.clock.segs.map((g, i) => <button key={i} type="button" className={`fm-part fm-${g.kind}`} aria-current={i === now ? "true" : undefined} aria-label={g.kind === "turn" ? `Go to the turn of ${nameOf(film, g)}` : numberOf(film, g) ? `Go to job ${numberOf(film, g)}, ${nameOf(film, g)}` : `Go to ${nameOf(film, g)}`} style={{ flexGrow: g.S, "--c": g.job != null ? COLOURS[film.plan.jobs[g.job].kind] : undefined }} disabled={busy} onClick={() => jump(g.s0 + (g.kind === "hold" ? 0.02 : 0))}><span className="fm-all">{nameOf(film, g)}</span><span className="fm-few" aria-hidden="true">{numberOf(film, g)}</span></button>)}</div>
       <input ref={slider} className="fm-slide" type="range" min="0" max={film.length} step="0.05" defaultValue="0" aria-label="Moment in the film" disabled={busy} onChange={(e) => jump(+e.target.value)} />
       <div className="fm-keys"><button type="button" className="fm-play" onClick={toggle} disabled={busy}>{playing ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>}{playing ? "Pause" : "Play"}</button><span className="fm-time num" ref={clock}>0:00 / {clockText(film.length)}</span>{full && <button type="button" className="fm-full" onClick={full}>Full screen</button>}</div>
     </div>

@@ -84,7 +84,7 @@ export const PHASES = [
         { id: "2.3", name: "A question in every section", hours: 6, text: "The reader predicts, then watches. One exercise exists in the Euler chapter as a pattern.", shows: "guess-then-watch" },
       ] },
       { when: "15 to 19 Mar, spring break", from: "2027-03-15", to: "2027-03-19", steps: [
-        { id: "2.4", name: "Video export", hours: 6, text: "MP4, GIF or a still picture, made on the user's own computer.", shows: "export" },
+        { id: "2.4", name: "Video export", hours: 6, text: "MP4, GIF or a still picture, made on the user's own computer. The Film page already writes an MP4 in the browser, so this step can reuse it for Scenes and the Playground.", shows: "export" },
         { id: "2.5", name: "Your own spacecraft", hours: 8, text: "Open a GLB model, set its size and axes, and name the parts that point.", shows: "model" },
       ] },
       { when: "22 Mar to 9 Apr", from: "2027-03-22", to: "2027-04-09", steps: [
@@ -198,9 +198,9 @@ export const FUN = {
 /** Far off, and what the rest leads to. Counted apart too, and never shown under Next up. */
 export const GOAL = {
   id: "goal", name: "End goal", span: "No dates",
-  intro: "The end goal is to make a film of a whole mission here, of the kind a team shows at a design review: chapters, captions, charts and a camera that flies from the whole orbit to a close-up. It is a long way off and has no date. The film on What's next is a design, but the plan in it is computed, so it also works as a specification.",
+  intro: "The end goal is to make a film of a whole mission here, of the kind a team shows at a design review: chapters, captions, charts and a camera that flies from the whole orbit to a close-up. A first version works: the Film page plans one lap from a list of jobs, films it and saves an MP4. What is left is filming your own mission plans, so the steps stay open and have no dates.",
   groups: [
-    { name: "Mission films", shows: "mission-film", needs: "Video export (2.4), orbit and time (3.3) and the mission timeline (3.6) come first. A film is a mission timeline with a camera and words added.", steps: [
+    { name: "Mission films", shows: "mission-film", needs: "The Film page already covers parts of all seven, with one invented CubeSat on one orbit. To film a real mission plan it still needs orbit and time (3.3) and the mission timeline (3.6). The rules it keeps are in docs/FILM.md.", steps: [
       { id: "5.22", name: "Shots on a timeline", hours: 8, text: "A film is a list of shots. Each one has a stretch of the plan, a camera and a length." },
       { id: "5.23", name: "Camera moves", hours: 10, text: "Far away, beside it, or behind it with the target below. The camera flies between them on its own, from metres to the whole orbit in one move." },
       { id: "5.24", name: "The path in colour", hours: 4, text: "Each stretch of the orbit takes the colour of whatever the spacecraft points at there." },

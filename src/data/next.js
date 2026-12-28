@@ -150,17 +150,17 @@ export const STAGES = [
     ],
   },
   {
-    id: "goal", short: "Goal", bar: "End goal", name: "Where it's all heading", when: "A long way off", tick: "No dates",
-    line: "Every part above adds something this needs. When they're done, you can tell the story of a whole mission without leaving the site.",
+    id: "goal", short: "Goal", bar: "End goal", name: "Where it's all heading", when: "No date, but it's started", tick: "No dates",
+    line: "Every part above adds something this needs. The first version already films one lap. Later it'll film the mission you planned here.",
     items: [
       {
-        clip: "mission-film", wide: true, name: "Make a film of your whole mission", steps: ["5.22", "5.24", "5.27"],
-        text: "Pick your shots, write your lines and press export. The attitudes, the path and the numbers come from the plan you've already made. The path even takes the colour of whatever you're pointing at.",
-        alt: "A design for a film maker. A film called One orbit, four jobs opens from a row of shots. A CubeSat charges in the sunlight, photographs the Galapagos Islands, sends the picture down to Daytona Beach and flies edge-on through the night. The camera flies between the shots, and charts and captions come in on cue. Then the film is exported.",
+        clip: "mission-film", wide: true, name: "Make a film of your whole mission", to: "/film", go: "Make one", steps: ["5.22", "5.24", "5.27"],
+        text: "Pick the jobs and a date. It finds the lap, turns the spacecraft from one job to the next and films it with real stars, then saves an MP4 on your own computer. Next, it learns to film your plans.",
+        alt: "Part of a film called One lap, four jobs, made on the site. A silver CubeSat with blue solar cells flies over a photographic Earth under a sky full of stars. It charges in the sunlight, turns to photograph Manicouagan Crater in Canada, sends the picture down to Daytona Beach and flies edge-on through the thin air. The camera follows every turn, and words and charts fade in one at a time.",
       },
-      { name: "A camera that knows where to go", steps: ["5.23"], text: "Say \"behind it, target below\" and it finds its own way there from the last shot." },
-      { name: "Charts with their limits", steps: ["5.26"], text: "Turn rate, battery, height above the horizon. A dot moves along with the film." },
-      { name: "Ready for a design review", steps: ["5.25", "5.28"], text: "Captions on cue, your title, your logo and the date on every shot, in 1080p." },
+      { name: "A camera that knows where to go", steps: ["5.23"], text: "It already picks its own places. Next, you say \"behind it, target below\" and it goes there." },
+      { name: "Charts with their limits", steps: ["5.26"], text: "Turn rate, sunlight and height above the horizon work now. Battery comes when a plan has one." },
+      { name: "Ready for a design review", steps: ["5.25", "5.28"], text: "Your title, your logo, six letterings and up to 4K. Your own words for each job come next." },
     ],
   },
 ];

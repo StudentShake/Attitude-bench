@@ -1,6 +1,6 @@
 # Notes for the undated ideas
 
-These are steps 5.1 to 5.35 in `src/data/plan.js`. The films on `/whats-next#fun` and `/whats-next#goal` are designs: each one shows a small model running, not a feature you can use. The one exception is the sky, which has a working page. This page says what their numbers rest on and what a first version needs. Facts were looked up on 27 December 2026.
+These are steps 5.1 to 5.35 in `src/data/plan.js`. The films on `/whats-next#fun` and `/whats-next#goal` are designs: each one shows a small model running, not a feature you can use. Two are real: the sky and the mission film each have a working page. This page says what their numbers rest on and what a first version needs. Facts were looked up on 27 December 2026.
 
 ## The sky (5.29 to 5.35)
 
@@ -67,21 +67,21 @@ What a first version needs: orbit and time from Phase 3, a two-body step that in
 
 ## Mission films (5.22 to 5.28)
 
-The end goal. The film in the design runs for 26 seconds and shows one lap of an invented CubeSat on 14 September 2027. It was built to answer one question: what does the site need before it can make a film like the ones teams show at a design review?
+A first version is on `/film`, and `docs/FILM.md` has the rules it keeps, how it works and where it stops. The film on What's next was made with it.
 
-| A film like that has | Step | What it needs |
-|---|---|---|
-| Shots with their own stretch of time | 5.22 | The mission timeline (3.6) |
-| A camera that goes from the whole orbit to a close-up | 5.23 | Two scenes drawn on top of each other: the Earth in thousands of kilometres, and the spacecraft in its own units. One scene can't hold both sizes. |
-| The orbit in the colour of each pointing mode | 5.24 | Pointing modes (3.5) |
-| Captions and chapter names on cue | 5.25, 5.28 | Text drawn into the picture, with the site's own fonts |
-| Charts with a limit and a moving dot | 5.26 | The rule checks (3.6), drawn as cards |
-| Beams, a Sun line and places on the ground | 5.27 | Orbit and time (3.3) |
-| 1080p, title and logo | 5.28 | Video export (2.4). The logo stays on the user's computer. |
+What a film of a whole mission needs, and what's there now:
 
-Everything in the design's plan is computed: the pass over Daytona Beach (6 min 17 s above 10°), the turn rates (at most 1.1°/s, against a limit of 1.2), and the battery (80 % at its lowest, with 40 W from the cells and 14 W used). Those power numbers are invented.
+| Part | Step | Now | Still to do |
+|---|---|---|---|
+| Shots with their own stretch of time | 5.22 | Jobs in a list, each with a place and a length | Open a mission timeline (3.6) |
+| A camera that goes from the whole orbit to a close-up | 5.23 | Picks its own places and flies between them | Let the user choose |
+| The orbit in the colour of each job | 5.24 | Done for the five jobs | Pointing modes from a plan (3.5) |
+| Words on cue | 5.25 | Written by the page | Your own words |
+| Charts with a limit and a moving dot | 5.26 | Turn rate, sunlight, height in the sky | The rule checks (3.6), and battery |
+| Beams, a Sun line and places on the ground | 5.27 | 9 targets, 8 stations and 4 stars | Any place you type |
+| Title, logo and export | 5.28 | Your title and logo, six letterings, MP4 up to 4K | A try on real phones |
 
-The Earth in these films is made from NASA pictures (Blue Marble and Black Marble), which are free to use as long as NASA gets the credit [18]. The clouds are from Tom Patterson's Natural Earth III [19], and the coastlines are from Natural Earth. The credit is at the foot of `/whats-next`. The site can use the same pictures later. They weigh about 3 MB, so load them only on pages that show an orbit.
+The designs for the other ideas use NASA's Blue Marble and Black Marble, which are free to use as long as NASA gets the credit [18]. Their clouds are from Tom Patterson's Natural Earth III [19], and the coastlines are from Natural Earth. The credit is at the foot of `/whats-next`. The film maker has its own, sharper copies in `public/earth`: about 9 MB in small tiles, and a film loads only the ones it flies over.
 
 ## Rigid bodies, for 5.1
 

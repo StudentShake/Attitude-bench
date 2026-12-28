@@ -80,7 +80,7 @@ export default function WhatsNext() {
       <div className="wrap" ref={list}>
         {blocks.map((s) => <Stage key={s.id} stage={s} />)}
       </div>
-      <p className="wrap next-end">Dates can move. The order won&apos;t. WIP pictures are designs, and the math in them works. Earth pictures: NASA. Clouds: Tom Patterson.</p>
+      <p className="wrap next-end">Dates can move. The order won&apos;t. Most WIP pictures are designs, and the math in them works. Earth pictures: NASA. Clouds: Tom Patterson.</p>
     </Page>
   );
 }
