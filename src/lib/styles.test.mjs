@@ -7,6 +7,7 @@ const OWN = {
   "pages/next.css": /^\.next-/,
   "pages/admin.css": /^\.rm(-|$)/,
   "pages/sky/sky.css": /^\.sky-/,
+  "pages/film/film.css": /^\.fm-/,
   "components/strip.css": /^\.(strip|state)-/,
   "components/clip.css": /^\.clip(-|$)/,
 };
@@ -20,7 +21,7 @@ const selectors = (css) => [...css.replace(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\}
 const names = (s) => [...s.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => `.${m[1]}`);
 
 const files = ["index.css", ...Object.keys(OWN)];
-const found = [...fs.readdirSync(new URL("../pages/", import.meta.url)).map((f) => `pages/${f}`), ...fs.readdirSync(new URL("../pages/sky/", import.meta.url)).map((f) => `pages/sky/${f}`), ...fs.readdirSync(new URL("../components/", import.meta.url)).map((f) => `components/${f}`)].filter((f) => f.endsWith(".css"));
+const found = [...fs.readdirSync(new URL("../pages/", import.meta.url)).map((f) => `pages/${f}`), ...fs.readdirSync(new URL("../pages/sky/", import.meta.url)).map((f) => `pages/sky/${f}`), ...fs.readdirSync(new URL("../pages/film/", import.meta.url)).map((f) => `pages/film/${f}`), ...fs.readdirSync(new URL("../components/", import.meta.url)).map((f) => `components/${f}`)].filter((f) => f.endsWith(".css"));
 ok(found.every((f) => OWN[f]), `every style file has its own names listed here: ${found.filter((f) => !OWN[f])}`);
 
 for (const [f, own] of Object.entries(OWN)) {

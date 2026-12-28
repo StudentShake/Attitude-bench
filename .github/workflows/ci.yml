@@ -24,7 +24,7 @@ jobs:
       - name: Scenes, number reading and own-number problems (8,834 checks)
         run: npm run test:scenes
       - name: Frames, satellites and the star tracker (1,915 checks)
-        run: npm run test:sky
+        run: npm run test:sky && npm run test:film
       - name: Roadmap data, ticks and the What's next page
         run: npm run test:roadmap
       - name: Style names that clash
