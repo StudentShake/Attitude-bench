@@ -103,7 +103,7 @@ function Point({ view }) {
   const { az, el } = view, r = 34, a = az, x = 34 + r * 0.72 * Math.sin(a), y = 38 - r * 0.72 * Math.cos(a), ex = 10 + 52 * Math.cos(el), ey = 66 - 52 * Math.sin(el);
   return (
     <>
-      <h2 className="sky-head">Face {compass(az)}, look {el > 80 * RAD ? "almost straight up" : `${fmt(el / RAD, 0)}° up`}</h2>
+      <h2 className="sky-head">Face <span>{compass(az)},</span> look {el > 80 * RAD ? "almost straight up" : `${fmt(el / RAD, 0)}° up`}</h2>
       <div className="sky-aim">
         <figure>
           <svg viewBox="0 0 68 76" aria-hidden="true"><circle cx="34" cy="38" r={r - 6} /><path d="M34 10v5M34 61v5M6 38h5M57 38h5" /><path className="is-on" d={`M34,38 L${x},${y}`} /><circle className="is-tip" cx={x} cy={y} r="4" /><text x="34" y="7">N</text></svg>

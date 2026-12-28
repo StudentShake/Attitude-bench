@@ -25,7 +25,7 @@ PHASES.forEach((p, i) => {
   ok(stepsOf(p).every((s) => s.id.startsWith(`${p.n}.`)) && p.gate.checks.every(([id]) => id.startsWith(`g${p.n}.`)), `${p.name}: ids belong to it`);
 });
 
-eq([FUN, GOAL].map((u) => [stepsOf(u).length, stepsOf(u).reduce((t, s) => t + s.hours, 0)]), [[21, 125], [7, 44]], "21 undated steps for fun and 7 for the end goal, counted apart from the plan");
+eq([FUN, GOAL].map((u) => [stepsOf(u).length, stepsOf(u).reduce((t, s) => t + s.hours, 0)]), [[28, 157], [7, 44]], "28 undated steps for fun and 7 for the end goal, counted apart from the plan");
 ok(extra.every((s) => /^5\.\d+$/.test(s.id) && s.name && s.text && s.hours > 0) && ideas.every((g) => g.needs && g.shows), "each undated step can be ticked, and each idea says what comes first");
 
 /* ---------- nothing private in a public repository, and the site's copy rules ---------- */
@@ -135,7 +135,7 @@ const goal = STAGES.find((s) => s.id === "goal"), goalState = (list) => stageSta
 eq(STAGES.at(-1), goal, "the end goal comes last");
 eq([goalState([]), goalState(["5.22"]), goalState(["5.22", "5.24", "5.27", "5.23", "5.26", "5.25", "5.28"])], ["waiting", "now", "out"], "the end goal waits, starts and finishes like the rest");
 ok([...fun.items, ...goal.items].every((i) => i.steps || i.parked) && STAGES.flatMap((s) => s.items).filter((i) => i.parked).every((i) => !i.steps), "what's parked has no steps");
-/* everything that isn't on the site says WIP, and nothing else does */
+/* everything that isn't finished says WIP, and nothing else does */
 for (const s of STAGES) for (const i of s.items) eq(itemWip(i, s, {}), s.id !== "now", `${i.name}: ${s.id === "now" ? "no label, it's here" : "WIP"}`);
 const cube = fun.items.find((i) => i.clip === "track");
 ok(!itemWip(cube, fun, all(["5.7", "5.8", "5.9"])) && itemWip(cube, fun, all(["5.7", "5.8"])), "the label goes once the last step is ticked");

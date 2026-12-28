@@ -24,6 +24,9 @@ const BODY = {
 
 const col = (c) => `var(--${c.color})`;
 
+/** What you can open first, then what's still being written. */
+const LIST = [...CHAPTERS.filter((c) => c.ready), ...CHAPTERS.filter((c) => !c.ready)];
+
 function Sidebar() {
   const { pathname } = useLocation();
   // on phones the chapter list is a sideways strip; keep the current chapter in view
@@ -33,7 +36,7 @@ function Sidebar() {
   }, [pathname]);
   return (
     <nav className="tut-side" aria-label="Chapters">
-      {CHAPTERS.map((c) => c.ready ? (
+      {LIST.map((c) => c.ready ? (
         <NavLink key={c.slug} to={`/tutorial/${c.slug}`} className={({ isActive }) => `chap${c.math ? " math" : ""}${isActive ? " on" : ""}`}
           style={{ "--c": col(c) }}>
           <span className="chap-n">{c.icon || c.n}</span>

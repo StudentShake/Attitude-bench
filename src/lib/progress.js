@@ -131,7 +131,7 @@ export function publishUrl(changes, now = new Date()) {
 /** On the public page, an item is done when every step behind it is. */
 export const itemDone = (item, ticks) => !!item.steps && item.steps.every((id) => isDone(ticks, id));
 
-/** Everything that isn't on the site yet says WIP. */
+/** Everything that isn't finished yet says WIP. */
 export const itemWip = (item, stage, ticks) => !stage.out && !itemDone(item, ticks);
 
 /**

@@ -72,7 +72,7 @@ export default function WhatsNext() {
       <div className="wrap next-top">
         <h1>What&apos;s next</h1>
         <p className="lede">What just landed, what&apos;s being worked on now, and where it&apos;s all heading.</p>
-        <p className="next-key"><span className="wip">WIP</span> means it isn&apos;t on the site yet.</p>
+        <p className="next-key"><span className="wip">WIP</span> means it isn&apos;t finished yet. Where there&apos;s a link, you can already try it.</p>
       </div>
       <div className="next-bar" ref={bar}>
         <div className="wrap"><PlanStrip label="Jump to a part of the plan" blocks={blocks.map((b) => ({ ...b, name: b.bar }))} at={at} head={still ? place : smooth} rowRef={row} /></div>
@@ -80,7 +80,7 @@ export default function WhatsNext() {
       <div className="wrap" ref={list}>
         {blocks.map((s) => <Stage key={s.id} stage={s} />)}
       </div>
-      <p className="wrap next-end">Dates can move. The order won&apos;t. WIP pictures are designs. The math in them works, but there&apos;s nothing to click yet. Earth pictures: NASA. Clouds: Tom Patterson.</p>
+      <p className="wrap next-end">Dates can move. The order won&apos;t. WIP pictures are designs, and the math in them works. Earth pictures: NASA. Clouds: Tom Patterson.</p>
     </Page>
   );
 }

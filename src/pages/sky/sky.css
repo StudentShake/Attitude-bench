@@ -12,6 +12,7 @@
 .sky-right > * + * { margin-top: 18px; }
 .sky-right h2:not(.ins-name) { font-size: 24px; }
 .sky-head { font-size: clamp(26px, 3.2vw, 34px) !important; text-wrap: balance; }
+.sky-head span { white-space: nowrap; }
 .sky-hush { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--dim); }
 .sky-step { margin-bottom: 0; line-height: 1.55; }
 .sky-head + div > .sky-step:first-child { margin-top: 14px; }
@@ -210,3 +211,4 @@
   .sky-more dl > div { grid-template-columns: 120px minmax(0, 1fr); }
   .sky-stop { padding-left: 42px; }
 }
+@media (max-width: 344px) { .sky-stop { padding-left: 34px; } .sky-n { width: 26px; height: 26px; font-size: 14px; } .sky-stop::before { left: 12px; } }

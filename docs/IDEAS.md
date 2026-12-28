@@ -1,6 +1,18 @@
 # Notes for the undated ideas
 
-These are steps 5.1 to 5.28 in `src/data/plan.js`. The films on `/whats-next#fun` and `/whats-next#goal` are designs: each one shows a small model running, not a feature you can use. This page says what their numbers rest on and what a first version needs. Facts were looked up on 27 December 2026.
+These are steps 5.1 to 5.35 in `src/data/plan.js`. The films on `/whats-next#fun` and `/whats-next#goal` are designs: each one shows a small model running, not a feature you can use. The one exception is the sky, which has a working page. This page says what their numbers rest on and what a first version needs. Facts were looked up on 27 December 2026.
+
+## The sky (5.29 to 5.35)
+
+A first version is on `/sky`, and `docs/SKY.md` says how it works, how it was checked and where it stops. The film runs the page's own code on a drawn photo: 386 spots, 382 of them matched to stars, and an attitude 1.9″ from the real one. The two satellites are real orbits of 27 December 2026.
+
+What's left:
+
+- **Real photos (5.29, 5.32).** Everything so far is drawn photos, and star pictures that other projects publish. Phones process night photos heavily: they stack frames, sharpen, and smooth noise into blotches. Only real ones will show whether that matters. A phone's main camera sees about 70° along its long side, and one term may not be enough for how the corners bend on every model.
+- **Outside, with your eyes (5.30).** The finder agrees with other software to a tenth of an arcsecond. That says nothing about whether you can see the satellite, because brightness isn't worked out.
+- **Stacks (5.33).** With the attitude of every photo known, each one can be turned onto the first and coloured by its time. Stars stay put and satellites draw rainbow lines.
+- **Long lenses (5.34).** Under about 10° the 5,044 stars run out. The next step down is magnitude 8 or 9, which means 40,000 to 120,000 stars. That's too many to load with the page, so it would come in tiles.
+- **An arrow (5.35).** The weak part is the phone's compass, which can be well off, above all near metal. One photo of the stars would correct it for that spot.
 
 ## Deployment and detumbling (5.1, 5.13 to 5.16)
 

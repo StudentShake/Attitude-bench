@@ -7,7 +7,7 @@
  *
  * Ids never change, because saved ticks refer to them. A new step gets a new id.
  */
-export const EDITION = "27 December 2026";
+export const EDITION = "28 December 2026";
 
 export const PHASES = [
   {
@@ -143,14 +143,23 @@ export const TEAMS = {
     ["Classroom assignments", "An instructor agrees to use one in a course.", 16],
     ["Reaction wheels and inertia", "A team's turn time depends on its wheels.", 30],
   ],
-  also: "The tutorial menu marks three chapters as WIP: attitude determination, star trackers and Rodrigues parameters. The first two need about 16 hours and suit the next winter break. The third is short, because the library already does the conversions. None of them depends on a gate.",
+  also: "The tutorial menu marks six chapters as WIP. Attitude in motion has dates (2.2). The other five do not, and none of them depends on a gate. Attitude determination and star trackers need about 16 hours. Frames in a chain needs about 6, because the Sky page already draws it. Inertia and principal axes needs about 12. All four follow the AE 426 lectures of July and August 2026 and suit the next winter break. Rodrigues parameters is short, because the library already does the conversions.",
 };
 
 /** Wanted, but without dates. These are left out of the totals, and Next up never shows them. */
 export const FUN = {
   id: "fun", name: "For fun", span: "No dates",
-  intro: "These are going in because they are enjoyable to build. They have no dates, so they never delay a dated step, and their hours are not part of the total. The hours are rough. Start any of them when there is time to spare. What each one needs is written down in docs/IDEAS.md.",
+  intro: "These are going in because they are enjoyable to build. The first group is further along than the rest: a first version works and is being tested. None of them has a date, so they never delay a dated step, and their hours are not part of the total. The hours are rough. Start any of them when there is time to spare. What each one needs is written down in docs/IDEAS.md.",
   groups: [
+    { name: "The sky", shows: "sky", needs: "Nothing has to come first. The Sky page already has a star tracker, a satellite finder and the frames between them. It has only seen drawn photos and other people's, so what remains is mostly testing. How it works is in docs/SKY.md.", steps: [
+      { id: "5.29", name: "Star tracker on real photos", hours: 5, text: "Ten photos from two phones, from dark places and from a town. Write down which ones it reads, and correct what fails." },
+      { id: "5.30", name: "The finder, checked outside", hours: 3, text: "Load today's orbits, choose five bright satellites and go outside. Note the time and the direction of each one that shows up." },
+      { id: "5.31", name: "The frames, checked against the course", hours: 2, text: "Read the Frames part beside the lecture notes. The names, the signs and the order of the turns have to match." },
+      { id: "5.32", name: "Measure real satellites", hours: 5, text: "Photos with a known time and place. Compare each streak with its orbit, save the numbers and put them in one table." },
+      { id: "5.33", name: "A stack of photos", hours: 6, text: "Many photos of one patch of sky laid over each other, star on star, with each moment in its own colour." },
+      { id: "5.34", name: "Long lenses and raw files", hours: 6, text: "A deeper star map for views narrower than 10°, and FITS and raw files, so that a telescope's camera works too." },
+      { id: "5.35", name: "An arrow to follow", hours: 5, text: "The phone's own sensors say where it points. An arrow on the screen leads to the satellite." },
+    ] },
     { name: "Deployment and detumbling", shows: "release", needs: "The chapter on motion (2.2) comes first, because this is all about rates. Step 5.1 is worth building on its own, and docking needs it too.", steps: [
       { id: "5.1", name: "Tumble and detumble", hours: 8, text: "A free spacecraft with its own inertia, and a controller that brings it to rest." },
       { id: "5.13", name: "The push", hours: 5, text: "A spacecraft leaves its deployer. The speed and the spin come from a real deployer's limits, and a button rolls them again." },
@@ -205,7 +214,7 @@ export const GOAL = {
 
 /** Ticked again for every release, so these stay on your device. */
 export const RELEASE = [
-  ["r1", "The first load is under 100 kB of compressed script. It is 97 kB now."],
+  ["r1", "The first load is under 100 kB of compressed script. It is 98 kB now."],
   ["r2", "On a real mid-range phone, the main content shows within 2.5 s and a tap gets a response within 200 ms."],
   ["r3", "The accessibility scan reports 0 violations."],
   ["r4", "Text has a contrast of 4.5:1 or better, and controls 3:1."],
@@ -240,7 +249,7 @@ export const INTERVIEW = [
 export const MEASURES = [
   ["Core tasks finished without help", "Not known", "4 of 5 people"],
   ["System Usability Scale", "Not known", "75 of 100"],
-  ["Accessibility scan", "0 violations on 15 pages, and on the phone layout of 8. It was 266 before 27 December", "0"],
+  ["Accessibility scan", "0 violations on 16 pages, and on the phone layout of 9. It was 266 before 27 December", "0"],
   ["Main content visible on a real phone", "Not measured", "Within 2.5 s"],
   ["Response to a tap on a real phone", "Not measured", "Within 200 ms"],
   ["Shared links opened each week", "Not counted", "Rising each month"],
@@ -253,6 +262,7 @@ export const AREAS = [
   ["Scenes", "Timeline, rate limit, files and links (1.1 to 1.4)", "Video export (2.4)", "Pointing modes and rule checks (3.5, 3.6)"],
   ["Tutorial", "Equations that fit a phone (0.5)", "A chapter on motion (2.2), a question in every section (2.3)", "Orbits and frames, even if Gate 2 says no"],
   ["Test Prep", "Hints before answers, own homework numbers (1.6)", "Problems on rates (2.2)", "No change planned"],
+  ["Sky", "First version: star tracker, satellite finder and frames", "Real photos and a night outside (5.29 to 5.32), without dates", "Stacks, long lenses and an arrow to follow (5.33 to 5.35), without dates"],
   ["Whole site", "Automatic checks (0.4), contrast and focus (0.3), real devices (0.6, 1.8)", "Fixes from ten students (2.1, 2.7)", "Reference cases for the physics (3.2)"],
 ];
 
@@ -264,7 +274,8 @@ export const RISKS = [
   ["3D is slow on ordinary phones", "Medium", "A speed limit measured on a real phone at Gate 0. The flat drawing is the way out."],
   ["A library's licence blocks a later use", "Low", "An automatic licence check. GSAP and Theatre.js Studio are ruled out."],
   ["Unsafe or stolen models", "Medium", "Files stay on the user's computer, are checked before they open, and carry a credit line. No public gallery."],
-  ["The undated ideas take time from the dated steps", "Medium", "They have no dates, are counted apart and are never shown under Next up. There are now 28 of them."],
+  ["The undated ideas take time from the dated steps", "Medium", "They have no dates, are counted apart and are never shown under Next up. There are now 35 of them."],
+  ["The satellite finder relies on CelesTrak's data", "Low", "The page asks only when someone presses the button and keeps the answer for two hours, which are CelesTrak's rules. Files work without it."],
   ["Estimates are guesses", "High", "Record real hours in Phases 0 and 1, then correct the rest at each gate."],
 ];
 
@@ -290,6 +301,8 @@ export const CHANGES = [
   ["Telemetry replay", "August", "May", "It needs no orbit, and flight teams can use it at once."],
   ["Docking, tracking and phone control", "Parked", "Wanted, without dates, under For fun", "Decided on 27 December. They are enjoyable to build, and detumbling leads naturally to docking."],
   ["Deployment and orbit changes", "Not in the plan", "Wanted, without dates, under For fun", "Decided on 27 December. Nobody chooses how they leave a deployer, and an engine only pushes where it points, so both are attitude problems."],
+  ["The sky", "A star tracker was one of twelve loose ideas", "A page with a star tracker, a satellite finder and the frames between them", "Decided on 27 December. It is useful outside the site too, and changing frames is part of the course."],
+  ["Chapters", "Three marked as WIP", "Six, in the order of the lectures", "Decided on 27 December. Motion, frames, and inertia are all in the AE 426 slides."],
   ["A film of a whole mission", "Not in the plan", "The end goal, without a date", "Decided on 27 December. It gives the plan somewhere to lead."],
   ["Later phase and moonshot", "175 hours or more, with dates", "A list with entry conditions", "Dates beyond the evidence were guesses."],
   ["Gates", "Features finished", "Questions with measured answers", "A feature can be finished and still not help."],

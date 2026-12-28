@@ -7,7 +7,7 @@ Spin a spacecraft and watch its attitude written four ways at once: the directio
 - **Scenes**: line up to eight slews on a timeline, choose the path and timing of each, drag them into a new order, and see the turn rate against a limit. Save a plan as a `.scene.json` file or share it as a link.
 - **Sky** (WIP): photograph the stars and get your camera's attitude, find where to look for a satellite, and follow every turn between an orbit file and a photo. See `docs/SKY.md`.
 - **Test Prep**: generated conversion problems, graded, with the working and a hint when the slip is a common one. It also checks numbers from your own homework.
-- **What's next**: the roadmap for visitors, with short clips of what just landed and designs of what comes later. Anything marked WIP isn't on the site yet.
+- **What's next**: the roadmap for visitors, with short clips of what just landed and designs of what comes later. Anything marked WIP isn't finished yet.
 
 ## Notation
 
@@ -37,9 +37,9 @@ The whole plan is in `src/data/plan.js`. It feeds two pages:
 - `/admin` is the panel: every step, gate and list, with boxes to tick. A tick is saved on the device at once. **Publish** opens GitHub with a small file already filled in, and committing it puts the ticks on every device. The panel isn't in the menu and search engines are told to skip it. It has no password, and this repository is public, so keep names and money out of the plan.
 - `/whats-next` is the public version. Its words are in `src/data/next.js`, and it moves along by itself as published steps are ticked.
 
-Wanted ideas without a date (deployment and detumbling, attitude through an orbit change, docking, tracking a real object, a phone as a controller) are in `FUN`. The end goal, a film of a whole mission, is in `GOAL`. Together they're steps 5.1 to 5.28, counted apart from the 32 dated steps, and `docs/IDEAS.md` says what each one needs. The Moon, Mars and other planets are parked.
+Wanted ideas without a date (the sky, deployment and detumbling, attitude through an orbit change, docking, tracking a real object, a phone as a controller) are in `FUN`. The end goal, a film of a whole mission, is in `GOAL`. Together they're steps 5.1 to 5.35, counted apart from the 32 dated steps, and `docs/IDEAS.md` says what each one needs. The Moon, Mars and other planets are parked.
 
-Everything that isn't on `main` says **WIP** on the site. On What's next the label goes by itself once every step behind an item is ticked and published. Pictures of WIP things are designs, in `src/assets/next`. When a feature is built, replace its picture with the real thing.
+Everything that isn't on `main`, or isn't finished, says **WIP** on the site. On What's next the label goes by itself once every step behind an item is ticked and published. Pictures of WIP things are designs, in `src/assets/next`. When a feature is built, replace its picture with the real thing.
 
 `src/lib/progress.js` reads, merges and writes the ticks. The files are in `src/data/progress`.
 
@@ -58,7 +58,7 @@ npm run build
 
 No accounts, no ads, no trackers. Fonts are bundled, so the site makes no third-party requests by itself. The Sky page asks CelesTrak for orbits, and only when you press the button. Photos stay on the device.
 
-See `docs/REDESIGN.md` for the design notes, `docs/MOTION.md` for how the interface moves, `docs/RELEASE-2026-12-27.md` for the last big change, `docs/IDEAS.md` for the undated ideas and `docs/persona-run.md` for a scripted walkthrough.
+See `docs/REDESIGN.md` for the design notes, `docs/MOTION.md` for how the interface moves, `docs/RELEASE-2026-12-27.md` for the last big change, `docs/IDEAS.md` for the undated ideas, `docs/SKY.md` for the Sky page and `docs/persona-run.md` for a scripted walkthrough.
 
 ## License
 
