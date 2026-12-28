@@ -23,15 +23,17 @@
 
 /* ---------- the photo ---------- */
 
-.sky-frame { overflow: hidden; border-radius: var(--r); background: #05070d; border: 1.5px solid var(--line); }
+/* as tall as the window allows, and always the photo's own shape */
+.sky-frame { width: min(100%, max(260px, calc((100dvh - 210px) * var(--shape)))); margin: 0 auto; overflow: hidden; border-radius: var(--r); background: #05070d; border: 1.5px solid var(--line); }
 .sky-frame.is-over { outline: 3px dashed var(--text); outline-offset: 4px; }
-.sky-photo { position: relative; width: 100%; max-height: calc(100dvh - 210px); margin: 0 auto; overflow: hidden; color: #fff; }
+.sky-photo { position: relative; width: 100%; overflow: hidden; color: #fff; }
 .sky-photo canvas, .sky-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky-photo canvas.is-drawn { filter: brightness(1.75) saturate(1.15); } /* for your eyes only: the tracker reads the pixels as they are */
 .sky-photo svg { font-family: var(--sans); font-weight: 600; pointer-events: none; }
 .sky-photo svg text { fill: #fff; stroke: rgba(4, 8, 18, .82); paint-order: stroke; stroke-linejoin: round; }
 .sky-wait { display: grid; place-items: center; aspect-ratio: 3 / 4; color: #A6B1CB; font-weight: 600; }
-.sky-go { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: #EEF2FA !important; color: #0D1322 !important; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
-.sky-go:hover { transform: translate(-50%, -1px); }
+.sky-go { position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%); background: #EEF2FA !important; color: #0D1322 !important; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
+.sky-go:hover { transform: translate(-50%, calc(-50% - 1px)); }
 .sky-go:focus-visible { outline-color: #fff; outline-offset: 3px; }
 .sky-busy { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 16px 15px; font-size: 14px; font-weight: 600; background: linear-gradient(transparent, rgba(4, 8, 18, .85)); }
 .sky-busy i { display: block; height: 3px; margin-top: 9px; border-radius: 2px; background: #EEF2FA; transform-origin: left; transition: transform .2s; }
@@ -191,7 +193,7 @@
   .sky-wrap { padding-top: 20px; }
   .sky-track, .sky-find { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .sky-left { position: static; }
-  .sky-photo { max-height: none; }
+  .sky-frame { width: min(100%, max(300px, calc((100dvh - 350px) * var(--shape)))); }
   .sky-fork { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .sky-dome { max-width: 520px; margin: 0 auto; }
 }

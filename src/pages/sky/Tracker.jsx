@@ -104,7 +104,7 @@ export default function Tracker({ worker, orbits, place, onNumbers, openFinder }
   return (
     <div className="sky-track">
       <div className="sky-left">
-        <div className={`sky-frame${drag ? " is-over" : ""}`} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); take(e.dataTransfer.files[0]); }}>
+        <div className={`sky-frame${drag ? " is-over" : ""}`} style={{ "--shape": photo ? photo.w / photo.h : 0.75 }} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); take(e.dataTransfer.files[0]); }}>
           {photo ? (
             <PhotoView photo={photo} stage={stage} spots={spots} answer={answer} sats={sats.slice(0, MOST)} show={show}
               label={photo.practice ? "A practice photo of the night sky with a few hundred stars and two short bright streaks" : "Your photo of the sky"}>

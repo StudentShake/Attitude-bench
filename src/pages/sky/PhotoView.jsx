@@ -55,7 +55,7 @@ export default function PhotoView({ photo, stage, spots, answer, sats = [], show
 
   return (
     <div className="sky-photo" ref={box} style={{ aspectRatio: `${w} / ${h}` }}>
-      <canvas ref={canvas} role="img" aria-label={label} />
+      <canvas ref={canvas} className={photo.practice ? "is-drawn" : undefined} role="img" aria-label={label} />
       <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true" style={{ fontSize: 13 * k }}>
         {stage === 1 && <g className="sky-ring">{spots.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={(3.5 + Math.min(5, Math.sqrt(s.area) * 0.35)) * k} strokeWidth={1.2 * k} style={{ "--i": Math.min(i, 60) }} />)}</g>}
         {stage === 2 && first && (
