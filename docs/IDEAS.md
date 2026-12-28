@@ -79,7 +79,7 @@ What a film of a whole mission needs, and what's there now:
 | Words on cue | 5.25 | Written by the page | Your own words |
 | Charts with a limit and a moving dot | 5.26 | Turn rate, sunlight, height in the sky | The rule checks (3.6), and battery |
 | Beams, a Sun line and places on the ground | 5.27 | 9 targets, 8 stations and 4 stars | Any place you type |
-| Title, logo and export | 5.28 | Your title and logo, six letterings, MP4 up to 4K | A try on real phones |
+| Title, logo and export | 5.28 | Your title and logo, five letterings, MP4 up to 4K | A try on real phones |
 
 The designs for the other ideas use NASA's Blue Marble and Black Marble, which are free to use as long as NASA gets the credit [18]. Their clouds are from Tom Patterson's Natural Earth III [19], and the coastlines are from Natural Earth. The credit is at the foot of `/whats-next`. The film maker has its own, sharper copies in `public/earth`: about 9 MB in small tiles, and a film loads only the ones it flies over.
 

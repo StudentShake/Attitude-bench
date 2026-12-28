@@ -34,7 +34,11 @@ The feeling to aim for: "oh, so *that's* what β does." It gets shared when a st
 
 ## Art direction
 
-Friendly mission-sticker look. Rounded cards, a warm paper background with a dot grid in light mode, a quiet star field in dark mode. A gold-foil spacecraft with blue panels. Bricolage Grotesque for headings, DM Sans for text, DM Mono for numbers. No gradients on surfaces, no glass, no emoji as icons.
+A warm paper background with a dot grid in light mode, a quiet star field in dark mode. A gold-foil spacecraft with blue panels. No gradients on surfaces, no glass, no emoji as icons.
+
+- **Header:** the blue of the spacecraft's solar panels, the same in both modes, so it never blends into the page. The colors are `HEADER` in `src/lib/theme.js`.
+- **Corners:** slight. 6 px on panels, 5 px on buttons, fields and labels (`--r` and `--r-sm` in `src/index.css`). Only true dots and dials are round.
+- **Lettering:** B612 for headings and text, B612 Mono for numbers, both drawn for Airbus cockpit screens. `src/fonts.css` sets their sizes and makes two repairs. B612's parentheses are nearly square, and square brackets mean a matrix here, so the site draws its own round ones (`scripts/parens.py`). The mono cut's decimal point is as wide as a digit, so the point comes from B612 itself.
 
 ## Copy rules
 

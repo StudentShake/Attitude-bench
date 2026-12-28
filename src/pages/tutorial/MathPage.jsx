@@ -303,7 +303,7 @@ export default function MathPage() {
 
       <H2 id="angles-to-q">Angles to [Q]: multiplying it out</H2>
       <p>
-        For 3-2-1, <TeX>{String.raw`[Q] = R_1(\gamma)\,R_2(\beta)\,R_3(\alpha)`}</TeX>. Do it in two products, right
+        For <span className="nw">3-2-1</span>, <TeX>{String.raw`[Q] = R_1(\gamma)\,R_2(\beta)\,R_3(\alpha)`}</TeX>. Do it in two products, right
         to left. Short forms: <TeX>{String.raw`c\alpha = \cos\alpha,\ s\alpha = \sin\alpha`}</TeX>.
       </p>
       <Multiply />

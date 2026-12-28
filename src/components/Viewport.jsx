@@ -50,9 +50,9 @@ function paintLabel(sprite, { text, sub = "", prefix = "", color, badge = null, 
   const g = cv.getContext("2d");
   g.clearRect(0, 0, cv.width, cv.height);
   const H = cv.height;
-  const main = mono ? "500 60px 'DM Mono', ui-monospace, monospace" : "italic 700 76px 'Times New Roman', Georgia, serif";
-  const subF = "700 44px 'DM Sans Variable', system-ui, sans-serif";
-  const preF = "600 50px 'DM Sans Variable', system-ui, sans-serif";
+  const main = mono ? "400 60px 'Cockpit Mono', ui-monospace, monospace" : "italic 700 76px 'Times New Roman', Georgia, serif";
+  const subF = "700 44px 'Cockpit', system-ui, sans-serif";
+  const preF = "700 50px 'Cockpit', system-ui, sans-serif";
   g.font = preF; const wp = prefix ? g.measureText(prefix).width + 12 : 0;
   g.font = main; const w = g.measureText(text).width;
   g.font = subF; const ws = sub ? g.measureText(sub).width + 3 : 0;

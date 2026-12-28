@@ -304,7 +304,7 @@ export default function AttitudeBench() {
         </Instrument>
 
         <Instrument rep="euler" symbol="α β γ" name="Euler angles" hidden={hidden.euler} onHide={(h) => setHidden({ ...hidden, euler: h })} resetKey={resetKey}
-          help={<>Three turns in order, each about an axis of the frame the turn before left behind. 3-2-1 is [Q] = R<sub>1</sub>(<span className="m">γ</span>) R<sub>2</sub>(<span className="m">β</span>) R<sub>3</sub>(<span className="m">α</span>).</>}
+          help={<>Three turns in order, each about an axis of the frame the turn before left behind. <span className="nw">3-2-1</span> is [Q] = R<sub>1</sub>(<span className="m">γ</span>) R<sub>2</sub>(<span className="m">β</span>) R<sub>3</sub>(<span className="m">α</span>).</>}
           aside={
             <select className="ins-select" aria-label="Sequence" value={seqIdx} disabled={quiz} onChange={(e) => { still(); setSeqIdx(+e.target.value); }}>
               {SEQUENCES.map((s, i) => <option key={i} value={i}>{seqName(s)}{SEQ_NICKNAME[seqName(s)] ? ` ${SEQ_NICKNAME[seqName(s)]}` : isProper(s) ? " symmetric" : ""}</option>)}

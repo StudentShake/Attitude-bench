@@ -9,6 +9,10 @@ const shared = {
   axis: null,
 };
 
+/* The bar with the name and the menu. It's the blue of the spacecraft's solar panels, the same by day
+   and at night, so it never melts into the page behind it. */
+const HEADER = { nav: "#24478F", onNav: "#FFFFFF", navDim: "#D3DEF5", navLine: "#3A62B4", navEdge: "#9DB4E3", navMark: "#FFC53D" };
+
 export const DARK = {
   ...shared,
   mode: "dark",
@@ -27,6 +31,7 @@ export const DARK = {
   primary: "#EEF2FA",
   onPrimary: "#0D1322",
   brand: "#FFC53D", brandInk: "#FFC53D", // for shapes and big type; for small text
+  ...HEADER,
   badgeInk: "#12121A", // text on a representation's color
   axis: ["#FF6B6B", "#4ADE80", "#5FA8FF"],
   // intermediate frames (x1, y2…) get their own set so they never read as the body axes
@@ -54,6 +59,7 @@ export const LIGHT = {
   primary: "#1B2133",
   onPrimary: "#FFFFFF",
   brand: "#AD7400", brandInk: "#855904",
+  ...HEADER,
   // every color below reads as text (4.5:1) on white, on the page and on a light tint of itself
   badgeInk: "#FFFFFF",
   axis: ["#BD1A2C", "#02713C", "#1A59D3"],

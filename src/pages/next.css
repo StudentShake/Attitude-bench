@@ -59,7 +59,7 @@ html:has(.next-bar) { scroll-padding-top: 157px; } /* nothing you jump or tab to
   /* what's already on the site stays short: a small picture beside the words */
   .next-pics.n5 { gap: 18px; }
   .next-pics.n5 article:not(.wide) { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 14px; align-items: start; }
-  .next-pics.n5 article:not(.wide) .clip { border-radius: 8px; }
+  .next-pics.n5 article:not(.wide) .clip { border-radius: var(--r-sm); }
   .next-pics.n5 article:not(.wide) .clip-btn { display: none; }
   .next-pics.n5 article:not(.wide) .next-name { margin-top: 0; }
   .next-pics.n5 article:not(.wide) h3 { font-size: 17px; }
