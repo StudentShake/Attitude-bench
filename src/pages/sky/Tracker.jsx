@@ -12,7 +12,8 @@ import { fmt, deg as f } from "../../lib/format.js";
 import { dcmToQuat, RAD } from "../../lib/attitude.js";
 import { QToEA, QToSAR, toCourseQuat } from "../../lib/course.js";
 import { apply, azEl, between, j2000ToEnu, pointingOf } from "../../lib/frames.js";
-import { inPicture } from "../../lib/satellites.js";
+import { inPicture, measure } from "../../lib/satellites.js";
+import { toCsv } from "../../lib/skyreport.js";
 import { focalPixels } from "../../lib/exif.js";
 import { constellation, figures, starName, starTable } from "../../data/stars.js";
 import { SAMPLE } from "../../data/orbits.js";
@@ -35,6 +36,14 @@ function nearest(u) {
   for (const fig of figures()) for (const l of fig.lines) for (const p of l) { const a = between(p, u); if (a < best) { best = a; id = fig.id; } }
   return constellation(id);
 }
+
+/** What crossed the picture, and how far each streak is from its prediction. Satellites with a streak come first. */
+function crossed(all, { Q, lens, others }, { w, h, open, seconds }, site) {
+  const list = inPicture(all, { Q, lens, w, h }, open, seconds, site), off = measure(list, others, { Q, lens }, open, seconds, site);
+  const rank = (s) => (s.off ? 0 : s.mid.lit ? 1 : 2);
+  return list.map((s, i) => { const p = s.path.filter(Boolean), a = p[0], b = p[p.length - 1]; return { ...s, off: off[i], still: Math.hypot(b[0] - a[0], b[1] - a[1]) < 6 }; }).sort((a, b) => rank(a) - rank(b));
+}
+const MOST = 8;
 
 function why(r) {
   if (r.why === "stopped") return ["Something went wrong while it was looking.", "Try the photo again."];
@@ -89,7 +98,7 @@ export default function Tracker({ worker, orbits, place, onNumbers, openFinder }
 
   const { answer, spots = [] } = run, solved = run.state === "solved";
   const where = photo?.place || null, open = photo?.open ?? null;
-  const sats = useMemo(() => (solved && where && open ? inPicture(orbits.sats, { Q: answer.Q, lens: answer.lens, w: photo.w, h: photo.h }, open, photo.seconds, siteOf(where)) : []), [solved, where, open, orbits, answer, photo]);
+  const sats = useMemo(() => (solved && where && open ? crossed(orbits.sats, answer, photo, siteOf(where)) : []), [solved, where, open, orbits, answer, photo]);
   useEffect(() => { if (solved) onNumbers({ Q: answer.Q, lens: answer.lens, w: photo.w, h: photo.h, practice: !!photo.practice }); }, [solved, answer, photo, onNumbers]);
 
   return (
@@ -97,7 +106,7 @@ export default function Tracker({ worker, orbits, place, onNumbers, openFinder }
       <div className="sky-left">
         <div className={`sky-frame${drag ? " is-over" : ""}`} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); take(e.dataTransfer.files[0]); }}>
           {photo ? (
-            <PhotoView photo={photo} stage={stage} spots={spots} answer={answer} sats={sats} show={show}
+            <PhotoView photo={photo} stage={stage} spots={spots} answer={answer} sats={sats.slice(0, MOST)} show={show}
               label={photo.practice ? "A practice photo of the night sky with a few hundred stars and two short bright streaks" : "Your photo of the sky"}>
               {run.state === "ready" && <button type="button" className="btn primary sky-go" onClick={() => solve(photo)}>Find the stars</button>}
               {run.state === "working" && <Progress tried={run.tried} count={run.count} />}
@@ -210,22 +219,47 @@ function Compass({ photo, Q, place }) {
 
 function InPicture({ photo, sats, answer, orbits, place, setPhoto, openFinder }) {
   const ready = photo.place && photo.open, late = photo.open ? Math.abs(photo.open - orbits.from) / 86400000 : 0;
-  const streaks = answer.others.filter((o) => o.long / o.wide > 2.2 && o.long > 4).length;
+  const mine = new Set(sats.map((s) => s.off?.spot)), streaks = answer.others.filter((o) => o.long / o.wide > 2.2 && o.long > 4 && !mine.has(o)).length;
+  const verdict = blame(sats.filter((s) => s.off && s.off.time !== null).map((s) => s.off.time));
+  const save = () => {
+    const name = photo.practice ? "practice photo" : photo.name, a = document.createElement("a"), url = URL.createObjectURL(new Blob([toCsv({ ...photo, name }, answer, sats)], { type: "text/csv" }));
+    a.href = url; a.download = `${name.replace(/\.[^.]*$/, "").replace(/[^\w-]+/g, "-")}-sky.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
   return (
     <section className="sky-sats" aria-labelledby="sky-in">
       <h3 id="sky-in">Satellites in the picture</h3>
       {ready ? (
         <>
           {sats.length ? (
-            <ul>{sats.map((s) => <li key={s.sat.id}><b>{s.sat.name}</b><span>{fmt(s.mid.range, 0)} km away{s.mid.lit ? "" : ", in the Earth's shadow, so you can't see it"}</span></li>)}</ul>
+            <ul>{sats.slice(0, MOST).map((s) => <li key={s.sat.id}><b>{s.sat.name}</b><span>{fmt(s.mid.range, 0)} km away</span><em>{missed(s)}</em></li>)}</ul>
           ) : <p>None of the {orbits.sats.length.toLocaleString("en-GB")} satellites loaded crosses it.</p>}
+          {sats.length > MOST && <p className="sky-hush">And {sats.length - MOST} more, all in the numbers you can save.</p>}
           {sats.length > 0 && photo.practice && <p>The brackets come from the orbits and the attitude you just found, not from the picture. The streaks sit inside them.</p>}
-          {!photo.practice && streaks > 0 && <p>{streaks === 1 ? "One long mark isn't" : `${streaks} long marks aren't`} a star. It could be a satellite, a plane or a meteor.</p>}
+          {verdict && <p>{verdict}</p>}
+          {!photo.practice && streaks > 0 && <p>{streaks === 1 ? "One long mark matches" : `${streaks} long marks match`} nothing here. It could be a plane, a meteor, or a satellite you haven&apos;t loaded.</p>}
           {late > 5 && <p className="sky-warn">These orbits are {Math.round(late)} days from your photo, so a satellite can be far from its bracket. Load orbits from the same week under <button type="button" className="link-btn" onClick={openFinder}>Find a satellite</button>.</p>}
         </>
       ) : <WhenWhere photo={photo} place={place} setPhoto={setPhoto} />}
+      <button type="button" className="btn sm" onClick={save}>Save the numbers (CSV)</button>
     </section>
   );
+}
+
+/** A clock that's out moves every satellite by the same time. An old orbit moves only its own. */
+function blame(times) {
+  if (!times.some((t) => Math.abs(t) > 0.2)) return "";
+  if (times.length < 2) return "That's either the camera's clock or the orbit. A second satellite in the picture would tell you which.";
+  const mean = times.reduce((a, t) => a + t, 0) / times.length;
+  if (Math.max(...times) - Math.min(...times) > 0.2) return "Each one is out by a different time, so it's the orbits more than the camera's clock.";
+  return `${times.length === 2 ? "Both" : `All ${times.length}`} are ${mean > 0 ? "ahead" : "behind"} by the same time, so it isn't the orbits. The camera's clock was ${fmt(Math.abs(mean), 2)} s ${mean > 0 ? "slow" : "fast"}.`;
+}
+
+/** How far one satellite's streak is from its bracket, in words. */
+function missed({ off, still, mid }) {
+  if (off) return `Its streak is ${smallAngle(off.side)} to the side${off.time === null ? ", and runs off the picture" : Math.abs(off.time) < 0.005 ? " and on time" : ` and ${fmt(Math.abs(off.time), 2)} s ${off.time > 0 ? "ahead" : "behind"}`}.`;
+  if (!mid.lit) return "It was in the Earth's shadow, so it can't be seen.";
+  return still ? "It hardly moves, so it would look like a star." : "No streak near it. It may be too faint.";
 }
 
 /** Chat apps and Android's photo picker strip the place, so ask. */

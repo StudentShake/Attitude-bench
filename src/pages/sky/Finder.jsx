@@ -55,6 +55,8 @@ export default function Finder({ orbits, setOrbits, place, setPlace, picked, set
   // look for the next pass from the minute you're in, so it isn't redone every second
   const minute = Math.floor(ms / 60000) * 60000, { pass, path } = useMemo(() => passOf(orbits.sats, picked, minute, site), [orbits, picked, minute, site]);
   const old = Math.abs(ms - (sat?.epoch ?? ms)) / 1000;
+  // satellites that go round as fast as the Earth turns, over the equator
+  const belt = useMemo(() => up.filter((a) => a.range > 35500 && Math.abs(a.v[2]) < 0.15).length, [up]);
 
   return (
     <div className="sky-find">
@@ -65,7 +67,7 @@ export default function Finder({ orbits, setOrbits, place, setPlace, picked, set
           <span className="num">{timeOnly(ms)}</span>
           <input id="sky-ahead" className="slider" type="range" min="0" max="1800" step="10" value={ahead} onChange={(e) => setAhead(+e.target.value)} aria-valuetext={ahead ? `${howLong(ahead)} from now` : "now"} />
         </div>
-        <p className="sky-hush">{sun > -6 * RAD ? "The Sun is up or only just down, so you won't see any of these." : `Filled dots are in sunlight, so you might see them. Hollow ones are in the Earth's shadow.`}</p>
+        <p className="sky-hush">{sun > -6 * RAD ? "The Sun is up or only just down, so you won't see any of these." : `Filled dots are in sunlight, so you might see them. Hollow ones are in the Earth's shadow.`}{belt > 25 ? " The line of dots is the geostationary belt: they go round as fast as the Earth turns, so they never leave your sky." : ""}</p>
       </div>
 
       <div className="sky-right">
@@ -184,7 +186,7 @@ function Data({ orbits, setOrbits, took }) {
   const load = (text, label, from) => {
     const r = readOrbits(text);
     if (!r.sats.length) { setSay("No orbits in there that this page can read. It takes TLE, 3LE, and OMM as CSV or JSON."); return; }
-    setOrbits({ ...r, label, from: from ?? r.sats.reduce((a, s) => a + s.epoch / r.sats.length, 0), sample: false });
+    setOrbits({ ...r, label, source: from ? "CelesTrak" : label, from: from ?? r.sats.reduce((a, s) => a + s.epoch / r.sats.length, 0), sample: false });
     setSay(r.skipped ? `${count(r.skipped)} lines didn't pass their checksum or were incomplete, so they were left out.` : "");
   };
   const get = async () => {
@@ -196,7 +198,7 @@ function Data({ orbits, setOrbits, took }) {
   return (
     <section className="sky-data" aria-labelledby="sky-d">
       <h3 id="sky-d">Orbits</h3>
-      <p><b>{count(orbits.sats.length)} satellites</b>, {orbits.sample ? "a sample" : "loaded"} from {moment(orbits.from, false, false)}. Working out where they all are took {took < 1 ? "under a millisecond" : `${fmt(took, 0)} ms`}.</p>
+      <p><b>{count(orbits.sats.length)} satellites</b>, {orbits.sample ? `a sample from ${moment(orbits.from).split(",")[0]}` : orbits.source === "CelesTrak" ? `from CelesTrak, ${moment(orbits.from, false, false)}` : `from ${orbits.source}, most of them from about ${moment(orbits.from).split(",")[0]}`}. Working out where they all are took {took < 1 ? "under a millisecond" : `${fmt(took, 0)} ms`}.</p>
       <div className="sky-get">
         <select className="field" aria-label="Which satellites" value={group} onChange={(e) => setGroup(e.target.value)}>{GROUPS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
         <button type="button" className="btn sm" disabled={busy} onClick={get}>{busy ? "Getting them" : "Get today's from CelesTrak"}</button>

@@ -53,7 +53,7 @@ export default function Frames({ orbits, place, picked, when, camera, example })
       <p className="sky-eg">{now.mine ? "Your satellite" : "The satellite in the practice photo"}: <b>{sat.name}</b>, from {now.place.name}, {moment(ms, true)}.</p>
 
       <div className="sky-chain">
-        <Stop n="1" name="TEME" sub="True equator, mean equinox">
+        <Stop n="1" name="TEME" sub="True equator, mean equinox" top>
           <p>SGP4 turns the orbit file into a place in this frame. The Earth is at the centre, and the axes don&apos;t turn with it.</p>
           <Row label="Satellite" v={km(s.r)} unit="km" />
         </Stop>
@@ -106,7 +106,8 @@ export default function Frames({ orbits, place, picked, when, camera, example })
   );
 }
 
-function Stop({ n, name, sub, children }) {
-  return <div className="sky-stop"><span className="sky-n" aria-hidden="true">{n}</span><h3>{name}</h3><p className="sky-sub">{sub}</p>{children}</div>;
+function Stop({ n, name, sub, top, children }) {
+  const H = top ? "h2" : "h3";
+  return <div className="sky-stop"><span className="sky-n" aria-hidden="true">{n}</span><H className="sky-stop-t">{name}</H><p className="sky-sub">{sub}</p>{children}</div>;
 }
 const Row = ({ label, v, unit: us }) => <p className="sky-row"><span>{label}</span><span className="num">{v.join(", ")} {us}</span></p>;

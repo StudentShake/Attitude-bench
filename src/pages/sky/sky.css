@@ -85,6 +85,8 @@
 .sky-sats ul, .sky-up ul, .sky-search ul { list-style: none; margin: 10px 0 0; padding: 0; }
 .sky-sats li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .sky-sats li span { color: var(--dim); }
+.sky-sats li em { flex-basis: 100%; font-style: normal; font-size: 14.5px; color: var(--dim); }
+.sky-sats > .btn { margin-top: 16px; }
 .sky-form .btn { margin-top: 14px; }
 .sky-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
 .sky-fields label { font-size: 13.5px; font-weight: 600; color: var(--dim); }
@@ -118,6 +120,7 @@
 .sky-dot text { font-size: 6px; font-weight: 600; fill: var(--text); stroke: var(--scene); stroke-width: 2; paint-order: stroke; stroke-linejoin: round; }
 .sky-dot.is-on text { font-size: 7.5px; font-weight: 700; }
 .sky-dot.is-on circle:not(.sky-touch) { stroke: var(--text); stroke-width: 1.2; }
+.sky-dome.is-crowd .sky-dot:not(.is-on) circle { stroke-width: .5; }
 .sky-scrub { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; margin-top: 10px; font-weight: 600; }
 .sky-scrub input { grid-column: 1 / -1; margin: 0; }
 .sky-over { margin: 0 0 4px; font-weight: 650; color: var(--dim); }
@@ -158,7 +161,7 @@
 .sky-chain > .sky-stop::before { display: block; }
 .sky-stop p { margin: 6px 0 0; }
 .sky-n { position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--text); background: var(--bg); font-weight: 700; font-size: 15px; }
-.sky-stop h3 { padding-top: 4px; }
+.sky-stop-t { padding-top: 4px; font-size: 19px; }
 .sky-sub { font-size: 14.5px; font-weight: 600; color: var(--dim); }
 .sky-fork { display: grid; grid-template-columns: 1fr 1fr; gap: 52px; padding-top: 22px; border-top: 1.5px solid var(--edge); }
 .sky-fork h2 { font-size: 23px; margin-bottom: 18px; }

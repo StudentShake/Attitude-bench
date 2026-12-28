@@ -85,10 +85,11 @@ function Streak({ s, k, w }) {
   if (p.length < 2) return null;
   const a = p[0], b = p[p.length - 1], long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], n = [-u[1], u[0]], r = 7 * k, pad = 5 * k;
   const at = (t, side) => `${a[0] + u[0] * t + n[0] * side},${a[1] + u[1] * t + n[1] * side}`;
-  const left = b[0] > w * 0.62, tip = long + pad + 9 * k;
+  const left = b[0] > w * 0.62, tip = long + pad + 9 * k, hit = s.off?.spot, m = s.mid.px, gap = hit ? Math.hypot(hit.x - m[0], hit.y - m[1]) : 0;
   return (
     <g className={`sky-sat${s.mid.lit ? "" : " is-dark"}`} strokeWidth={1.7 * k}>
       <path d={`M${at(-pad, -r)} L${at(long + pad, -r)} M${at(-pad, r)} L${at(long + pad, r)} M${at(tip - 6 * k, -5 * k)} L${at(tip, 0)} L${at(tip - 6 * k, 5 * k)}`} />
+      {gap > 12 * k && <path className="is-off" d={`M${m[0]},${m[1]} L${hit.x},${hit.y}`} strokeDasharray={`${4 * k} ${3 * k}`} />}
       <text x={(a[0] + b[0]) / 2 + (left ? -15 : 15) * k} y={(a[1] + b[1]) / 2 + 4.5 * k} textAnchor={left ? "end" : "start"} strokeWidth={3.5 * k}>{s.sat.name}</text>
     </g>
   );

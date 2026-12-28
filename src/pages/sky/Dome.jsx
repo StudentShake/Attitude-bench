@@ -17,9 +17,9 @@ export default function Dome({ ms, site, up, picked, path, onPick, sun }) {
     for (const f of FIGS) for (const l of f.lines) { let was = null; for (const u of l) { const a = azEl(apply(Q, u)), p = a.el > 0 ? spot(a.az, a.el) : null; if (p && was) lines.push([was, p]); was = p; } }
     return { stars, lines };
   }, [beat, lat, lon, h]);
-  const few = up.length <= 40;
+  const few = up.length <= 40, crowd = up.length > 200;
   return (
-    <svg className={`sky-dome${sun > -6 * RAD ? " is-day" : ""}`} viewBox="-116 -116 232 232" role="group" aria-label="The sky above you. North is at the top and east is on the left, the way it looks when you lie on your back.">
+    <svg className={`sky-dome${sun > -6 * RAD ? " is-day" : ""}${crowd ? " is-crowd" : ""}`} viewBox="-116 -116 232 232" role="group" aria-label="The sky above you. North is at the top and east is on the left, the way it looks when you lie on your back.">
       <circle className="sky-disc" r={R} />
       <g className="sky-rings" aria-hidden="true"><circle r={R * 2 / 3} /><circle r={R / 3} /><path d="M-100,0 H100 M0,-100 V100" /></g>
       <g className="sky-domefigs" aria-hidden="true">{sky.lines.map(([a, b], i) => <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />)}</g>
@@ -31,7 +31,7 @@ export default function Dome({ ms, site, up, picked, path, onPick, sun }) {
         return (
           <g key={a.sat.id} className={`sky-dot${on ? " is-on" : ""}${a.lit ? "" : " is-dark"}`} onClick={() => onPick(a.sat.id)}>
             {few && <circle className="sky-touch" cx={x} cy={y} r={8} />}
-            <circle cx={x} cy={y} r={on ? 3.1 : few ? 2 : 1} />
+            <circle cx={x} cy={y} r={on ? 3.1 : few ? 2 : crowd ? 0.75 : 1} />
             {(on || (few && up.length <= 9)) && <text x={x + (x > 40 ? -5 : 5)} y={y + 2.4} textAnchor={x > 40 ? "end" : "start"}>{a.sat.name}</text>}
           </g>
         );

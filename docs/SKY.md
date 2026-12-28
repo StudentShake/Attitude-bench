@@ -37,7 +37,7 @@ Azimuth and elevation need only the first three. J2000 comes in when you compare
 
 ## How it's checked
 
-`npm run test:sky` runs 1,915 checks. The reference numbers in `src/lib/sky.reference.json` come from other people's software.
+`npm run test:sky` runs 1,931 checks. The reference numbers in `src/lib/sky.reference.json` come from other people's software.
 
 - Frames against ERFA at eight dates from 2000 to 2045: the matrices agree to the last digit a computer keeps.
 - Vallado's worked example of 6 April 2004: TEME within 2 cm, J2000 within 10 cm.
@@ -56,6 +56,17 @@ By hand, not in the repository: 22 published star photos that another solver (Te
 4. An answer needs odds of a hundred million to one against luck, after giving away three stars.
 
 The catalogue is moved to the photo's date (stars drift) and shifted for the Earth's own speed (up to 20.5 arcseconds). Satellites aren't shifted, because they move with us.
+
+## How far off was it?
+
+For each satellite that crossed the picture, `measure` looks for a leftover streak with the right slope and length, and splits the miss in two:
+
+- **To the side**, as an angle. Orbits rarely miss much this way.
+- **Along the track**, as a time. A clock that is out and a satellite that is early look the same in one streak. With two satellites they don't: a clock moves both by the same time, an old orbit moves only its own. The page says which it is.
+
+A streak that runs off the picture has no known middle, so it only gets the angle. **Save the numbers** writes one CSV row per satellite: the photo's time, place, attitude and lens, the orbit's epoch, where the satellite should be, where its streak is, the streak's right ascension and declination, and both parts of the miss.
+
+Checked on drawn photos: a clock set 1.7 s and 0.9 s wrong comes back within 0.05 s. A phone may write the time the shutter opened or closed, or something in between, so expect a steady offset for each phone.
 
 ## Limits
 

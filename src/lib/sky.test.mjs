@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { DEG, M2, M3, RAD, mul, transpose } from "./attitude.js";
 import * as F from "./frames.js";
 import * as S from "./satellites.js";
+import { toCsv } from "./skyreport.js";
 import { asSeen, findStars, solveAttitude } from "./startracker.js";
 import { takePhoto, toGrey } from "./skyphoto.js";
 import { focalPixels, readExif } from "./exif.js";
@@ -148,6 +149,27 @@ ok(solveAttitude([], 100, 100, cat).why === "few" && !solveAttitude(sky({ ...pho
     ok(streak, `${c.sat.name}: a streak within two pixels of where it should be`);
     ok(streak && Math.abs(Math.sin(streak.tilt - Math.atan2(b[1] - a[1], b[0] - a[0]))) < 0.08, `${c.sat.name}: leaning the right way`);
   }
+  // how far off each streak is: next to nothing here, and a wrong clock shows up as a time
+  const cam = { Q: r.Q, lens: r.lens }, size = { w, h }, left = r.others;
+  const good = S.measure(crossing, left, cam, open, seconds, KSC);
+  good.forEach((m, i) => ok(m && m.side < 12 * SEC && Math.abs(m.time) < 0.04, `${crossing[i].sat.name}: ${m && (m.side / SEC).toFixed(1)}″ to the side, ${m && m.time.toFixed(3)} s along`));
+  good.forEach((m, i) => ok(m && F.between(m.j2000, F.apply(S.sightline(open + 2500, KSC).j2000, crossing[i].mid.teme)) < 40 * SEC, `${crossing[i].sat.name}: the streak's own direction among the stars`));
+  for (const slow of [1700, -900]) {
+    const late = open + slow, far = S.measure(S.inPicture(sats, { ...cam, ...size }, late, seconds, KSC), left, cam, late, seconds, KSC).filter(Boolean);
+    ok(far.length === 2 && far.every((m) => Math.abs(m.time + slow / 1000) < 0.05 && m.side < 15 * SEC), `a clock ${slow / 1000} s out: ${far.map((m) => m.time.toFixed(2)).join(", ")}`);
+  }
+  const early = { ...crossing[0].sat, rec: { ...crossing[0].sat.rec, mo: crossing[0].sat.rec.mo - 0.05 * RAD } }, [moved] = S.measure(S.inPicture([early], { ...cam, ...size }, open, seconds, KSC), left, cam, open, seconds, KSC);
+  ok(moved && moved.time > 0.6 && moved.time < 1.1, `an orbit 0.05° behind the real one: the streak is ${moved && moved.time.toFixed(2)} s ahead`);
+  ok(S.measure(crossing, left.map((o) => ({ ...o, tilt: o.tilt + 0.7 })), cam, open, seconds, KSC).every((m) => m === null), "a streak with another slope isn't it");
+  ok(S.measure(crossing, left.map((o) => ({ ...o, long: o.long * 3 })), cam, open, seconds, KSC).every((m) => m === null), "nor is one three times too long");
+  ok(S.measure(crossing, left.map((o) => ({ ...o, edge: true })), cam, open, seconds, KSC).every((m) => m && m.time === null), "a streak that runs off the picture has no middle, so no time");
+  // the numbers as a file: every row as long as the header, and the same angles as the page
+  const file = toCsv({ name: 'a "dark", photo.jpg', w, h, open, seconds, place: { lat: 28.5728, lon: -80.649, h: 0.003 } }, r, crossing.map((c, i) => ({ ...c, off: good[i] }))), rows = file.trimEnd().split("\r\n"), head = rows[0].split(",");
+  ok(rows.length === 3 && rows[1].startsWith('"a ""dark"", photo.jpg",900,1200,2026-12-27T23:30:20.500Z,5.000,28.57280,-80.64900'), `numbers to save: ${rows[1].slice(0, 90)}`);
+  ok(rows.slice(1).every((row) => row.replace(/"(?:[^"]|"")*"/, "x").split(",").length === head.length), "a value for every column");
+  const col = (row, name) => Number(rows[row].replace(/"(?:[^"]|"")*"/, "x").split(",")[head.indexOf(name)]);
+  near(col(1, "dec_deg"), F.pointingOf(r.Q).dec / RAD, 1e-5, "declination in the file"); near(col(1, "along_s"), good[0].time, 1e-3, "time in the file"); near(col(2, "catalogue_number"), crossing[1].sat.id, 0, "and the catalogue number");
+  ok(toCsv({ name: "x", w, h, open: null, seconds, place: null }, r, []).trimEnd().split("\r\n")[1].split(",").length === head.length, "a photo with no time, place or satellite still gives a row");
   // without the last change of frame the satellites land in the wrong place
   const skip = S.sightline(open + 2500, KSC), s = S.seen(by.get(10967), skip), px = F.project(r.lens, F.apply(r.Q, s.teme)), right = crossing.find((c) => c.sat.id === 10967).path[8];
   ok(Math.hypot(px[0] - right[0], px[1] - right[1]) > 2.5, "leaving out TEME to J2000 shows");

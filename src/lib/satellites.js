@@ -6,7 +6,7 @@
  * little. Its answers are in TEME; frames.js takes them from there.
  */
 import { twoline2satrec, json2satrec, sgp4, alpha5ToNumber } from "satellite.js";
-import { apply, azEl, dot, ecefToEnu, inSunlight, j2000ToTeme, project, siteEcef, sunDirection, temeToEcef } from "./frames.js";
+import { apply, azEl, between, dot, ecefToEnu, inSunlight, j2000ToTeme, project, rayOf, siteEcef, sunDirection, temeToEcef } from "./frames.js";
 import { mul, transpose, RAD } from "./attitude.js";
 
 const MINUTE = 60000;
@@ -183,4 +183,47 @@ export function inPicture(sats, { Q, lens, w, h }, open, seconds, site, { minEl 
     out.push({ sat, mid: m, path, age: Math.abs(open - sat.epoch) / 86400000 });
   }
   return out.sort((a, b) => a.mid.range - b.mid.range);
+}
+
+/**
+ * How far each satellite's streak is from where its orbit puts it.
+ *
+ * `spots` are what the star tracker found and couldn't match to a star. A miss
+ * has two parts. Sideways is an angle. Along the track is a time, because a clock
+ * that is out and a satellite that is early look the same; ahead is positive.
+ *
+ * Returns one entry per crossing: { spot, side, time, j2000 }, or null when no
+ * streak near it has the right slope and length. `time` is null when the streak
+ * runs off the picture, since its middle is then unknown.
+ */
+export function measure(crossings, spots, { Q, lens }, open, seconds, site, { reach = 20, wide = 1 * RAD, opts } = {}) {
+  const mid = open + seconds * 500, seenAt = new Map();
+  const at = (sat, t) => { // where the satellite is in the camera's own axes, t seconds from the middle of the exposure
+    const k = Math.round(t * 1000);
+    if (!seenAt.has(k)) { const line = sightline(mid + k, site, opts); seenAt.set(k, { line, toCam: mul(Q, line.j2000) }); }
+    const w = seenAt.get(k), s = seen(sat, w.line, -Math.PI / 2);
+    return s && apply(w.toCam, s.teme);
+  };
+  const pairs = [];
+  crossings.forEach((c, i) => {
+    const half = seconds / 2, a = at(c.sat, -half), b = at(c.sat, half), pa = a && project(lens, a), pb = b && project(lens, b);
+    if (!pa || !pb) return;
+    const long = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]), slope = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
+    if (long < 6) return; // it hardly moves, so it looks like a star
+    for (const spot of spots) {
+      const drawn = Math.sqrt(Math.max(0, spot.long ** 2 - spot.wide ** 2) * 12); // an even line of length L spreads by L / √12
+      if (drawn < 4 || Math.abs(Math.sin(spot.tilt - slope)) > 0.2 || drawn > long * 1.5 || (!spot.edge && drawn < long * 0.6)) continue;
+      const u = rayOf(lens, spot.x, spot.y), miss = (t) => { const v = at(c.sat, t); return v ? between(u, v) : 9; };
+      let t = 0, least = miss(0);
+      for (let k = -reach; k <= reach; k++) { const m = miss(k); if (m < least) { least = m; t = k; } }
+      let lo = t - 1, hi = t + 1;
+      while (hi - lo > 0.002) { const x = lo + (hi - lo) / 3, y = hi - (hi - lo) / 3; if (miss(x) < miss(y)) hi = y; else lo = x; }
+      t = (lo + hi) / 2; least = miss(t);
+      if (least > wide || Math.abs(t) > reach) continue;
+      pairs.push({ i, spot, side: least, time: spot.edge ? null : t, cost: least / (0.2 * RAD) + Math.abs(t) / 5, j2000: apply(transpose(Q), u) });
+    }
+  });
+  const out = crossings.map(() => null), used = new Set();
+  for (const p of pairs.sort((x, y) => x.cost - y.cost)) if (!out[p.i] && !used.has(p.spot)) { out[p.i] = { spot: p.spot, side: p.side, time: p.time, j2000: p.j2000 }; used.add(p.spot); }
+  return out;
 }
