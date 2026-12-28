@@ -138,27 +138,30 @@ export function makePlan(list, day) {
 
 /** With the lap chosen: pick the rolls, size the turns, and repeat until the times stop moving. */
 function settle(jobs, { orbit, centre, slots: first, c }) {
-  const n = jobs.length; let slots = first, turns = jobs.map(() => 150), chosen = jobs; const stretch = jobs.map(() => 1);
-  for (let pass = 0; pass < 9; pass++) {
+  const n = jobs.length; let slots = first, turns = jobs.map(() => 150), chosen = jobs, rolls = null; const stretch = jobs.map(() => 1);
+  for (let pass = 0; pass < 10; pass++) {
     const near = (i) => [slots[i].a - (i ? turns[i - 1] : 0), slots[i].b + (i < n - 1 ? turns[i] : 0)];
     const hinted = jobs.map((j, i) => ({ ...j, hint: pickHint(orbit, j, ...near(i)) }));
-    /* the cheapest set of rolls: a big turn costs more than two small ones */
-    let paths = JOBS[jobs[0].kind].rolls.map((roll) => ({ cost: lean(orbit, hinted[0], roll, slots[0]), rolls: [roll] }));
-    for (let i = 1; i < n; i++) {
-      const t = (slots[i - 1].b + slots[i].a) / 2, next = [];
-      for (const roll of JOBS[jobs[i].kind].rolls) {
-        const Q = modeOf(orbit, { ...hinted[i], roll })(t); let pick = null;
-        for (const p of paths) { const a = angleBetween(modeOf(orbit, { ...hinted[i - 1], roll: p.rolls[i - 1] })(t), Q), cost = p.cost + (a / 90) ** 2; if (!pick || cost < pick.cost) pick = { cost, rolls: [...p.rolls, roll] }; }
-        next.push({ ...pick, cost: pick.cost + lean(orbit, hinted[i], roll, slots[i]) });
+    /* the cheapest set of rolls: a big turn costs more than two small ones. Chosen while the times are still rough, then kept, or two equally good sets could swap for ever */
+    if (pass < 2) {
+      let paths = JOBS[jobs[0].kind].rolls.map((roll) => ({ cost: lean(orbit, hinted[0], roll, slots[0]), rolls: [roll] }));
+      for (let i = 1; i < n; i++) {
+        const t = (slots[i - 1].b + slots[i].a) / 2, next = [];
+        for (const roll of JOBS[jobs[i].kind].rolls) {
+          const Q = modeOf(orbit, { ...hinted[i], roll })(t); let pick = null;
+          for (const p of paths) { const a = angleBetween(modeOf(orbit, { ...hinted[i - 1], roll: p.rolls[i - 1] })(t), Q), cost = p.cost + (a / 90) ** 2; if (!pick || cost < pick.cost) pick = { cost, rolls: [...p.rolls, roll] }; }
+          next.push({ ...pick, cost: pick.cost + lean(orbit, hinted[i], roll, slots[i]) });
+        }
+        paths = next;
       }
-      paths = next;
+      rolls = paths.reduce((a, b) => (b.cost < a.cost ? b : a)).rolls;
     }
-    const { rolls } = paths.reduce((a, b) => (b.cost < a.cost ? b : a)); chosen = hinted.map((j, i) => ({ ...j, roll: rolls[i] }));
+    chosen = hinted.map((j, i) => ({ ...j, roll: rolls[i] }));
     turns = chosen.map((j, i) => (i < n - 1 ? turnSeconds(angleBetween(modeOf(orbit, j)((slots[i].b + slots[i + 1].a) / 2), modeOf(orbit, chosen[i + 1])((slots[i].b + slots[i + 1].a) / 2)), LIMIT) * stretch[i] : 0));
     const again = lay(jobs, centre, turns);
     if (!again) return null;
     slots = again;
-    for (let i = 0; i < n - 1; i++) { const m = makeTurn(modeOf(orbit, chosen[i]), modeOf(orbit, chosen[i + 1]), slots[i].b, slots[i + 1].a); let top = 0; for (let k = 1; k < 24; k++) top = Math.max(top, rateAt(m.at, mix(m.t0, m.t1, k / 24))); if (top > MOST_RATE * 0.965) stretch[i] = Math.min(3, (stretch[i] * top) / (MOST_RATE * 0.9)); }
+    for (let i = 0; i < n - 1; i++) { const m = makeTurn(modeOf(orbit, chosen[i]), modeOf(orbit, chosen[i + 1]), slots[i].b, slots[i + 1].a); let top = 0; for (let k = 1; k < 24; k++) top = Math.max(top, rateAt(m.at, mix(m.t0, m.t1, k / 24))); if (pass > 1) stretch[i] = clamp((stretch[i] * top) / (MOST_RATE * 0.93), 1, 3); }
   }
   const modes = chosen.map((j) => modeOf(orbit, j)), moves = [];
   for (let i = 0; i < n - 1; i++) moves.push({ ...makeTurn(modes[i], modes[i + 1], slots[i].b, slots[i + 1].a), from: i, to: i + 1 });
@@ -173,6 +176,6 @@ function settle(jobs, { orbit, centre, slots: first, c }) {
 function lean(orbit, job, roll, slot) {
   const t = (slot.a + slot.b) / 2, Q = modeOf(orbit, { ...job, roll })(t);
   if (job.kind === "charge") return 0;
-  return (orbit.lit(t) ? (job.kind === "edge" ? 0.9 : 0.3) * (1 - dot(Q[2], orbit.sun)) : 0) + (job.kind === "photo" || job.kind === "send" ? 0.7 * Math.abs(dot(Q[1], orbit.up(t))) : 0);
+  return (orbit.lit(t) ? (job.kind === "edge" ? 2 : 0.3) * (1 - dot(Q[2], orbit.sun)) : 0) + (job.kind === "photo" || job.kind === "send" ? 1.5 * Math.abs(dot(Q[1], orbit.up(t))) : 0);
 }
 export { aimOf };

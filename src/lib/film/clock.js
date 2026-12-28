@@ -8,8 +8,8 @@
 import { clamp, ease, mix } from "./world.js";
 
 export const HOLD = { short: 5, normal: 6.5, long: 9 }; // seconds on screen
-export const INTRO = 8.5, OUTRO = 9;
-export const turnLength = (angle, camera = 0) => clamp(Math.max(2.6 + angle / 28, 1.6 + camera / 15), 3.6, 9); // a quarter turn gets 5.8 s, and a long camera move gets more
+export const INTRO = 9, OUTRO = 9;
+export const turnLength = (angle, camera = 0) => clamp(Math.max(2.6 + angle / 28, 1.6 + camera / 14), 3.6, 10); // a quarter turn gets 5.8 s, and a long camera move gets more
 const CLOSE = 55, WIDE = 420, RAMP = 1.1, STEP = 1 / 120; // times real speed: the most the ground can take up close, and from far away
 
 export function makeClock(plan, travel = { holds: [], turns: [] }) {
@@ -17,7 +17,7 @@ export function makeClock(plan, travel = { holds: [], turns: [] }) {
   let s = 0; const push = (g) => { segs.push({ ...g, s0: s, s1: s + g.S }); s += g.S; };
   push({ kind: "intro", S: INTRO, v0: WIDE, v1: 24 });
   plan.jobs.forEach((j, i) => {
-    const va = i ? pace[i - 1] : 24, vb = i < plan.jobs.length - 1 ? pace[i] : 24, M = j.b - j.a, S = Math.max(HOLD[j.hold] || HOLD.normal, Math.min(10, (travel.holds[i] || 0) / 9));
+    const va = i ? pace[i - 1] : 24, vb = i < plan.jobs.length - 1 ? pace[i] : 24, M = j.b - j.a, S = Math.max(HOLD[j.hold] || HOLD.normal, Math.min(12, (travel.holds[i] || 0) / 8.4));
     let r = Math.min(RAMP, S / 3.2), v = (M - 0.5 * r * (va + vb)) / (S - r), lapse = null;
     if (v < 1.5) { v = 1.5; r = clamp((2 * (M - v * S)) / (va + vb - 2 * v), 0.2, S / 2); }
     if (v > CLOSE) { // too long to watch from up close: pull back, let time run, and come in again

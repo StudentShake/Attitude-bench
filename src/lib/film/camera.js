@@ -131,7 +131,7 @@ function farView(plan, t, next, keep, middle) {
     const c = [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)], cam = level(scale(c, -1), spin([0, 0, 1], c, tilt * RAD), EARTH);
     const day = dot(c, orbit.sun), open = Math.abs(dot(c, orbit.normal));
     let cost = 2.2 * Math.max(0, 0.45 - day) ** 1.2 + 1.5 * Math.max(0, day - 0.88) + 2 * Math.max(0, 0.3 - open) + 1.4 * Math.max(0, open - 0.72) + (Math.abs(tilt) / 60) ** 2 + (swing(cam, next) / keep) ** 2;
-    for (const j of jobs) cost += (0.9 * (1 - dot(orbit.up((j.a + j.b) / 2), c))) / jobs.length; // over the part of the lap where things happen
+    for (const j of jobs) cost += (2.4 * (1 - dot(orbit.up((j.a + j.b) / 2), c))) / jobs.length; // over the part of the lap where things happen
     cost += 14 * Math.max(0, 0.3 - dot(orbit.up(t), c)); // the spacecraft on the near side
     all.push({ cost, cam });
   }
@@ -173,7 +173,7 @@ export function makeCamera(plan, clock, { list: shots, routes }) {
 
   return { at(s) {
     const g = clock.seg(s), x = s - g.s0, t = clock.time(s);
-    if (g === first) { const w = 1 - ease((x - 3.6) / (g.S - 3.6)), o = 1 - ease((x - 3) / (g.S - 3)); return blend(fromQ(slerp(like(toQ(close(0, t)), startQ), openQ, o)), t, 0, w, NEAR[jobs[0].kind]); }
+    if (g === first) { const w = 1 - ease((x - 3.6) / (g.S - 3.6)), o = 1 - ease((x - 2.8) / (g.S - 2.8)); return blend(fromQ(slerp(like(toQ(close(0, t)), startQ), openQ, o)), t, 0, w, NEAR[jobs[0].kind]); }
     if (g === last) { const w = ease((x - 0.4) / 5), o = ease((x - 0.3) / 7.4), q = close(n - 1, settle(t, jobs[n - 1].b + 90, 25)); return blend(fromQ(slerp(like(toQ(q), endQ), shutQ, o)), t, n - 1, w, NEAR[jobs[n - 1].kind]); }
     if (g.kind === "turn") {
       const i = g.turn, y = ease((x + 0.5) / (g.S + 1)), b = ease(x / g.S), c = routes[i](t, y), a = MIDDLE[jobs[i].kind], z = MIDDLE[jobs[i + 1].kind], at = [mix(a[0], z[0], b), mix(a[1], z[1], b)];
