@@ -160,7 +160,7 @@ export const STAGES = [
       },
       { name: "A camera that knows where to go", steps: ["5.23"], text: "It already picks its own places. Next, you say \"behind it, target below\" and it goes there." },
       { name: "Charts with their limits", steps: ["5.26"], text: "Turn rate, sunlight and height above the horizon work now. Battery comes when a plan has one." },
-      { name: "Ready for a design review", steps: ["5.25", "5.28"], text: "Your title, your logo, six letterings and up to 4K. Your own words for each job come next." },
+      { name: "Ready for a design review", steps: ["5.25", "5.28"], text: "Your title, your logo, five letterings and up to 4K. Your own words for each job come next." },
     ],
   },
 ];

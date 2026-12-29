@@ -129,6 +129,7 @@ The film maker, /film
 
 
 9. Lettering, under the SIL Open Font License 1.1
+   B612 and B612 Mono are the lettering of the whole site. The others are choices in the film maker.
    B612: Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)
    B612 Mono: Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)
    DINish: Copyright 2021 The DINish Project Authors (https://github.com/playbeing/dinish)

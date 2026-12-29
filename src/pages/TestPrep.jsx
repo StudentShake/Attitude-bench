@@ -171,7 +171,7 @@ function Mine() {
               onChange={(v) => setGiven((g) => ({ ...g, [x.id]: v }))} />
           ))}
         </div>
-        <p className="prob-foot"><span>Course notation: 3-2-1 angles, scalar last, [Q] from inertial to body. Fractions and roots work, like 1/2 or sqrt(3)/2.</span></p>
+        <p className="prob-foot"><span>Course notation: <span className="nw">3-2-1</span> angles, scalar last, [Q] from inertial to body. Fractions and roots work, like 1/2 or sqrt(3)/2.</span></p>
       </section>
       <section className="prob" style={{ "--c": T.rep[to] }}>
         <h2>What you got</h2>

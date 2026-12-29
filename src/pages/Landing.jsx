@@ -111,7 +111,7 @@ export default function Landing() {
             Turn a spacecraft and watch the same attitude change as a DCM, Euler angles, a single-axis rotation and a
             quaternion. Same notation as AE 426.
           </p>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <Link to="/playground" className="btn primary">Open the Playground <Arrow size={17} /></Link>
             <Link to="/tutorial" className="btn">Start the tutorial</Link>
           </div>
@@ -183,8 +183,8 @@ function Strip() {
 function Pages() {
   return (
     <svg width="74" height="64" viewBox="0 0 74 64" aria-hidden="true">
-      <rect x="20" y="6" width="44" height="52" rx="8" fill="var(--cardHi)" stroke="var(--line)" strokeWidth="2" transform="rotate(8 42 32)" />
-      <rect x="10" y="6" width="44" height="52" rx="8" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
+      <rect x="20" y="6" width="44" height="52" rx="4" fill="var(--cardHi)" stroke="var(--line)" strokeWidth="2" transform="rotate(8 42 32)" />
+      <rect x="10" y="6" width="44" height="52" rx="4" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
       {["dcm", "euler", "sar", "quat"].map((k, i) => (
         <g key={k}>
           <circle cx="20" cy={18 + i * 10} r="3.5" fill={`var(--${k})`} />
@@ -214,7 +214,7 @@ function Craft() {
 function Ticks() {
   return (
     <svg width="74" height="64" viewBox="0 0 74 64" aria-hidden="true">
-      <rect x="12" y="6" width="50" height="52" rx="10" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
+      <rect x="12" y="6" width="50" height="52" rx="4" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
       {[0, 1, 2].map((i) => (
         <g key={i}>
           <rect x="22" y={16 + i * 13} width="9" height="9" rx="3" fill={i < 2 ? "var(--ax1)" : "var(--line)"} />

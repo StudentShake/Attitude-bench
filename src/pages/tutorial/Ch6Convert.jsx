@@ -40,7 +40,7 @@ function Chain() {
           })}
           {nodes.map((n) => (
             <g key={n.k}>
-              <rect x={n.x - 52} y="46" width="104" height="80" rx="18" fill={T.rep[n.k]} />
+              <rect x={n.x - 52} y="46" width="104" height="80" rx="6" fill={T.rep[n.k]} />
               <text x={n.x} y="82" textAnchor="middle" fill="#12121a" fontFamily="var(--display)" fontWeight="800" fontSize="20">{n.label}</text>
               <text x={n.x} y="106" textAnchor="middle" fill="#12121a" fontFamily="Times New Roman" fontStyle="italic" fontWeight="700" fontSize="17">{n.sub}</text>
             </g>
@@ -111,13 +111,13 @@ function Walkthrough() {
       {node("quat", "Quaternion", "q", <span className="num">[ {r.q.map((v) => f(v)).join("  ")} ]</span>)}
       {link(String.raw`\theta = 2\cos^{-1}q_4,\ \ \hat u = \bar q / \sin\tfrac{\theta}{2}`, "now go back")}
       {node("sar", "SAR again", "û, θ", r.sar2.u
-        ? <span className="num">û = ({r.sar2.u.map((v) => f(v)).join(", ")}), θ = {f(r.sar2.theta, 4)}°</span>
+        ? <span className="num">û = ({r.sar2.u.map((v) => f(v)).join(", ")}), <span className="nw">θ = {f(r.sar2.theta, 4)}°</span></span>
         : <span className="num">θ = 0°</span>, !!r.sar.u)}
       {link(String.raw`\text{plug } \hat u,\ \theta \text{ into the SAR matrix}`)}
       {node("dcm", "DCM again", "[Q]", <Mat rows={r.Q2} digits={6} size={13.5} />, true)}
       {link(String.raw`\beta = \sin^{-1}(-Q_{13}),\ \ \alpha,\gamma \text{ from atan2}`)}
       {node("euler", "Back where you started", "α β γ",
-        <span className="num">α = {f(r.ea.alpha, 4)}°, β = {f(r.ea.beta, 4)}°, γ = {f(r.ea.gamma, 4)}°</span>, backOk)}
+        <span className="num"><span className="nw">α = {f(r.ea.alpha, 4)}°,</span> <span className="nw">β = {f(r.ea.beta, 4)}°,</span> <span className="nw">γ = {f(r.ea.gamma, 4)}°</span></span>, backOk)}
     </div>
   );
 }
@@ -133,7 +133,7 @@ export default function Ch6() {
 
       <H2>One example, all the way around</H2>
       <p>
-        A spacecraft finds its attitude as <M>α</M> = 30°, <M>β</M> = 20°, <M>γ</M> = 10° in a 3-2-1 sequence.
+        A spacecraft finds its attitude as <M>α</M> = 30°, <M>β</M> = 20°, <M>γ</M> = 10° in a <span className="nw">3-2-1</span> sequence.
         Find the DCM, the SAR and the quaternion, then go back the other way to check. Each box feeds the next.
         Change the angles and the whole chain redoes itself.
       </p>

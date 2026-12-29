@@ -23,7 +23,8 @@ function applyVars(T) {
   r.style.colorScheme = T.mode;
   const set = (k, v) => r.style.setProperty(k, v);
   ["bg", "bg2", "card", "cardHi", "line", "edge", "text", "dim", "faint", "scene", "sceneEdge",
-    "primary", "onPrimary", "brand", "badgeInk", "inertial"].forEach((k) => set(`--${k}`, T[k]));
+    "primary", "onPrimary", "brand", "badgeInk", "inertial", "nav", "onNav", "navDim", "navLine", "navEdge", "navMark"].forEach((k) => set(`--${k}`, T[k]));
+  document.querySelector("meta[name=theme-color]")?.setAttribute("content", T.nav); // phones color the strip above the page to match
   T.axis.forEach((c, i) => set(`--ax${i}`, c));
   T.onAxis.forEach((c, i) => set(`--on-ax${i}`, c));
   Object.entries(T.rep).forEach(([k, c]) => set(`--${k}`, c));

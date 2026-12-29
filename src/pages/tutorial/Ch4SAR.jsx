@@ -327,7 +327,7 @@ function Worked() {
       <div className="wstep" style={{ "--c": T.rep.dcm }}>
         <div className="wstep-n">1</div>
         <div>
-          <h3>Start from α {ea[0]}°, β {ea[1]}°, γ {ea[2]}° (3-2-1)</h3>
+          <h3>Start from α {ea[0]}°, β {ea[1]}°, γ {ea[2]}° <span className="nw">(3-2-1)</span></h3>
           <div className="res"><Mat rows={Q} digits={6} size={13.5} /></div>
         </div>
       </div>

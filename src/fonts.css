@@ -1,0 +1,19 @@
+/* B612 and B612 Mono, drawn for Airbus cockpit screens, under the SIL Open Font License 1.1.
+   The letters run large and wide, so size-adjust brings each one to the size the pages were built around.
+   Headings get their own name because they need a little less. */
+@font-face { font-family: "Cockpit"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 95%; src: url("@fontsource/b612/files/b612-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cockpit"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 95%; src: url("@fontsource/b612/files/b612-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cockpit Display"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 92%; src: url("@fontsource/b612/files/b612-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cockpit Mono"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 90%; src: url("@fontsource/b612-mono/files/b612-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cockpit Mono"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 90%; src: url("@fontsource/b612-mono/files/b612-mono-latin-700-normal.woff2") format("woff2"); }
+/* In the mono cut a decimal point is as wide as a digit, so 0.814 reads as "0. 814". The digits are the same width in both
+   cuts, so the point, comma, colon, hyphen and degree sign come from B612 itself. Columns still line up. */
+@font-face { font-family: "Cockpit Mono"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 90%; unicode-range: U+2C-2E, U+3A, U+B0; src: url("@fontsource/b612/files/b612-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cockpit Mono"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 90%; unicode-range: U+2C-2E, U+3A, U+B0; src: url("@fontsource/b612/files/b612-latin-700-normal.woff2") format("woff2"); }
+/* B612's parentheses are nearly square, and square brackets mean a matrix here: sin(θ/2) read as sin[θ/2].
+   These two are round, drawn at B612's height and weight by scripts/parens.py. */
+@font-face { font-family: "Cockpit"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 95%; unicode-range: U+28-29; src: url("./fonts/round-400.woff2") format("woff2"); }
+@font-face { font-family: "Cockpit"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 95%; unicode-range: U+28-29; src: url("./fonts/round-700.woff2") format("woff2"); }
+@font-face { font-family: "Cockpit Display"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 92%; unicode-range: U+28-29; src: url("./fonts/round-700.woff2") format("woff2"); }
+@font-face { font-family: "Cockpit Mono"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 90%; unicode-range: U+28-29; src: url("./fonts/round-400.woff2") format("woff2"); }
+@font-face { font-family: "Cockpit Mono"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 90%; unicode-range: U+28-29; src: url("./fonts/round-700.woff2") format("woff2"); }

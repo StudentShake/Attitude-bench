@@ -48,7 +48,7 @@ function HalfAngle() {
               return (
                 <div key={i} style={{ display: "grid", gridTemplateColumns: "34px 1fr 64px", gap: 10, alignItems: "center", marginBottom: 10 }}>
                   <span className="m" style={{ color: col, fontWeight: 700, fontSize: 18 }}>q<sub style={{ fontStyle: "normal", fontSize: 12 }}>{i + 1}</sub></span>
-                  <div className="qbar" style={{ "--c": col, height: 12, marginTop: 0, borderRadius: 6 }}>
+                  <div className="qbar" style={{ "--c": col, height: 12, marginTop: 0, borderRadius: 3 }}>
                     <i style={{ left: `${50 + Math.min(0, v) * 50}%`, width: `${Math.abs(v) * 50}%` }} />
                   </div>
                   <span className="num" style={{ textAlign: "right" }}>{v.toFixed(3)}</span>
@@ -211,7 +211,7 @@ function ChainLive() {
         <div className="scene-ui" style={{ right: 12, top: 12 }}>
           <Seg as="span" className="craft-seg" label="Spacecraft" value={craft} onChange={setCraft} options={[["solid", "Solid"], ["ghost", "See-through"], ["hidden", "Hidden"]]} />
         </div>
-        <div className="caption" style={{ "--c": err > 0.5 ? T.axis[0] : T.axis[1], top: "auto", bottom: 14 }}>
+        <div className="caption low" style={{ "--c": err > 0.5 ? T.axis[0] : T.axis[1] }}>
           {err > 0.5 ? <>Adding the angles is off by {err.toFixed(1)}°</> : <>Here they happen to agree</>}
         </div>
       </Scene>
@@ -252,7 +252,7 @@ function Storage() {
   const T = useTheme();
   const cells = (n, col, cols) => (
     <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 26px)`, gap: 5 }}>
-      {Array.from({ length: n }, (_, i) => <span key={i} style={{ width: 26, height: 26, borderRadius: 7, background: col, opacity: 0.85 }} />)}
+      {Array.from({ length: n }, (_, i) => <span key={i} style={{ width: 26, height: 26, borderRadius: 4, background: col, opacity: 0.85 }} />)}
     </div>
   );
   return (

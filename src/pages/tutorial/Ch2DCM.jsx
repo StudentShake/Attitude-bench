@@ -159,7 +159,7 @@ function StarTracker() {
     <Fig caption="The tracker sees the star in its own (body) frame. Multiply by [Q]ᵀ and you get the same direction in the inertial frame, where the catalog can check it.">
       <div className="panel">
         <svg viewBox="0 0 600 300" role="img" aria-label="A spacecraft star tracker looking at a star, with the star's direction written in body coordinates and in inertial coordinates">
-          <rect x="0" y="0" width="600" height="300" rx="14" fill={T.mode === "dark" ? "#0a1124" : "#1b2340"} />
+          <rect x="0" y="0" width="600" height="300" rx="6" fill={T.mode === "dark" ? "#0a1124" : "#1b2340"} />
           {stars.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r * 1.6} fill="#e8eeff" opacity=".8" />)}
           {/* the star being tracked */}
           <circle cx={star[0]} cy={star[1]} r="14" fill="#ffd45e" opacity=".25" />
@@ -181,10 +181,10 @@ function StarTracker() {
           <text x={sc[0] - 10} y={sc[1] + 60} fill="#c9d2e3" fontSize="13" style={sans}>star tracker on the +z face</text>
           {/* the two descriptions */}
           <g style={sans}>
-            <rect x="372" y="150" width="210" height="58" rx="12" fill="#ffffff" opacity=".95" />
+            <rect x="372" y="150" width="210" height="58" rx="5" fill="#ffffff" opacity=".95" />
             <text x="386" y="172" fill="#1b2133" fontSize="13" fontWeight="700">Tracker measures (body)</text>
             <text x="384" y="194" fill="#1b2133" fontSize="12.5" style={{ fontFamily: "var(--mono)" }}>s|B = (0.31, 0.12, 0.94)</text>
-            <rect x="372" y="232" width="210" height="58" rx="12" fill="#ffd45e" />
+            <rect x="372" y="232" width="210" height="58" rx="5" fill="#ffd45e" />
             <text x="386" y="254" fill="#1b2133" fontSize="13" fontWeight="700">Catalog lists (inertial)</text>
             <text x="386" y="276" fill="#1b2133" fontSize="14" style={{ fontFamily: "var(--mono)" }}>s|I = [Q]ᵀ s|B</text>
             <path d="M350 180 C 330 200, 330 240, 366 258" fill="none" stroke="#ffd45e" strokeWidth="2.5" />

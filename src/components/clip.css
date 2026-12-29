@@ -1,8 +1,8 @@
-.clip { position: relative; overflow: hidden; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg2); aspect-ratio: 16 / 9; }
+.clip { position: relative; overflow: hidden; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--bg2); aspect-ratio: 16 / 9; }
 .clip img, .clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .clip video { opacity: 0; } .clip video.seen { opacity: 1; }
 .clip-btn {
-  position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--r-sm); cursor: pointer;
   border: 1.5px solid var(--edge); background: var(--card); color: var(--text);
 }
 .clip-btn:hover { border-color: var(--text); }

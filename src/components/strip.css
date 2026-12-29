@@ -3,7 +3,7 @@
 .strip-row > li:not(.strip-head) { position: relative; flex: 1 1 0; min-width: 0; }
 .strip-tick { display: block; height: 24px; padding: 1px 0 0 6px; border-left: 1px solid var(--edge); font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; }
 .strip-block {
-  position: relative; display: flex; align-items: center; height: 42px; border-radius: 8px; overflow: hidden; text-decoration: none; font-size: 14.5px; font-weight: 600;
+  position: relative; display: flex; align-items: center; height: 42px; border-radius: var(--r-sm); overflow: hidden; text-decoration: none; font-size: 14.5px; font-weight: 600;
   border: 1.5px solid var(--edge); background: var(--cardHi);
 }
 .strip-block:hover { border-color: var(--text); }

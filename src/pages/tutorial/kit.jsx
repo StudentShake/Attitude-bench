@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Children, useLayoutEffect, useMemo, useRef, useState } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import Stage from "../../components/Stage.jsx";
@@ -149,8 +149,17 @@ const GREEK = { θ: "theta", φ: "phi", α: "alpha", β: "beta", γ: "gamma", "�
 const slugify = (text) => String(text).replace(/[θφαβγ−]/g, (ch) => ` ${GREEK[ch]} `).normalize("NFKD")
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
+/** Splits a heading before its last word. The # stays with that word, so it never gets a line of its own. */
+const lastWord = (children) => {
+  const parts = Children.toArray(children), last = parts.at(-1);
+  if (typeof last !== "string") return [parts, null];
+  const cut = last.trimEnd().lastIndexOf(" ") + 1;
+  return [[...parts.slice(0, -1), last.slice(0, cut)], last.slice(cut)];
+};
+
 /** A section heading with its own link, so a section can be sent to someone. */
 export function H2({ id, children }) {
+  const [start, end] = lastWord(children);
   const slug = id || slugify(children);
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -162,8 +171,8 @@ export function H2({ id, children }) {
   };
   return (
     <h2 id={slug} className="anchored">
-      {children}
-      <button type="button" className="h-link" onClick={copy} aria-label="Copy a link to this section" title="Copy a link to this section">#</button>
+      {start}
+      <span className="h-end">{end}<button type="button" className="h-link" onClick={copy} aria-label="Copy a link to this section" title="Copy a link to this section">#</button></span>
       {copied && <span className="h-copied">Link copied</span>}
     </h2>
   );

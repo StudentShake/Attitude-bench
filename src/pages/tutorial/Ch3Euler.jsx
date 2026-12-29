@@ -36,7 +36,7 @@ function Order() {
   const box = (name, sub, ang, col, note) => (
     <div style={{ textAlign: "center" }}>
       <div style={{
-        border: `2.5px solid ${col}`, background: `color-mix(in srgb, ${col} 14%, var(--card))`, borderRadius: 14,
+        border: `2.5px solid ${col}`, background: `color-mix(in srgb, ${col} 14%, var(--card))`, borderRadius: 6,
         padding: "10px 14px", fontFamily: "Times New Roman", fontStyle: "italic", fontSize: 22, fontWeight: 700,
       }}>[{name}<sub style={{ fontStyle: "normal", fontSize: 13 }}>{sub}</sub>({ang})]</div>
       <div className="tiny dim" style={{ marginTop: 6, fontWeight: 600 }}>{note}</div>
@@ -83,7 +83,7 @@ function AngleHunt() {
   const ok = back.every((r, i) => r.every((v, j) => Math.abs(v - Q[i][j]) < 2e-4));
 
   const steps = [
-    { cells: [], color: T.rep.dcm, text: <>Here&apos;s a [Q]. Find α, β and γ for a 3-2-1 sequence.</> },
+    { cells: [], color: T.rep.dcm, text: <>Here&apos;s a [Q]. Find α, β and γ for a <span className="nw">3-2-1</span> sequence.</> },
     { cells: [[0, 2]], color: T.rep.sar, text: <>β first. Only Q₁₃ = −sin β has β alone: β = sin⁻¹(−({f(Q[0][2])})) = <b>{f(beta, 2)}°</b></> },
     { cells: [[0, 1], [0, 0]], color: T.rep.euler, text: <>α from Q₁₂ / Q₁₁ = {f(Q[0][1])} / {f(Q[0][0])}. tan⁻¹ of that = <b>{f(aCalc, 2)}°</b></> },
     { cells: [[0, 0]], color: T.rep.euler, text: <>Check the bottom, Q₁₁ = {f(Q[0][0])}: {fix(aCalc, Q[0][0])}. α = <b>{f(alpha, 2)}°</b></> },
@@ -263,7 +263,7 @@ export default function Ch3() {
         That rule leaves 12 sequences. When the first and third axes match the sequence is <b>symmetric</b>;
         otherwise it&apos;s <b>asymmetric</b>. Tap any of them to watch it in the player above.
       </p>
-      <Fig caption="Digits are colored by axis: 1 is x, 2 is y, 3 is z. 3-2-1 is the course default.">
+      <Fig caption={<>Digits are colored by axis: 1 is x, 2 is y, 3 is z. <span className="nw">3-2-1</span> is the course default.</>}>
         <div className="panel">
           <div className="small dim" style={{ fontWeight: 700, marginBottom: 8 }}>Asymmetric</div>
           <SeqGrid list={ASYM} current={current} onPick={pick} />
@@ -274,7 +274,7 @@ export default function Ch3() {
 
       <H2>From angles to [Q]</H2>
       <p>
-        Multiply the three elementary matrices. For 3-2-1, <M>α</M> is about <M>z</M>, <M>β</M> about the new{" "}
+        Multiply the three elementary matrices. For <span className="nw">3-2-1</span>, <M>α</M> is about <M>z</M>, <M>β</M> about the new{" "}
         <M>y</M>, <M>γ</M> about the newest <M>x</M>:
       </p>
       <Order />
@@ -296,7 +296,7 @@ export default function Ch3() {
       <Ask q="Which matrix goes on the right?" tone="euler">
         <p>
           The first rotation. In <M>[Q] = R</M><sub>1</sub>(<M>γ</M>) <M>R</M><sub>2</sub>(<M>β</M>) <M>R</M><sub>3</sub>(<M>α</M>),
-          the sequence is named 3-2-1 in the order you do the turns, and written right to left in the product.
+          the sequence is named <span className="nw">3-2-1</span> in the order you do the turns, and written right to left in the product.
         </p>
       </Ask>
     </>

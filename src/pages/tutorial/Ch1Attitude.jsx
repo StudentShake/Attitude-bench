@@ -35,7 +35,7 @@ function FrameDemo() {
         <div className="scene-ui" style={{ left: 12, top: 12 }}>
           <button type="button" className="btn sm" onClick={realign}><Reset size={16} /> Line them back up</button>
         </div>
-        <div className="caption" style={{ "--c": theta < 0.05 ? T.axis[1] : T.rep.sar, top: "auto", bottom: 14, left: "auto", right: 12, transform: "none" }}>
+        <div className="caption low end" style={{ "--c": theta < 0.05 ? T.axis[1] : T.rep.sar }}>
           {theta < 0.05 ? "Lined up. No rotation." : <>Body frame is {theta.toFixed(0)}° away from inertial</>}
         </div>
       </Scene>
@@ -194,10 +194,10 @@ function OrbitVsAttitude() {
             </g>
           ))}
           <g fontFamily="var(--sans)">
-            <rect x="12" y="232" width="276" height="54" rx="14" fill={T.cardHi} />
+            <rect x="12" y="232" width="276" height="54" rx="5" fill={T.cardHi} />
             <text x="28" y="255" fill={T.text} fontSize="15" fontWeight="700">Orbit: where it is</text>
             <text x="28" y="275" fill={T.dim} fontSize="13">moves the center of mass · forces</text>
-            <rect x="346" y="232" width="282" height="54" rx="14" fill={T.cardHi} />
+            <rect x="346" y="232" width="282" height="54" rx="5" fill={T.cardHi} />
             <text x="362" y="255" fill={T.text} fontSize="15" fontWeight="700">Attitude: which way it faces</text>
             <text x="362" y="275" fill={T.dim} fontSize="13">turns about the center of mass · torques</text>
           </g>

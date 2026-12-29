@@ -9,6 +9,12 @@ const shared = {
   axis: null,
 };
 
+/* The bar with the name and the menu: dark navy. At night the page is dark too, so there the bar is
+   lifted enough to stand apart from it. index.css and index.html hold the same values for the first paint. */
+const HEADER = { onNav: "#FFFFFF", navDim: "#D5DEEF", navEdge: "#91A5CB", navMark: "#FFC53D" };
+const HEADER_DAY = { ...HEADER, nav: "#152546", navLine: "#2D3F63" };
+const HEADER_NIGHT = { ...HEADER, nav: "#273655", navLine: "#405171" };
+
 export const DARK = {
   ...shared,
   mode: "dark",
@@ -27,6 +33,7 @@ export const DARK = {
   primary: "#EEF2FA",
   onPrimary: "#0D1322",
   brand: "#FFC53D", brandInk: "#FFC53D", // for shapes and big type; for small text
+  ...HEADER_NIGHT,
   badgeInk: "#12121A", // text on a representation's color
   axis: ["#FF6B6B", "#4ADE80", "#5FA8FF"],
   // intermediate frames (x1, y2…) get their own set so they never read as the body axes
@@ -54,6 +61,7 @@ export const LIGHT = {
   primary: "#1B2133",
   onPrimary: "#FFFFFF",
   brand: "#AD7400", brandInk: "#855904",
+  ...HEADER_DAY,
   // every color below reads as text (4.5:1) on white, on the page and on a light tint of itself
   badgeInk: "#FFFFFF",
   axis: ["#BD1A2C", "#02713C", "#1A59D3"],
