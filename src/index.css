@@ -10,7 +10,7 @@
   --bg: #0D1322; --bg2: #111A2E; --card: #16203A; --cardHi: #1E2A48; --line: #2A3858; --edge: #6878A0;
   --text: #EEF2FA; --dim: #A6B1CB; --faint: #8A99BA; --scene: #0A1020; --sceneEdge: #16213B;
   --primary: #EEF2FA; --onPrimary: #0D1322; --brand: #FFC53D; --badgeInk: #12121A; --inertial: #8C97B5;
-  --nav: #24478F; --onNav: #FFFFFF; --navDim: #D3DEF5; --navLine: #3A62B4; --navEdge: #9DB4E3; --navMark: #FFC53D;
+  --nav: #273655; --onNav: #FFFFFF; --navDim: #D5DEEF; --navLine: #405171; --navEdge: #91A5CB; --navMark: #FFC53D;
   --ax0: #FF6B6B; --ax1: #4ADE80; --ax2: #5FA8FF;
   --dcm: #B197FC; --euler: #3BD5F0; --sar: #FFC53D; --quat: #F783C6;
 
@@ -20,7 +20,10 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-[data-theme="light"] { --shadow: 0 1px 0 rgba(60, 40, 10, .04), 0 10px 28px -16px rgba(60, 40, 10, .25); }
+[data-theme="light"] {
+  --bg: #FBF8F2; --nav: #152546; --navLine: #2D3F63; /* the first paint by day, before ThemeProvider */
+  --shadow: 0 1px 0 rgba(60, 40, 10, .04), 0 10px 28px -16px rgba(60, 40, 10, .25);
+}
 
 * { box-sizing: border-box; }
 html, body, #root { min-height: 100%; }

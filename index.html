@@ -10,7 +10,7 @@
     <meta property="og:image" content="/og.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#24478F" />
+    <meta name="theme-color" content="#273655" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
@@ -20,7 +20,10 @@
           var map = { obsidian: "dark", slate: "dark", daylight: "light", sepia: "light" };
           var m = s === "dark" || s === "light" ? s : map[s] || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
           document.documentElement.dataset.theme = m;
-          if (m === "light") document.documentElement.style.background = "#FBF8F2";
+          if (m === "light") {
+            document.documentElement.style.background = "#FBF8F2";
+            document.querySelector("meta[name=theme-color]").content = "#152546";
+          }
         } catch (e) {}
       })();
     </script>
